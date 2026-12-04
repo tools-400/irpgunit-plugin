@@ -117,6 +117,7 @@
  createUnitTest(prdLib, bndDir, 'SRCMBRT', dbgView)
  createUnitTest(prdLib, bndDir, 'STMFT', dbgView)
  createUnitTest(prdLib, bndDir, 'STRINGT', dbgView)
+ createHelperPgm(prdLib, bndDir, 'STRINGTFMT', dbgView)
  createUnitTest(prdLib, bndDir, 'TESTUTILST', dbgView)
  createUnitTest(prdLib, bndDir, 'XMLSTMFT', dbgView)
 
@@ -176,6 +177,23 @@
      "BNDDIR("_prdLib"/"_bndDir") ",
      "BOPTION(*DUPPROC *DUPVAR) ",
      "DLTSPLF(*YES) TGTRLS("TGTRLS")"
+
+   return ''
+
+ /* ------------------------------------------------------------- */
+ /*  Compiles a iRPGUnit unit test helper program.                */
+ /* ------------------------------------------------------------- */
+ createHelperPgm:
+   PARSE ARG _prdLib, _bndDir, _helperPgm, _dbgView
+
+   "CMPMOD MODULE("_prdLib"/"_helperPgm") ",
+     "SRCFILE("_prdLib"/QUNITTEST) ",
+     "DBGVIEW("_dbgView") TGTRLS("TGTRLS")"
+
+   "CRTPGM PGM("_prdLib"/"_helperPgm") ",
+     "MODULE("_prdLib"/"_helperPgm") ",
+     "BNDDIR("_prdLib"/"_bndDir") ",
+     "ACTGRP(*NEW) TGTRLS("TGTRLS")"
 
    return ''
 

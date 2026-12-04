@@ -43,6 +43,9 @@ ctl-opt ExprOpts(*RESDECPOS) DecEdit('0,');
 
 dcl-c FOX 'The quick brown fox jumps over the lazy dog.';
 
+// Program that calls formatNumeric() in a new activation group.
+dcl-c FORMAT_NUMERIC_PGM 'STRINGTFMT';
+
 //----------------------------------------------------------------------
 //   Test Suite Status
 //----------------------------------------------------------------------
@@ -59,7 +62,9 @@ end-ds;
 /include qinclude,STRING
 /include qinclude,TYPES_H
 /include qinclude,ERRORCODE
+/include qinclude,SDS
 
+/include qsysinc,QCMDEXC
 /include qsysinc,QUSRJOBI
 
 //----------------------------------------------------------------------
@@ -759,42 +764,150 @@ dcl-proc testParseNum export;
 end-proc;
 
 
+//----------------------------------------------------------------------
+//   Test case of: formatNumeric()
+//----------------------------------------------------------------------
 dcl-proc testFormatNumeric export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
   dcl-c MAX_VALUE '9999999999999999999999999999999999999999999,99999999999999999999';
 
+  // Decimal formats of the job: *BLANK, I and J.
+  dcl-c DEC_FMTS ' IJ';
+
+  dcl-s decFmt char(1);
+  dcl-s i int(10);
+
   // Setup.
 
   // Run & Check.
 
-  // Module STRING is compiled with DECEDIT(*JOBRUN). The decimal format is
-  // resolved when the module is activated, hence it cannot be varied here.
-  // Program TSTDECFMT runs this test case for every decimal format.
+  // Module STRING is compiled with DECEDIT(*JOBRUN). The decimal format of
+  // the job is fixed at the first call of the module in an activation, hence
+  // changing it here does not affect the module bound to this test suite.
+  // Program STRINGTFMT calls formatNumeric() in a new activation group.
 
-  // The leading zero of values below 1 is suppressed by the edit code,
-  // unless the decimal format of the job is 'J'. It must be restored.
-  aEqual(toJobFmt('0'): formatNumeric(0): 'zero');
-  aEqual(toJobFmt('0,5'): formatNumeric(0,5): 'fraction');
-  aEqual(toJobFmt('-0,5'): formatNumeric(-0,5): 'negative fraction');
-  aEqual(toJobFmt('0,00000000000000000001'):
-         formatNumeric(0,00000000000000000001): 'smallest fraction');
+  for i = 1 to %len(DEC_FMTS);
+    decFmt = %subst(DEC_FMTS: i: 1);
 
-  // Trailing zeros of the integer part must be kept.
-  aEqual(toJobFmt('1'): formatNumeric(1): 'one');
-  aEqual(toJobFmt('10'): formatNumeric(10): 'ten');
-  aEqual(toJobFmt('100'): formatNumeric(100): 'hundred');
-  aEqual(toJobFmt('-1'): formatNumeric(-1): 'minus one');
-  aEqual(toJobFmt('-123'): formatNumeric(-123): 'negative integer');
+    // The leading zero of values below 1 is suppressed by the edit code,
+    // unless the decimal format of the job is 'J'. It must be restored.
+    checkFormatNumeric(decFmt: 0: '0': 'zero');
+    checkFormatNumeric(decFmt: 0,5: '0,5': 'fraction');
+    checkFormatNumeric(decFmt: -0,5: '-0,5': 'negative fraction');
+    checkFormatNumeric(decFmt: 0,00000000000000000001:
+                       '0,00000000000000000001': 'smallest fraction');
 
-  // Trailing zeros of the decimal part must be removed.
-  aEqual(toJobFmt('1,5'): formatNumeric(1,50000): 'trailing decimal zeros');
-  aEqual(toJobFmt('1234567890,1234'):
-         formatNumeric(1234567890,1234): 'mixed value');
+    // Trailing zeros of the integer part must be kept.
+    checkFormatNumeric(decFmt: 1: '1': 'one');
+    checkFormatNumeric(decFmt: 10: '10': 'ten');
+    checkFormatNumeric(decFmt: 100: '100': 'hundred');
+    checkFormatNumeric(decFmt: -1: '-1': 'minus one');
+    checkFormatNumeric(decFmt: -123: '-123': 'negative integer');
 
-  aEqual(toJobFmt(MAX_VALUE): formatNumeric(%dec(MAX_VALUE: 63: 20)):
-         'maximum value');
+    // Trailing zeros of the decimal part must be removed.
+    checkFormatNumeric(decFmt: 1,50000: '1,5': 'trailing decimal zeros');
+    checkFormatNumeric(decFmt: 1234567890,1234: '1234567890,1234': 'mixed value');
+
+    checkFormatNumeric(decFmt: %dec(MAX_VALUE: 63: 20): MAX_VALUE: 'maximum value');
+  endfor;
+
+end-proc;
+
+//----------------------------------------------------------------------
+//   Checks formatNumeric() under the specified decimal format of the job.
+//   The expected value must be in decimal format 'J'.
+//----------------------------------------------------------------------
+dcl-proc checkFormatNumeric;
+  dcl-pi *n extproc(*dclcase);
+    i_decFmt   char(1) const;
+    i_value    like(assertNumeric_t) const;
+    i_expected varchar(96) const;
+    i_text     varchar(32) const;
+  end-pi;
+
+  dcl-s actual varchar(128);
+
+  actual = formatNumericInDecFmt(i_decFmt: i_value);
+
+  // The decimal format of the job must be back to the one of the test suite.
+  // No assertion runs while it is changed.
+  aEqual(decFmtName(g_status.decFmt): decFmtName(getDecFmt()):
+         'Decimal format of the job');
+
+  aEqual(toDecFmt(i_expected: i_decFmt): actual:
+         i_text + ' (DECFMT ' + decFmtName(i_decFmt) + ')');
+
+end-proc;
+
+//----------------------------------------------------------------------
+//   Calls formatNumeric() in a new activation group under the specified
+//   decimal format of the job. Always restores the decimal format of the
+//   job, also when an exception ends the procedure.
+//----------------------------------------------------------------------
+dcl-proc formatNumericInDecFmt;
+  dcl-pi *n varchar(128) extproc(*dclcase);
+    i_decFmt   char(1) const;
+    i_value    like(assertNumeric_t) const;
+  end-pi;
+
+  dcl-s qPgm char(21);
+
+  dcl-pr formatNumericPgm extpgm(qPgm);
+    value      like(assertNumeric_t) const;
+    result     varchar(128);
+  end-pr;
+
+  dcl-s origDecFmt char(1);
+  dcl-s isOrigDecFmtSaved ind inz(*off);
+  dcl-s result varchar(128);
+
+  // The program is in the library of this test suite.
+  qPgm = %trim(sds.pgmLib) + '/' + FORMAT_NUMERIC_PGM;
+
+  origDecFmt = getDecFmt();
+  isOrigDecFmtSaved = *on;
+
+  setDecFmt(i_decFmt);
+  formatNumericPgm(i_value: result);
+
+  return result;
+
+on-exit;
+  if (isOrigDecFmtSaved);
+    setDecFmt(origDecFmt);
+  endif;
+end-proc;
+
+//----------------------------------------------------------------------
+//   Sets the decimal format of the job.
+//----------------------------------------------------------------------
+dcl-proc setDecFmt;
+  dcl-pi *n extproc(*dclcase);
+    i_decFmt   char(1) const;
+  end-pi;
+
+  dcl-s cmd varchar(64);
+
+  cmd = 'CHGJOB DECFMT(' + decFmtName(i_decFmt) + ')';
+  qcmdexc(cmd: %len(cmd));
+
+end-proc;
+
+//----------------------------------------------------------------------
+//   Returns the name of a decimal format as used by command CHGJOB.
+//----------------------------------------------------------------------
+dcl-proc decFmtName;
+  dcl-pi *n varchar(6) extproc(*dclcase);
+    i_decFmt   char(1) const;
+  end-pi;
+
+  if (i_decFmt = ' ');
+    return '*BLANK';
+  endif;
+
+  return i_decFmt;
 
 end-proc;
 
@@ -807,6 +920,20 @@ dcl-proc toJobFmt export;
     i_value   varchar(96) const;
   end-pi;
 
+  return toDecFmt(i_value: g_status.decFmt);
+
+end-proc;
+
+//----------------------------------------------------------------------
+//   Convert decimal string to the specified decimal format.
+//   Input string must be in decimal format 'J'.
+//----------------------------------------------------------------------
+dcl-proc toDecFmt;
+  dcl-pi *n varchar(96) extproc(*dclcase);
+    i_value   varchar(96) const;
+    i_decFmt  char(1) const;
+  end-pi;
+
   dcl-s rtnValue        varchar(96);
 
   // Info: Input value must be in format 'J'.
@@ -816,7 +943,7 @@ dcl-proc toJobFmt export;
     return i_value;
   endif;
 
-  if (g_status.decFmt = '');
+  if (i_decFmt = '');
     rtnValue = %xlate(',': '/': i_value);
     rtnValue = %xlate('.': ',': rtnValue);
     rtnValue = %xlate('/': '.': rtnValue);

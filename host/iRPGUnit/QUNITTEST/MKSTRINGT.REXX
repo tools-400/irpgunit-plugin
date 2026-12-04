@@ -105,6 +105,17 @@
             "BNDDIR("prdLib"/IRPGUNIT) ",
             "TEXT('RPGUnit SelfTest - Test STRING.')"
 
+ /* Test case testFormatNumeric() calls formatNumeric() in a new */
+ /* activation group with the help of program STRINGTFMT.        */
+ "CMPMOD MODULE("prdLib"/STRINGTFMT) SRCFILE("prdLib"/QUNITTEST) ",
+        "DBGVIEW("dbgView") TGTRLS("tgtRls")"
+
+ "CRTPGM     PGM("prdLib"/STRINGTFMT) ",
+            "MODULE("prdLib"/STRINGTFMT) ",
+            "BNDDIR("prdLib"/IRPGUNIT) ",
+            "ACTGRP(*NEW) ",
+            "TEXT('iRPGUnit - STRINGT Unit Test Helper.')"
+
  "SNDPGMMSG ",
    "MSGID(CPF9897) ",
    "MSGF(QCPFMSG) ",
