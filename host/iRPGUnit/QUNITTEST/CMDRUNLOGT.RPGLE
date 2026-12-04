@@ -36,6 +36,7 @@ ctl-opt NoMain Option(*SrcStmt);
 /copy qinclude,MEMMGR
 /copy qinclude,TYPES_H
 /copy qinclude,STRING
+/copy qinclude,PGMMSG
 /copy qsysinc,memcpy
 
 // CMDRUNPRTY is imported to mock module CMDRUNPRT. That way, we can
@@ -60,6 +61,9 @@ dcl-s g_logIdx          int(10);
 dcl-s g_logLine         char(80) Dim(100);
 dcl-s g_logWasOpened    ind;
 dcl-s g_logWasClosed    ind;
+// Lets the mock clsPrt() end with an escape message, like DLTOVR
+// with CPF9841 in the default activation group.
+dcl-s g_clsPrtFails     ind;
 // The (dummy) service program containing the tests.
 dcl-ds g_testSrvPgm likeds(Object_t);
 // The (dummy) test case name.
@@ -81,6 +85,7 @@ dcl-proc setUp export;
   clear g_logLine;
   clear g_logWasOpened;
   clear g_logWasClosed;
+  clear g_clsPrtFails;
   clear g_testSrvPgm;
   clear g_testNm;
   clear g_xmlStmfInfo;
@@ -357,6 +362,113 @@ end-proc;
 
 
 //----------------------------------------------------------------------
+// A runtime error ends the report, therefore the log must be closed.
+// See: https://github.com/tools-400/irpgunit-plugin/issues/23
+//----------------------------------------------------------------------
+dcl-proc testLogRuntimeErrorClosesLog export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-s r int(10);
+
+  // Execution.
+
+  logRuntimeError('Runtime error: Load failed.');
+
+  // Controls.
+
+  assert(g_logWasOpened: 'Log was not opened');
+  aEqual(MARGIN + '*** Tests of MY_SRVPGM ***': g_logLine(1));
+
+  r = findRow('Runtime error:');
+  assert(r > 0: 'Row starting with ''Runtime error:'' not found');
+  assert(r = g_logIdx: 'Line with ''Runtime error:'' must be the last one');
+  assert(g_logWasClosed: 'Log was not closed after the runtime error');
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// The report of the next test suite must not be appended to the log
+// of a runtime error, also when the activation group of the runner
+// is not deleted between the two runs.
+// See: https://github.com/tools-400/irpgunit-plugin/issues/23
+//----------------------------------------------------------------------
+dcl-proc testLogAfterRuntimeErrorOpensNewLog export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  // Setup: runtime error of a test suite that cannot be loaded.
+
+  logRuntimeError('Runtime error: Load failed.');
+
+  clear g_logIdx;
+  clear g_logLine;
+  clear g_logWasOpened;
+  clear g_logWasClosed;
+
+  g_testSrvPgm.nm = 'NXT_SRVPGM';
+  setLogContext(g_testSrvPgm: DETAIL_ALL: OUTPUT_ALLWAYS: g_xmlStmfInfo);
+
+  // Execution: run of the next test suite.
+
+  logCompMsg('Completion message': 0: 0);
+
+  // Controls.
+
+  assert(g_logWasOpened: 'Log of the next test suite was not opened');
+  aEqual(MARGIN + '*** Tests of NXT_SRVPGM ***': g_logLine(1));
+  assert(g_logWasClosed: 'Log of the next test suite was not closed');
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// In the default activation group clsPrt() ends with an escape message,
+// because DLTOVR does not find the override of opnPrt() (CPF9841).
+// The report of the next test suite must be opened anyway.
+// See: https://github.com/tools-400/irpgunit-plugin/issues/23
+//----------------------------------------------------------------------
+dcl-proc testLogAfterFailedCloseOpensNewLog export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-s isEscaped ind inz(*off);
+
+  // Setup: runtime error, whose log ends with an escape message of
+  // clsPrt(), monitored like in CMDRUNSRV.raiseRUError().
+
+  g_clsPrtFails = *on;
+  monitor;
+    logRuntimeError('Runtime error: Load failed.');
+  on-error;
+    isEscaped = *on;
+  endmon;
+  g_clsPrtFails = *off;
+
+  assert(isEscaped: 'Mock clsPrt() did not end with an escape message');
+
+  clear g_logIdx;
+  clear g_logLine;
+  clear g_logWasOpened;
+  clear g_logWasClosed;
+
+  g_testSrvPgm.nm = 'NXT_SRVPGM';
+  setLogContext(g_testSrvPgm: DETAIL_ALL: OUTPUT_ALLWAYS: g_xmlStmfInfo);
+
+  // Execution: run of the next test suite.
+
+  logCompMsg('Completion message': 0: 0);
+
+  // Controls.
+
+  assert(g_logWasOpened: 'Log of the next test suite was not opened');
+  aEqual(MARGIN + '*** Tests of NXT_SRVPGM ***': g_logLine(1));
+
+end-proc;
+
+
+//----------------------------------------------------------------------
 // The below layout must be ensured over the time, because the spooled
 // file is parsed by the VS Code 'IBM i Testing' extension.
 // See:
@@ -504,6 +616,10 @@ dcl-proc clsPrt export;
 
   g_logWasClosed = *on;
 
+  if (g_clsPrtFails);
+    sndEscapeMsgToCaller('Override not found at specified level.');
+  endif;
+
 end-proc;
 
 
@@ -524,7 +640,7 @@ dcl-proc opnPrt export;
   end-pi;
 
   g_logWasOpened = *on;
-  aEqual('MY_SRVPGM': testPgmNm);
+  aEqual(g_testSrvPgm.nm: testPgmNm);
 
 end-proc;
 

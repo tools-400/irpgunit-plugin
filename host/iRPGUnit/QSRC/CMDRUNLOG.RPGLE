@@ -114,8 +114,7 @@ dcl-proc logCompMsg export;
   initPrinter();
   logHeader( g_srvPgm );
   logRawLine( msg );
-  clsPrt();
-  clear g_hdrWasPrinted;
+  closeReport();
 
 end-proc;
 
@@ -308,6 +307,22 @@ end-proc;
 
 
 //----------------------------------------------------------------------
+// Closes the report, so that the next report gets its own spooled
+// file with its own header. The flag is cleared first, because
+// clsPrt() ends with an escape message in the default activation
+// group (DLTOVR does not find the override: CPF9841).
+//----------------------------------------------------------------------
+dcl-proc closeReport;
+  dcl-pi *N extproc(*dclcase);
+  end-pi;
+
+  clear g_hdrWasPrinted;
+  clsPrt();
+
+end-proc;
+
+
+//----------------------------------------------------------------------
 // Print the report header.
 //----------------------------------------------------------------------
 dcl-proc logHeader;
@@ -492,6 +507,11 @@ dcl-proc logRuntimeError export;
   logHeader(g_srvPgm);
 
   logRawLine( line );
+
+  // A runtime error ends the report. Close it here, because the end of
+  // the activation group does not close it, when the runner does not
+  // run in a *NEW activation group.
+  closeReport();
 
 end-proc;
 
