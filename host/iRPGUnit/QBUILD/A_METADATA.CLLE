@@ -1571,6 +1571,12 @@
              MONMSG     MSGID(CPF3288)
 
              CHGPFM     FILE(&TARGETLIB/QUNITTEST) +
+                          MBR(STRINGTFMT) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit - STRINGT Unit Test Helper.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QUNITTEST) +
                           MBR(TESTUTILST) +
                           SRCTYPE(RPGLE) +
                           TEXT('iRPGUnit SelfTest - Test TESTUTILS.')
