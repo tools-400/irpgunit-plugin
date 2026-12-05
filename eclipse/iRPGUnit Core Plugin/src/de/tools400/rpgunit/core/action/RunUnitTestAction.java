@@ -160,8 +160,7 @@ public class RunUnitTestAction extends AbstractRemoteAction<IQSYSServiceProgram>
         String tUserDefinedAttribute = aServiceprogram.getUserDefinedAttribute();
         if (tUserDefinedAttribute == null && ((Calendar.getInstance().getTimeInMillis() - lastWarnMsg) > 1000 || lastWarnMsg == 0)) {
             Shell shell = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
-            WarningMessage.openWarning(shell,
-                Preferences.WARN_MESSAGE_USER_DEFINED_ATTRIBUTE,
+            WarningMessage.openWarning(shell, Preferences.WARN_MESSAGE_USER_DEFINED_ATTRIBUTE,
                 Messages.User_defined_attribute_not_retrieved_See_APAR_SE55976_for_details);
             lastWarnMsg = Calendar.getInstance().getTimeInMillis();
         }

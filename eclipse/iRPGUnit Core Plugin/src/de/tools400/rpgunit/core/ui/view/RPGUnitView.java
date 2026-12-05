@@ -268,7 +268,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
         compareViewerPanel.setVisible(!compareViewerPanel.isVisible());
         mainPanel.layout(true, true);
 
-        ICommandService tService = (ICommandService)PlatformUI.getWorkbench().getService(ICommandService.class);
+        ICommandService tService = PlatformUI.getWorkbench().getService(ICommandService.class);
         tService.refreshElements(Command.TOGGLE_COMPARE_VIEWER, null);
 
         dialogSettingsManager.storeValue(COMPARE_VIEWER_PANEL_IS_VISIBLE, compareViewerPanel.isVisible());

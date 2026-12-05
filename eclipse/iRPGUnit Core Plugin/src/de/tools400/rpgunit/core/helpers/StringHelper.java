@@ -351,8 +351,8 @@ public final class StringHelper {
         }
 
         // Escape dots (.) and backslashes (\)
-        pattern = pattern.replaceAll("\\\\", "\\\\\\\\"); //$NON-NLS-1$  //$NON-NLS-2$
-        pattern = pattern.replaceAll("\\.", "\\\\."); //$NON-NLS-1$  //$NON-NLS-2$
+        pattern = pattern.replaceAll("\\\\", "\\\\\\\\"); //$NON-NLS-1$ //$NON-NLS-2$
+        pattern = pattern.replaceAll("\\.", "\\\\."); //$NON-NLS-1$ //$NON-NLS-2$
 
         /**
          * Replace asterisks (*) and question marks (?)<br>

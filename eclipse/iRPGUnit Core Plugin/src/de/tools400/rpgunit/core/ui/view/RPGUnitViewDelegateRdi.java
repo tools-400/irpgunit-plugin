@@ -41,8 +41,7 @@ public class RPGUnitViewDelegateRdi implements IRPGUnitViewDelegate {
     }
 
     public ISourceProviderService getSourceProviderService() {
-        ISourceProviderService sourceProviderService = (ISourceProviderService)workbenchPartSite.getWorkbenchWindow()
-            .getService(ISourceProviderService.class);
+        ISourceProviderService sourceProviderService = workbenchPartSite.getWorkbenchWindow().getService(ISourceProviderService.class);
         return sourceProviderService;
     }
 

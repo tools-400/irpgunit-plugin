@@ -400,6 +400,7 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         cboCaptureJobLog.setToolTipText(Messages.PreferencesPage2_cboCaptureJobLog_toolTipText);
 
         cboCaptureJobLog.addSelectionListener(new SelectionAdapter() {
+            @Override
             public void widgetSelected(SelectionEvent e) {
                 updateFormatJobLogControlsEnablement();
             }
@@ -639,12 +640,12 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
     }
 
     private void updateDisableReportButton() {
-        ICommandService tService = (ICommandService)PlatformUI.getWorkbench().getService(ICommandService.class);
+        ICommandService tService = PlatformUI.getWorkbench().getService(ICommandService.class);
         tService.refreshElements(Command.TOGGLE_DISABLE_REPORT, null);
     }
 
     private void updateEnableDebugModeButton() {
-        ICommandService tService = (ICommandService)PlatformUI.getWorkbench().getService(ICommandService.class);
+        ICommandService tService = PlatformUI.getWorkbench().getService(ICommandService.class);
         tService.refreshElements(Command.TOGGLE_ENABLE_DEBUG_MODE, null);
     }
 }

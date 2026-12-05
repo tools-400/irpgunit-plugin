@@ -497,7 +497,7 @@ public class CompareViewerPanel implements ISelectionChangedListener, IPropertyC
 
         ColorRegistry registry = getColorRegistry();
 
-        Color compareConflicColorOld = (Color)registry.get(COMPARE_CONFLICT_COLOR_ID);
+        Color compareConflicColorOld = registry.get(COMPARE_CONFLICT_COLOR_ID);
         if (compareConflicColorOld != null) {
             compareConflicColorOld.dispose();
         }

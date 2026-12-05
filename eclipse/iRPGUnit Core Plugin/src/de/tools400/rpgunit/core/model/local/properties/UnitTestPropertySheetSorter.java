@@ -18,11 +18,13 @@ public class UnitTestPropertySheetSorter extends PropertySheetSorter {
         super.sort(entries);
     }
 
+    @Override
     public int compare(IPropertySheetEntry entryA, IPropertySheetEntry entryB) {
         // Keep the sequence the properties were added.
         return this.getCollator().compare("", "");
     }
 
+    @Override
     public int compareCategories(String categoryA, String categoryB) {
         // Keep the sequence the properties were added.
         return this.getCollator().compare("", "");
