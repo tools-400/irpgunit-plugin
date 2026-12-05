@@ -28,7 +28,7 @@ public final class StringHelper {
     public static String[] getTokens(String aText, String aSeparator) {
         StringTokenizer tTokenizer = new StringTokenizer(aText, aSeparator);
         int nTokens = tTokenizer.countTokens();
-        ArrayList<String> tStringArray = new ArrayList<String>();
+        ArrayList<String> tStringArray = new ArrayList<>();
         String tItem;
         for (int i = 0; i < nTokens; i++) {
             tItem = tTokenizer.nextToken().trim();
@@ -288,7 +288,7 @@ public final class StringHelper {
             return Arrays.asList(workingSet);
         }
 
-        ArrayList<String> lines = new ArrayList<String>();
+        ArrayList<String> lines = new ArrayList<>();
 
         // the position of start of currently processed line in the original
         // string

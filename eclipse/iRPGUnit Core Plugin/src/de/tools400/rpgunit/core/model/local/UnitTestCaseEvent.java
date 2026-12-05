@@ -58,7 +58,7 @@ public class UnitTestCaseEvent extends AbstractUnitTestObject implements IUnitTe
         this.unitTestCase = null;
         this.isExpanded = false;
 
-        this.callStackEntries = new LinkedList<UnitTestCallStackEntry>();
+        this.callStackEntries = new LinkedList<>();
     }
 
     @Override

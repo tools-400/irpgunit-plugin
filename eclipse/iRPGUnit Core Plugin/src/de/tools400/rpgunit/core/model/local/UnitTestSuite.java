@@ -64,7 +64,7 @@ public class UnitTestSuite extends AbstractUnitTestObject
         setIncompleteProcedureList(false);
 
         this.executionTimeFormatter = new UnitTestExecutionTimeFormatter();
-        this.unitTestCases = new TreeMap<String, UnitTestCase>();
+        this.unitTestCases = new TreeMap<>();
 
         this.isExpanded = false;
     }
@@ -159,7 +159,7 @@ public class UnitTestSuite extends AbstractUnitTestObject
 
     public String[] getSelectedUnitTestProcedureNames() {
 
-        LinkedList<String> tSelectedUnitTestProcedureNames = new LinkedList<String>();
+        LinkedList<String> tSelectedUnitTestProcedureNames = new LinkedList<>();
         for (UnitTestCase tUnitTestCase : getUnitTestCases()) {
             if (tUnitTestCase.isSelected()) {
                 tSelectedUnitTestProcedureNames.add(tUnitTestCase.getProcedure());

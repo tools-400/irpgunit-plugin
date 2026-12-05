@@ -53,7 +53,7 @@ public class UnitTestCase extends AbstractUnitTestObject
         this.isExpanded = false;
         this.executionTimeFormatter = new UnitTestExecutionTimeFormatter();
 
-        this.testCaseEvents = new LinkedList<UnitTestCaseEvent>();
+        this.testCaseEvents = new LinkedList<>();
     }
 
     public boolean isExecutable() {

@@ -32,7 +32,7 @@ public enum Outcome {
     private static Map<String, Outcome> outcomes;
 
     static {
-        outcomes = new HashMap<String, Outcome>();
+        outcomes = new HashMap<>();
         for (Outcome outcome : Outcome.values()) {
             outcomes.put(outcome.id, outcome);
         }

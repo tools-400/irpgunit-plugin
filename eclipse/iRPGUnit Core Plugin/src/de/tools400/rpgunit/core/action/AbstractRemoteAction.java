@@ -37,13 +37,13 @@ public abstract class AbstractRemoteAction<T> implements IObjectActionDelegate {
 
     public AbstractRemoteAction() {
         _selectedItems = new StructuredSelection();
-        _errObj = new ArrayList<IObjectInError>();
+        _errObj = new ArrayList<>();
     }
 
     @Override
     public void selectionChanged(org.eclipse.jface.action.IAction action, org.eclipse.jface.viewers.ISelection selection) {
-        List<I5ServiceProgram> tList = new ArrayList<I5ServiceProgram>();
-        _errObj = new ArrayList<IObjectInError>();
+        List<I5ServiceProgram> tList = new ArrayList<>();
+        _errObj = new ArrayList<>();
 
         IHost hostOfFirstObject = null;
 

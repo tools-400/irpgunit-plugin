@@ -810,7 +810,7 @@ public final class Preferences {
 
     public String[] getCaptureJoblogItems() {
 
-        List<String> captureJobLogItems = new LinkedList<String>();
+        List<String> captureJobLogItems = new LinkedList<>();
         captureJobLogItems.add(this.captureJobLogItems.get(DEBUG_CAPTURE_JOBLOG_OFF));
         captureJobLogItems.add(this.captureJobLogItems.get(DEBUG_CAPTURE_JOBLOG_ERRORS_ON_ERROR));
         captureJobLogItems.add(this.captureJobLogItems.get(DEBUG_CAPTURE_JOBLOG_ALL_ON_ERROR));
@@ -933,7 +933,7 @@ public final class Preferences {
         // Add change listener to the preference store so that we are notified
         // in case of changes
         addPropertyChangeListener(new PreferencesChangeListener());
-        captureJobLogItems = new HashMap<String, String>();
+        captureJobLogItems = new HashMap<>();
         captureJobLogItems.put(DEBUG_CAPTURE_JOBLOG_OFF, Messages.Capture_Joblog_OFF);
         captureJobLogItems.put(DEBUG_CAPTURE_JOBLOG_ERRORS_ON_ERROR, Messages.Capture_Joblog_ERRORS_ON_ERROR);
         captureJobLogItems.put(DEBUG_CAPTURE_JOBLOG_ALL_ON_ERROR, Messages.Capture_Joblog_ALL_ON_ERROR);

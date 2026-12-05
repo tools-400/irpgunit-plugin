@@ -83,7 +83,7 @@ public final class LibraryListHelper {
         Job[] jobs = system.getJobs(AS400.COMMAND);
 
         if (jobs.length == 1) {
-            libraryList = new java.util.LinkedList<String>();
+            libraryList = new java.util.LinkedList<>();
             String[] userLibraryList = jobs[0].getUserLibraryList();
             if (userLibraryList.length > 0) {
                 for (String libraryName : userLibraryList) {

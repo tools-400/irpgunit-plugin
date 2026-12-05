@@ -106,7 +106,7 @@ public final class PluginCheck implements IObsoleteBundles {
     }
 
     private List<Bundle> verifyInstalledBundles() {
-        List<Bundle> tObsoleteBundles = new ArrayList<Bundle>();
+        List<Bundle> tObsoleteBundles = new ArrayList<>();
 
         checkAndAddObsoleteBundle(tObsoleteBundles, DE_TOOLS400_RPGUNIT_HELP_BASE);
         checkAndAddObsoleteBundle(tObsoleteBundles, DE_TOOLS400_RPGUNIT_HELP_DE);

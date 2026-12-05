@@ -15,7 +15,7 @@ import com.ibm.etools.iseries.subsystems.qsys.api.IBMiConnection;
 public class I5Library extends I5AbstractObject implements Comparable<I5Library> {
     private IBMiConnection conn = null;
 
-    private TreeMap<String, I5Object> objects = new TreeMap<String, I5Object>();
+    private TreeMap<String, I5Object> objects = new TreeMap<>();
 
     protected boolean objectsLoaded = false;
 

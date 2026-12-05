@@ -42,7 +42,7 @@ public class SelectionChangedContributionsHandler {
         }
 
         TreeSelection tSelection = (TreeSelection)anEvent.getSelection();
-        ArrayList<IRPGUnitSpooledFile> tSpooledFile = new ArrayList<IRPGUnitSpooledFile>();
+        ArrayList<IRPGUnitSpooledFile> tSpooledFile = new ArrayList<>();
         for (Object tTreeItem : tSelection.toArray()) {
             IRPGUnitSpooledFile tReportFile = null;
             if (tTreeItem instanceof UnitTestSuite) {

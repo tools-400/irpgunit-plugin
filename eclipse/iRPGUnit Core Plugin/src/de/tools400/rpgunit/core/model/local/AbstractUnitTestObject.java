@@ -22,7 +22,7 @@ public abstract class AbstractUnitTestObject {
     private List<IPropertyDescriptor> descriptors;
 
     public IPropertyDescriptor[] getPropertyDescriptors() {
-        descriptors = new ArrayList<IPropertyDescriptor>();
+        descriptors = new ArrayList<>();
         createPropertyDescriptors();
         return descriptors.toArray(new IPropertyDescriptor[descriptors.size()]);
     }

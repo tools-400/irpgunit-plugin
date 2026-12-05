@@ -161,10 +161,10 @@ public class ProductLibraryUploader {
                                             }
                                         } else {
                                             if (!updateLibrary(libraryName)) {
-                                                MessageDialog.openError(shell, Messages.Warning,
-                                                    Messages.bind(
-                                                        Messages.Library_RPGUNIT_has_been_restored_to_A_but_objects_could_not_be_updated_Try_to_run_command_UPDLIB_A_by_hand_and_check_the_job_log,
-                                                        libraryName));
+                                                String message = Messages.bind(
+                                                    Messages.Library_RPGUNIT_has_been_restored_to_A_but_objects_could_not_be_updated_Try_to_run_command_UPDLIB_A_by_hand_and_check_the_job_log,
+                                                    libraryName);
+                                                MessageDialog.openError(shell, Messages.Warning, message);
                                                 isUploadedFine = false;
                                             } else {
                                                 isUploadedFine = true;
@@ -441,8 +441,8 @@ public class ProductLibraryUploader {
         if (!cpfMsg.equals("")) {
             if (cpfMsg.equals("CPF3773")) {
 
-                List<QueuedMessage> countNotRestored = new LinkedList<QueuedMessage>();
-                List<QueuedMessage> countIgnored = new LinkedList<QueuedMessage>();
+                List<QueuedMessage> countNotRestored = new LinkedList<>();
+                List<QueuedMessage> countIgnored = new LinkedList<>();
 
                 QueuedMessage[] messages;
                 final int chunkSize = 50;

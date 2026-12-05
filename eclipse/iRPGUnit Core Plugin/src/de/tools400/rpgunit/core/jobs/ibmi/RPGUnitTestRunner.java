@@ -553,7 +553,7 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner {
             parameter[PARM_PROCEDURE_NAME] = produceVarlenStringArrayParameter(aListOfProcedure, PROCNMS_T_NAME_LENGTH);
         } else {
             // parameter[PARM_PROCEDURE_NAME] = produceNullParameter();
-            ArrayList<String> tListOfProcedure = new ArrayList<String>();
+            ArrayList<String> tListOfProcedure = new ArrayList<>();
             tListOfProcedure.add(TSTPRC_ALL);
             parameter[PARM_PROCEDURE_NAME] = produceVarlenStringArrayParameter(tListOfProcedure, PROCNMS_T_NAME_LENGTH);
         }

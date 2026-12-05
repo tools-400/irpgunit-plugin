@@ -35,7 +35,7 @@ public class UpdateTestResultContributionsHandler {
             return;
         }
 
-        ArrayList<IRPGUnitSpooledFile> tSpooledFile = new ArrayList<IRPGUnitSpooledFile>();
+        ArrayList<IRPGUnitSpooledFile> tSpooledFile = new ArrayList<>();
         for (UnitTestSuite tUnitTestSuite : tUnitTestSuites) {
             if (tUnitTestSuite.hasStatistics()) {
                 tSpooledFile.add(tUnitTestSuite.getSpooledFile());

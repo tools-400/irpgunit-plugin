@@ -336,7 +336,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
         /*
          * Flag all selected test cases as "is selected".
          */
-        Map<I5ServiceProgram, UnitTestSuite> tSelectedUnitTestSuites = new HashMap<I5ServiceProgram, UnitTestSuite>();
+        Map<I5ServiceProgram, UnitTestSuite> tSelectedUnitTestSuites = new HashMap<>();
 
         Iterator<?> tIter = tSelectedItems.iterator();
         while (tIter.hasNext()) {
@@ -511,7 +511,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
 
     private boolean hasAmbiguousSelection(IStructuredSelection aSelectedItems) {
 
-        Set<UnitTestSuite> unitTestSuites = new HashSet<UnitTestSuite>();
+        Set<UnitTestSuite> unitTestSuites = new HashSet<>();
 
         for (Object tSelectedItem : aSelectedItems.toArray()) {
             if ((tSelectedItem instanceof UnitTestCase)) {

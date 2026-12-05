@@ -367,7 +367,7 @@ public class CompareViewerPanel implements ISelectionChangedListener, IPropertyC
 
         Color compareConflictColor = getCompareConflictColor();
 
-        List<StyleRange> ranges = new LinkedList<StyleRange>();
+        List<StyleRange> ranges = new LinkedList<>();
 
         StyleRange range = null;
         int offset = 0;

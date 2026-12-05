@@ -18,7 +18,7 @@ public class I5ServiceProgram extends I5Object {
     public I5ServiceProgram(String name, I5Library lib) {
         super(name, "*SRVPGM", lib); //$NON-NLS-1$
 
-        this.procedures = new HashSet<String>();
+        this.procedures = new HashSet<>();
     }
 
     public void addProcedure(String name) {

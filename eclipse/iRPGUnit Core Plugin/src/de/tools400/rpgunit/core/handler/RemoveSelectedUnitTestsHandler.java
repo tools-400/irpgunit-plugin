@@ -30,7 +30,7 @@ public class RemoveSelectedUnitTestsHandler extends AbstractUnitTestsHandler {
         IStructuredSelection tSelectedItems = tView.getSelectedItems();
         Iterator<?> selectedItemsIterator = tSelectedItems.iterator();
 
-        ArrayList<UnitTestSuite> tUnitTestSuitesToBeRemoved = new ArrayList<UnitTestSuite>();
+        ArrayList<UnitTestSuite> tUnitTestSuitesToBeRemoved = new ArrayList<>();
         while (selectedItemsIterator.hasNext()) {
             Object selectedItem = selectedItemsIterator.next();
             if (selectedItem instanceof UnitTestSuite) {
@@ -39,7 +39,7 @@ public class RemoveSelectedUnitTestsHandler extends AbstractUnitTestsHandler {
             }
         }
 
-        Set<UnitTestSuite> tAvailableUnitTestSuites = new HashSet<UnitTestSuite>(Arrays.asList(tView.getInput()));
+        Set<UnitTestSuite> tAvailableUnitTestSuites = new HashSet<>(Arrays.asList(tView.getInput()));
         tAvailableUnitTestSuites.removeAll(tUnitTestSuitesToBeRemoved);
         tView.setInput(tAvailableUnitTestSuites.toArray(new UnitTestSuite[tAvailableUnitTestSuites.size()]), false);
 

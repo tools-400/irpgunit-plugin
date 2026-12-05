@@ -26,7 +26,7 @@ public class SystemConnectionHelper {
      */
     public static String[] getConnectionNames() {
 
-        List<String> connectionNames = new LinkedList<String>();
+        List<String> connectionNames = new LinkedList<>();
 
         IBMiConnection[] connections = getConnections();
         for (IBMiConnection connection : connections) {
@@ -45,7 +45,7 @@ public class SystemConnectionHelper {
 
         IBMiConnection[] connections = getConnections();
 
-        List<IHost> hosts = new LinkedList<IHost>();
+        List<IHost> hosts = new LinkedList<>();
         for (IBMiConnection connection : connections) {
             hosts.add(connection.getHost());
         }

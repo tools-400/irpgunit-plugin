@@ -71,7 +71,7 @@ public abstract class AbstractRunUnitTestsJob extends Job {
     public AbstractRunUnitTestsJob(Shell aShell, ViewPart aView, IStructuredSelection aSelection) {
         this(aShell, aView);
 
-        Collection<UnitTestSuite> tSelectedObjects = new TreeSet<UnitTestSuite>();
+        Collection<UnitTestSuite> tSelectedObjects = new TreeSet<>();
 
         for (Iterator<?> iter = aSelection.iterator(); iter.hasNext();) {
 
