@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2023 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -17,8 +17,6 @@ import org.eclipse.rse.services.clientserver.messages.SystemMessageException;
 
 import com.ibm.as400.access.AS400;
 import com.ibm.as400.access.AS400Bin2;
-import com.ibm.as400.access.AS400Bin4;
-import com.ibm.as400.access.AS400Bin8;
 import com.ibm.as400.access.CharConverter;
 import com.ibm.as400.access.CommandCall;
 import com.ibm.as400.access.Job;
@@ -40,8 +38,6 @@ import de.tools400.rpgunit.core.model.local.UnitTestSuite;
 import de.tools400.rpgunit.core.preferences.Preferences;
 
 public abstract class AbstractUnitTestRunner {
-
-    protected static final String EMPTY_STRING = "";//$NON-NLS-1$
 
     /**
      * Remote test driver return code: All test successfully finished.
@@ -65,10 +61,6 @@ public abstract class AbstractUnitTestRunner {
     private CharConverter conv = null;
 
     private AS400Bin2 shortConv = null;
-
-    private AS400Bin4 intConv = null;
-
-    private AS400Bin8 longConv = null;
 
     private static final short VARLEN_BYTES = 2;
 
@@ -349,49 +341,11 @@ public abstract class AbstractUnitTestRunner {
         return tParameter;
     }
 
-    protected String extractString(byte[] aBuffer, int[] anOffset, int aLength) throws Exception {
-        String tValue = getCharConverter().byteArrayToString(aBuffer, anOffset[0], aLength);
-        anOffset[0] = anOffset[0] + aLength;
-        return tValue;
-    }
-
-    protected long extractLong(byte[] aBuffer, int[] anOffset) {
-        long tValue = getLongConverter().toLong(aBuffer, anOffset[0]);
-        anOffset[0] = anOffset[0] + getLongConverter().getByteLength();
-        return tValue;
-    }
-
-    protected int extractInt(byte[] aBuffer, int[] anOffset) {
-        int tValue = getIntConverter().toInt(aBuffer, anOffset[0]);
-        anOffset[0] = anOffset[0] + getIntConverter().getByteLength();
-        return tValue;
-    }
-
-    protected short extractShort(byte[] aBuffer, int[] anOffset) {
-        short tValue = getShortConverter().toShort(aBuffer, anOffset[0]);
-        anOffset[0] = anOffset[0] + getShortConverter().getByteLength();
-        return tValue;
-    }
-
     protected CharConverter getCharConverter() throws Exception {
         if (conv == null) {
             conv = new CharConverter(getSystem().getCcsid(), getSystem());
         }
         return conv;
-    }
-
-    protected AS400Bin8 getLongConverter() {
-        if (longConv == null) {
-            longConv = new AS400Bin8();
-        }
-        return longConv;
-    }
-
-    protected AS400Bin4 getIntConverter() {
-        if (intConv == null) {
-            intConv = new AS400Bin4();
-        }
-        return intConv;
     }
 
     protected AS400Bin2 getShortConverter() {

@@ -14,6 +14,10 @@
 The layout of the user space for carrying the test results to the Eclipse iRPGUnit plug-in has changed.
 The current version is 6. Version 4 user spaces, introduced with v5.1.0.r (12.07.2025), are still supported.
 <p>
+<b>Version 3 user spaces are no longer supported.</b> They are written by iRPGUnit libraries older than v5.1.0.
+With such a library the plug-in cannot show the test results. Update the iRPGUnit library on the IBM i
+together with the plug-in.
+<p>
 <h2>Recommendation</h2>
 It is recommended to re-compile existing test suites, because of the change applied to procedure aEqual(). Without recompiling the test suites, the lengths of 'expected' and 'actual' are always assumed as 32565 bytes.
 <p>

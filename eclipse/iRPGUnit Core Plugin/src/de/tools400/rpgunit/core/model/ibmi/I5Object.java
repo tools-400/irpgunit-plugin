@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2016 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -36,7 +36,6 @@ public class I5Object extends I5AbstractObject implements IActionFilter, Compara
         setName(name.toUpperCase());
         setLibrary(lib);
         setType(type.toUpperCase());
-        setExecutionLibraryList(I5LibraryList.getDefaultList());
     }
 
     public String getAttribute() {
@@ -97,7 +96,17 @@ public class I5Object extends I5AbstractObject implements IActionFilter, Compara
         this.sourceStreamFile = sourceStreamFile.trim();
     }
 
+    /**
+     * Returns the library list for executing the object. Unless set with
+     * {@link #setExecutionLibraryList(String[])}, it is the library list of the
+     * preferences at the time of the first call.
+     * 
+     * @return library list for executing the object
+     */
     public I5LibraryList getExecutionLibraryList() {
+        if (libraryList == null) {
+            libraryList = I5LibraryList.getDefaultList();
+        }
         return libraryList;
     }
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2025 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -230,7 +230,7 @@ public class UnitTestCaseEvent extends AbstractUnitTestObject implements IUnitTe
                 // for v4 and v5 test cases
                 statementNumber = messageReceiver.getStatementNumberText();
             } else {
-                // for old v3 test cases
+                // error event without receiver
                 if (callStackEntries != null && callStackEntries.size() > 0) {
                     statementNumber = Integer.toString(callStackEntries.get(0).getStatementNumber());
                 }
