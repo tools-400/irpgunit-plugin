@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2018 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -68,6 +68,12 @@ public final class Preferences {
     private static final String REPORT_ASSERT_MODE = RMTPGM + ".assertMode"; //$NON-NLS-1$
     private static final String REPORT_ASSERT_MODE_ABORT = "*ABORT"; //$NON-NLS-1$
     private static final String REPORT_ASSERT_MODE_CONTINUE = "*CONTINUE"; //$NON-NLS-1$
+
+    private static final String LOG_LEVEL = RMTPGM + ".logLevel"; //$NON-NLS-1$
+    private static final String LOG_LEVEL_DEBUG = "*DEBUG"; //$NON-NLS-1$
+    private static final String LOG_LEVEL_INFO = "*INFO"; //$NON-NLS-1$
+    private static final String LOG_LEVEL_WARNING = "*WARNING"; //$NON-NLS-1$
+    private static final String LOG_LEVEL_NONE = "*NONE"; //$NON-NLS-1$
 
     private static final String OUTPUT = RMTPGM + ".output"; //$NON-NLS-1$
     public static final String OUTPUT_NONE = "*NONE"; //$NON-NLS-1$
@@ -260,7 +266,22 @@ public final class Preferences {
         if (isValidAssertMode(tAssertMode)) {
             return tAssertMode;
         }
-        return getDefaultDetail();
+        return getDefaultAssertMode();
+    }
+
+    /**
+     * Returns the lowest level of the log messages, that the test suite
+     * records: parameter <code>LOGLEVEL</code> of <code>RUCALLTST</code> and
+     * parameter 14 of <code>RUPGMRMT</code>.
+     * 
+     * @return log level, the default for an invalid stored value
+     */
+    public String getLogLevel() {
+        String tLogLevel = preferenceStore.getString(LOG_LEVEL);
+        if (isValidLogLevel(tLogLevel)) {
+            return tLogLevel;
+        }
+        return getDefaultLogLevel();
     }
 
     public String getRunOrder() {
@@ -431,6 +452,10 @@ public final class Preferences {
         saveAssertMode(anAssertMode);
     }
 
+    public void setLogLevel(String aLogLevel) {
+        saveLogLevel(aLogLevel);
+    }
+
     public void setRunOrder(String anOrder) {
         saveOrder(anOrder);
     }
@@ -575,6 +600,7 @@ public final class Preferences {
         preferenceStore.setDefault(JOBD_LIBRARY, getDefaultJobDescription().getLibrary());
         preferenceStore.setDefault(REPORT_DETAIL, getDefaultDetail());
         preferenceStore.setDefault(REPORT_ASSERT_MODE, getDefaultAssertMode());
+        preferenceStore.setDefault(LOG_LEVEL, getDefaultLogLevel());
         preferenceStore.setDefault(REPORT_DISABLED, getDefaultReportDisabledState());
         preferenceStore.setDefault(XML_STMF_DISABLED, getDefaultXmlStmfDisabledState());
         preferenceStore.setDefault(RECLAIM_RESOURCES, getDefaultReclaimResources());
@@ -634,6 +660,15 @@ public final class Preferences {
         return false;
     }
 
+    private boolean isValidLogLevel(String aLogLevel) {
+        for (String tLogLevel : getLogLevelItems()) {
+            if (tLogLevel.equals(aLogLevel)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private boolean isValidOrder(String anOrder) {
         if (RUN_ORDER_API.equals(anOrder) || RUN_ORDER_REVERSE.equals(anOrder)) {
             return true;
@@ -685,6 +720,10 @@ public final class Preferences {
 
     public String getDefaultAssertMode() {
         return REPORT_ASSERT_MODE_ABORT;
+    }
+
+    public String getDefaultLogLevel() {
+        return LOG_LEVEL_DEBUG;
     }
 
     public String getDefaultRunOrder() {
@@ -792,6 +831,10 @@ public final class Preferences {
         return new String[] { REPORT_ASSERT_MODE_ABORT, REPORT_ASSERT_MODE_CONTINUE };
     }
 
+    public String[] getLogLevelItems() {
+        return new String[] { LOG_LEVEL_DEBUG, LOG_LEVEL_INFO, LOG_LEVEL_WARNING, LOG_LEVEL_NONE };
+    }
+
     public String[] getOutputItems() {
         return new String[] { OUTPUT_ALWAYS, OUTPUT_ERROR, OUTPUT_NONE };
     }
@@ -833,6 +876,10 @@ public final class Preferences {
 
     private void saveAssertMode(String anAssertMode) {
         preferenceStore.setValue(REPORT_ASSERT_MODE, anAssertMode);
+    }
+
+    private void saveLogLevel(String aLogLevel) {
+        preferenceStore.setValue(LOG_LEVEL, aLogLevel);
     }
 
     private void saveOrder(String anOrder) {

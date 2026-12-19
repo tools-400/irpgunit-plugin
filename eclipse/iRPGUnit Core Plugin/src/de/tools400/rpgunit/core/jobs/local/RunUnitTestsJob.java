@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2023 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -21,7 +21,10 @@ import com.ibm.etools.iseries.subsystems.qsys.api.IBMiConnection;
 
 import de.tools400.rpgunit.core.Messages;
 import de.tools400.rpgunit.core.handler.UnitTestException;
+import de.tools400.rpgunit.core.jobs.ibmi.FileUnitTestRunner;
+import de.tools400.rpgunit.core.jobs.ibmi.IUnitTestRunner;
 import de.tools400.rpgunit.core.jobs.ibmi.RPGUnitTestRunner;
+import de.tools400.rpgunit.core.jobs.ibmi.userspace.UserSpaceFile;
 import de.tools400.rpgunit.core.model.ibmi.I5ServiceProgram;
 import de.tools400.rpgunit.core.model.local.UnitTestCase;
 import de.tools400.rpgunit.core.model.local.UnitTestSuite;
@@ -116,7 +119,7 @@ public class RunUnitTestsJob extends AbstractRunUnitTestsJob {
                     // tUnitTestSuite.getServiceProgram().getName() + ") ...");
                     I5ServiceProgram tUnitTestServiceProgram = tUnitTestSuite.getServiceProgram();
                     IBMiConnection connection = tUnitTestServiceProgram.getLibrary().getConnection();
-                    RPGUnitTestRunner tRunner = new RPGUnitTestRunner(connection);
+                    IUnitTestRunner tRunner = produceUnitTestRunner(connection);
 
                     boolean isAvailable = tRunner.isAvailable();
                     // If the runner could not be found, ...
@@ -175,6 +178,21 @@ public class RunUnitTestsJob extends AbstractRunUnitTestsJob {
 
             }
 
+        }
+
+        /**
+         * Returns the runner for a test suite. A test suite without a
+         * connection comes from the hidden test mode of the view, which loads
+         * the results from files.
+         * 
+         * @param aConnection connection of the test suite
+         * @return runner for the test suite
+         */
+        private IUnitTestRunner produceUnitTestRunner(IBMiConnection aConnection) {
+            if (aConnection == null && UserSpaceFile.isFakeMode()) {
+                return new FileUnitTestRunner(UserSpaceFile.getFakeUserSpaceDir());
+            }
+            return new RPGUnitTestRunner(aConnection);
         }
 
         private void cancelJob(UnitTestSuite aUnitTestSuite) {

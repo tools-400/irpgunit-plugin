@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2025 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials 
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -65,9 +65,11 @@ import de.tools400.rpgunit.core.extensions.view.SelectionChangedContributionsHan
 import de.tools400.rpgunit.core.handler.Command;
 import de.tools400.rpgunit.core.handler.EditRemoteSourceHandler;
 import de.tools400.rpgunit.core.helpers.StringHelper;
+import de.tools400.rpgunit.core.jobs.ibmi.userspace.UserSpaceFile;
 import de.tools400.rpgunit.core.model.ibmi.I5ServiceProgram;
 import de.tools400.rpgunit.core.model.local.IUnitTestItemWithSourceMember;
 import de.tools400.rpgunit.core.model.local.IUnitTestTreeItem;
+import de.tools400.rpgunit.core.model.local.LogLevel;
 import de.tools400.rpgunit.core.model.local.Outcome;
 import de.tools400.rpgunit.core.model.local.UnitTestCallStackEntry;
 import de.tools400.rpgunit.core.model.local.UnitTestCase;
@@ -146,7 +148,12 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
         tDelegate.initialize(getSite(), getViewSite());
         tDelegate.configureView(viewer, new FailureFilter());
 
-        tDelegate.hookContextMenu(viewer);
+        IMenuManager contextMenu = tDelegate.hookContextMenu(viewer);
+
+        // hidden test mode: results from files instead of an IBM i
+        if (UserSpaceFile.isFakeMode()) {
+            contextMenu.add(new LoadUserSpaceFileAction(this));
+        }
 
         tDelegate.enableRerunAllUnitTestsButton(numItems);
         tDelegate.enableRerunSelectedUnitTestButton(hasSelectedUnitTestCasesOrUnitTestSuites());
@@ -647,6 +654,10 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
         public Image getImage(Object element) {
             if (element instanceof UnitTestCaseEvent) {
                 UnitTestCaseEvent unitTestCaseEvent = (UnitTestCaseEvent)element;
+                LogLevel logLevel = unitTestCaseEvent.getLogLevel();
+                if (logLevel != null) {
+                    return logLevel.getImage();
+                }
                 return getOutcomeImage(unitTestCaseEvent.getOutcome());
             } else if (element instanceof UnitTestCase) {
                 UnitTestCase unitTestCase = (UnitTestCase)element;
@@ -679,9 +690,18 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
                 if (tTestCase.hasStatistics()) {
                     tText = tText + " " + formatExecutionTime(tTestCase.getExecutionTime()); //$NON-NLS-1$
                 }
-                if (tTestCase.getUnitTestCaseEvents().length == 1) {
-                    UnitTestCaseEvent unitTestCaseEvent = tTestCase.getUnitTestCaseEvents()[0];
-                    tText = tText + " - " + getUnitTestCaseEventLabel(unitTestCaseEvent);
+                if (tTestCase.isSkipped()) {
+                    // the message of skip(), also when there are log events
+                    tText = tText + " - " + Messages.SKIPPED; //$NON-NLS-1$
+                    String tSkipMessage = tTestCase.getSkipMessage();
+                    if (!StringHelper.isNullOrEmpty(tSkipMessage)) {
+                        tText = tText + ": " + tSkipMessage; //$NON-NLS-1$
+                    }
+                } else {
+                    UnitTestCaseEvent unitTestCaseEvent = getOnlyEventExceptLogEvents(tTestCase);
+                    if (unitTestCaseEvent != null) {
+                        tText = tText + " - " + getUnitTestCaseEventLabel(unitTestCaseEvent);
+                    }
                 }
                 return tText;
             } else if (element instanceof UnitTestSuite) {
@@ -722,7 +742,34 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             }
         }
 
+        /**
+         * Returns the event of a test case, whose label is appended to the
+         * label of the test case: its only event, that is not a log event.
+         * 
+         * @param aTestCase test case
+         * @return the only event except log events or <code>null</code>, if
+         *         there is none or more than one
+         */
+        private UnitTestCaseEvent getOnlyEventExceptLogEvents(UnitTestCase aTestCase) {
+            UnitTestCaseEvent tOnlyEvent = null;
+            for (UnitTestCaseEvent tEvent : aTestCase.getUnitTestCaseEvents()) {
+                if (!tEvent.isLogEvent()) {
+                    if (tOnlyEvent != null) {
+                        return null;
+                    }
+                    tOnlyEvent = tEvent;
+                }
+            }
+            return tOnlyEvent;
+        }
+
         private String getUnitTestCaseEventLabel(UnitTestCaseEvent unitTestCaseEvent) {
+            LogLevel logLevel = unitTestCaseEvent.getLogLevel();
+            if (logLevel != null) {
+                // e.g. "[Info] Checking the precondition [Stmt: 3800]"
+                return "[" + logLevel.getLabel() + "] " + unitTestCaseEvent.getMessage() + " [Stmt: " //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+                    + unitTestCaseEvent.getStatementNumberText() + "]"; //$NON-NLS-1$
+            }
             String tText = unitTestCaseEvent.getAssertProcNameUI();
             tText = tText + " [Stmt: " + unitTestCaseEvent.getStatementNumberText() + "]"; //$NON-NLS-1$ //$NON-NLS-2$
             if (!StringHelper.isNullOrEmpty(unitTestCaseEvent.getMessage())) {
@@ -755,7 +802,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
                     UnitTestMessageSender messageSender = unitTestCaseEvent.getMessageSender();
                     UnitTestMessageReceiver messageReceiver = unitTestCaseEvent.getMessageReceiver();
                     return new Object[] { messageSender, messageReceiver };
-                } else if (Outcome.FAILURE.equals(outcome)) {
+                } else if (Outcome.FAILURE.equals(outcome) || Outcome.SKIPPED.equals(outcome)) {
                     return unitTestCaseEvent.getCallStack().toArray();
                 } else {
                     return noElements;
@@ -808,7 +855,8 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             boolean isSelected = false;
             if (showFailuresOnly) {
                 if (element instanceof UnitTestCase) {
-                    if (((UnitTestCase)element).isSuccessful())
+                    // skipped test cases are no failures
+                    if (((UnitTestCase)element).isSuccessful() || ((UnitTestCase)element).isSkipped())
                         isSelected = false;
                     else
                         isSelected = true;
@@ -973,6 +1021,15 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             }
 
             /*
+             * Events in the order of the library, which is the order, in which
+             * they happened: log messages of a loop or of setUp() and
+             * tearDown() must not be sorted by line or text.
+             */
+            if (e1 instanceof UnitTestCaseEvent && e2 instanceof UnitTestCaseEvent) {
+                return 0;
+            }
+
+            /*
              * Sort by category
              */
             int cat1 = category(e1);
@@ -999,6 +1056,8 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
 
         private Label failures;
 
+        private Label skipped;
+
         private Label assertions;
 
         private boolean hasErrors;
@@ -1013,6 +1072,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             runs.setText("0"); //$NON-NLS-1$
             errors.setText("0"); //$NON-NLS-1$
             failures.setText("0"); //$NON-NLS-1$
+            skipped.setText("0"); //$NON-NLS-1$
             assertions.setText("0"); //$NON-NLS-1$
 
             hasErrors = false;
@@ -1039,7 +1099,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             header.setLayout(fl_header);
 
             Composite statistics = new Composite(header, SWT.NONE);
-            GridLayout gl_statistics = new GridLayout(5, false);
+            GridLayout gl_statistics = new GridLayout(6, false);
             gl_statistics.verticalSpacing = 5;
             statistics.setLayout(gl_statistics);
 
@@ -1085,6 +1145,21 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             failures = new Label(col3, SWT.NONE);
             failures.setText("0"); //$NON-NLS-1$
             failures.setToolTipText(Messages.Failures_toolTipText);
+
+            Composite colSkipped = new Composite(statistics, SWT.NONE);
+            GridData gd_colSkipped = new GridData(SWT.LEFT, SWT.CENTER, true, false, 1, 1);
+            configureStatisticColumnGridData(gd_colSkipped);
+            colSkipped.setLayoutData(gd_colSkipped);
+            RowLayout rl_colSkipped = new RowLayout(SWT.HORIZONTAL);
+            colSkipped.setLayout(rl_colSkipped);
+            label = new Label(colSkipped, SWT.NONE);
+            label.setImage(RPGUnitCorePlugin.getDefault().getImageRegistry().get(RPGUnitCorePlugin.IMAGE_SKIPPED));
+            label = new Label(colSkipped, SWT.NONE);
+            label.setText(Messages.Skipped + ":"); //$NON-NLS-1$
+            label.setToolTipText(Messages.Skipped_toolTipText);
+            skipped = new Label(colSkipped, SWT.NONE);
+            skipped.setText("0"); //$NON-NLS-1$
+            skipped.setToolTipText(Messages.Skipped_toolTipText);
 
             Composite col4 = new Composite(statistics, SWT.NONE);
             GridData gd_col4 = new GridData(SWT.LEFT, SWT.CENTER, true, false, 1, 1);
@@ -1136,6 +1211,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             int numberRuns = 0;
             int numberErrors = 0;
             int numberFailures = 0;
+            int numberSkipped = 0;
             int numberAssertions = 0;
             int numberTestCases = 0;
 
@@ -1143,6 +1219,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
                 numberRuns += tUnitTestSuite.getRuns();
                 numberErrors += tUnitTestSuite.getNumberErrors();
                 numberFailures += tUnitTestSuite.getNumberFailures();
+                numberSkipped += tUnitTestSuite.getNumberSkipped();
                 numberAssertions += tUnitTestSuite.getNumberAssertions();
                 numberTestCases += tUnitTestSuite.getNumberTestCases();
             }
@@ -1150,8 +1227,10 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             runs.setText(String.valueOf(numberRuns) + "/" + String.valueOf(numberTestCases)); //$NON-NLS-1$
             errors.setText(String.valueOf(numberErrors));
             failures.setText(String.valueOf(numberFailures));
+            skipped.setText(String.valueOf(numberSkipped));
             assertions.setText(String.valueOf(numberAssertions));
 
+            // skipped test cases do not turn the bar red
             if (numberErrors > 0 || numberFailures > 0) {
                 errorPanel.setBackground(red);
                 hasErrors = true;

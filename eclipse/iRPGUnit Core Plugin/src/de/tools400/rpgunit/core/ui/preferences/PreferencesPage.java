@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2016 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -59,6 +59,8 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
     private Combo cboReportDetail;
 
     private Combo cboReportAssertMode;
+
+    private Combo cboLogLevel;
 
     private Combo cboCreateReport;
 
@@ -154,6 +156,18 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         cboReportAssertMode.setItems(getPreferences().getAssertModeItems());
         cboReportAssertMode.setToolTipText(Messages.PreferencesPage2_cboReportAssertMode_toolTipText);
         cboReportAssertMode.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 1, 1));
+        new Label(grpCommandParameters, SWT.NONE);
+
+        Label lblLogLevel = new Label(grpCommandParameters, SWT.NONE);
+        GridData gd_lblLogLevel = new GridData(SWT.LEFT, SWT.CENTER, false, false, 1, 1);
+        gd_lblLogLevel.widthHint = COLUMN_1_WIDTH;
+        lblLogLevel.setLayoutData(gd_lblLogLevel);
+        lblLogLevel.setText(Messages.PreferencesPage2_lblLogLevel_text);
+
+        cboLogLevel = new Combo(grpCommandParameters, SWT.DROP_DOWN | SWT.READ_ONLY);
+        cboLogLevel.setItems(getPreferences().getLogLevelItems());
+        cboLogLevel.setToolTipText(Messages.PreferencesPage2_cboLogLevel_toolTipText);
+        cboLogLevel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 1, 1));
         new Label(grpCommandParameters, SWT.NONE);
 
         Label lblLibraryList = new Label(grpCommandParameters, SWT.NONE);
@@ -457,6 +471,7 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         chkDisableXmlStmf.setSelection(getPreferences().isXmlStmfDisabled());
         cboReportDetail.setText(getPreferences().getDetail());
         cboReportAssertMode.setText(getPreferences().getAssertMode());
+        cboLogLevel.setText(getPreferences().getLogLevel());
         cboCreateReport.setText(getPreferences().getOutput());
         cboReclaimResources.setText(getPreferences().getReclaimResources());
         txtXmlStmf.setText(getPreferences().getXmlStmf());
@@ -482,6 +497,7 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         chkDisableXmlStmf.setSelection(getPreferences().getDefaultXmlStmfDisabledState());
         cboReportDetail.setText(getPreferences().getDefaultDetail());
         cboReportAssertMode.setText(getPreferences().getDefaultAssertMode());
+        cboLogLevel.setText(getPreferences().getDefaultLogLevel());
         cboCreateReport.setText(getPreferences().getDefaultOutput());
         cboReclaimResources.setText(getPreferences().getDefaultReclaimResources());
         txtXmlStmf.setText(getPreferences().getDefaultXmlStmf());
@@ -513,6 +529,7 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         tPreferences.setJobDescription(tJobDescription);
         tPreferences.setDetail(cboReportDetail.getText());
         tPreferences.setAssertMode(cboReportAssertMode.getText());
+        tPreferences.setLogLevel(cboLogLevel.getText());
         tPreferences.setOutput(cboCreateReport.getText());
         tPreferences.setReclaimResources(cboReclaimResources.getText());
         tPreferences.setXmlStmf(txtXmlStmf.getText());

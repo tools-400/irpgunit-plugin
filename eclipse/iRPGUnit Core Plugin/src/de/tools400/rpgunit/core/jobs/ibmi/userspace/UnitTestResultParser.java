@@ -543,7 +543,7 @@ public class UnitTestResultParser {
          * D tmpl_testCase_v4...
          * D                 DS            50    qualified template
          * D  offsNextEntry                10i 0
-         * D  lenEntry                      5i 0
+         * D  reserved_0                    5i 0
          * D  result                        1a
          * D  reserved_1                    1a
          * D  numAsserts                   10i 0
@@ -572,7 +572,7 @@ public class UnitTestResultParser {
         for (int i = 0; i < numTestCasesRtn; i++) {
 
             int tOffsNextEntry = extractInt(aUserSpaceBytes, tOffset);
-            short tlenEntry = extractShort(aUserSpaceBytes, tOffset);
+            short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
 
             String tOutcome = extractString(aUserSpaceBytes, tOffset, 1);
             String reserved_1 = extractString(aUserSpaceBytes, tOffset, 1);
@@ -681,7 +681,7 @@ public class UnitTestResultParser {
         for (int s = 0; s < aNumCallStackEntries; s++) {
 
             int tOffsNextEntry = extractInt(aUserSpaceBytes, tOffset);
-            short tLenEntry = extractShort(aUserSpaceBytes, tOffset);
+            short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
             String tPgmNm = extractString(aUserSpaceBytes, tOffset, 10);
             String tPgmLibNm = extractString(aUserSpaceBytes, tOffset, 10);
             String tModNm = extractString(aUserSpaceBytes, tOffset, 10);
@@ -733,7 +733,7 @@ public class UnitTestResultParser {
          * D tmpl_testCase_v5...
          * D                 DS            58    qualified template
          * D  offsNextEntry                10i 0
-         * D  lenEntry                      5i 0
+         * D  reserved_0                    5i 0
          * D  result                        1a
          * D  reserved_1                    1a
          * D  numAsserts                   10i 0
@@ -764,7 +764,7 @@ public class UnitTestResultParser {
         for (int i = 0; i < numTestCasesRtn; i++) {
 
             int tOffsNextEntry = extractInt(aUserSpaceBytes, tOffset);
-            short tlenEntry = extractShort(aUserSpaceBytes, tOffset);
+            short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
 
             String tOutcome = extractString(aUserSpaceBytes, tOffset, 1);
             String reserved_1 = extractString(aUserSpaceBytes, tOffset, 1);
@@ -926,7 +926,7 @@ public class UnitTestResultParser {
          * D                 DS            38    qualified template
          * D  offsNextEntry                10i 0
          * D  seqNbr                       10i 0
-         * D  lenEntry                      5i 0
+         * D  reserved_0                    5i 0
          * D  outcome                       1a
          * D  reserved_1                    1a
          * D  numAsserts                   10i 0
@@ -939,27 +939,6 @@ public class UnitTestResultParser {
          * D                               10i 0
          * D  offsTestCaseEvent...
          * D                               10i 0
-         *
-         * D tmpl_testCaseEvent_v6...
-         * D                 DS            46    qualified template
-         * D  outcome                       1a
-         * D  reserved_2                    1a
-         * D  lenEntry                      5i 0
-         * D  offsNextEntry                10i 0
-         * D  offsAssertProcNm...
-         * D                               10i 0
-         * D  lenAssertProcNm...
-         * D                                5i 0
-         * D  offsExcpMsg                  10i 0
-         * D  lenExcpMsg                    5i 0
-         * D  offsSndInf                   10i 0
-         * D  lenSndInf                     5i 0
-         * D  offsRcvInf                   10i 0
-         * D  lenRcvInf                  5   i 0
-         * D  offsCallStkE                 10i 0
-         * D  numCallStkE                   5i 0
-         * D  offsExpected                 10i 0
-         * D  offsActual                   10i 0
          */
         // @formatter:on
 
@@ -971,7 +950,7 @@ public class UnitTestResultParser {
 
             int tOffsNextEntry = extractInt(aUserSpaceBytes, tOffset);
             int tSeqNbr = extractInt(aUserSpaceBytes, tOffset);
-            short tLenEntry = extractShort(aUserSpaceBytes, tOffset);
+            short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
 
             int tOffsOutcome = tOffset[0];
             String tOutcome = extractString(aUserSpaceBytes, tOffset, 1);
@@ -1018,6 +997,33 @@ public class UnitTestResultParser {
 
     private int retrieveTestCaseEventV6(byte[] aUserSpaceBytes, int aTotalLength, UnitTestCase testCase, int anOffsFirstTestCaseEvent) {
 
+        // @formatter:off
+        /*
+         * Structure of test case event: 
+         *
+         * D tmpl_testCaseEvent_v6...
+         * D                 DS            46    qualified template
+         * D  outcome                       1a
+         * D  logLevel                      1a
+         * D  reserved_0                    5i 0
+         * D  offsNextEntry                10i 0
+         * D  offsAssertProcNm...
+         * D                               10i 0
+         * D  lenAssertProcNm...
+         * D                                5i 0
+         * D  offsExcpMsg                  10i 0
+         * D  lenExcpMsg                    5i 0
+         * D  offsSndInf                   10i 0
+         * D  lenSndInf                     5i 0
+         * D  offsRcvInf                   10i 0
+         * D  lenRcvInf                     5i 0
+         * D  offsCallStkE                 10i 0
+         * D  numCallStkE                   5i 0
+         * D  offsExpected                 10i 0
+         * D  offsActual                   10i 0
+         */
+        // @formatter:on
+
         int[] tOffset = { anOffsFirstTestCaseEvent };
         int[] tmpOffset = { 0 };
 
@@ -1026,11 +1032,11 @@ public class UnitTestResultParser {
         // version 7
         String tLogLevel = extractString(aUserSpaceBytes, tOffset, 1);
 
-        short tLenTestEvent = extractShort(aUserSpaceBytes, tOffset);
+        short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
         int tOffsNextTestEvent = extractInt(aUserSpaceBytes, tOffset);
 
-        int tOffsAssertProc = extractInt(aUserSpaceBytes, tOffset);
-        short tLenAssertProc = extractShort(aUserSpaceBytes, tOffset);
+        int tOffsAssertProcNm = extractInt(aUserSpaceBytes, tOffset);
+        short tLenAssertProcNm = extractShort(aUserSpaceBytes, tOffset);
 
         int tOffsExcpMsg = extractInt(aUserSpaceBytes, tOffset);
         short tLenExcpMsg = extractShort(aUserSpaceBytes, tOffset);
@@ -1044,13 +1050,13 @@ public class UnitTestResultParser {
         int tOffsCallStkE = extractInt(aUserSpaceBytes, tOffset);
         short tNumCallStkE = extractShort(aUserSpaceBytes, tOffset);
 
-        int tOffsExtended = extractInt(aUserSpaceBytes, tOffset);
+        int tOffsExpected = extractInt(aUserSpaceBytes, tOffset);
         int tOffsActual = extractInt(aUserSpaceBytes, tOffset);
 
         String tAssertProcName;
-        if (tOffsAssertProc > 0 && tLenAssertProc > 0) {
-            tmpOffset[0] = tOffsAssertProc;
-            tAssertProcName = extractString(aUserSpaceBytes, tmpOffset, tLenAssertProc).trim();
+        if (tOffsAssertProcNm > 0 && tLenAssertProcNm > 0) {
+            tmpOffset[0] = tOffsAssertProcNm;
+            tAssertProcName = extractString(aUserSpaceBytes, tmpOffset, tLenAssertProcNm).trim();
         } else {
             tAssertProcName = EMPTY_STRING;
         }
@@ -1102,8 +1108,8 @@ public class UnitTestResultParser {
         }
 
         UnitTestLogValue tLogValueExpected;
-        if (tOffsExtended > 0) {
-            tmpOffset[0] = tOffsExtended;
+        if (tOffsExpected > 0) {
+            tmpOffset[0] = tOffsExpected;
             short tExpectedLenEntry = extractShort(aUserSpaceBytes, tmpOffset);
             short tExpectedLen = extractShort(aUserSpaceBytes, tmpOffset);
             short tExpectedOrigLen = extractShort(aUserSpaceBytes, tmpOffset);

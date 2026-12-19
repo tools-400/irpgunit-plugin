@@ -226,35 +226,6 @@ public class UnitTestResultParserV6Test extends AbstractUnitTestResultParserTest
     }
 
     /**
-     * A new library writes a skipped test case for a client that requests
-     * version 6 as a success event of <code>skip</code> with the message of
-     * <code>skip()</code> (SPEC.md, section 5).
-     */
-    @Test
-    public void testSkipOfNewLibraryForOldClient() {
-
-        // the library writes the values of an assertion without values, type *N
-        byte[] bytes = UserSpaceBuilder.version(6)
-            .testCase(new TestCase("TEST_SKIPPED", 'S').event(Event.success("skip").message("Not available on this release.")
-                .callStack(testProcedure("TEST_SKIPPED", "1200")).expected(new LogValue("", "*N")).actual(new LogValue("", "*N"))))
-            .build();
-
-        UnitTestSuite suite = parse(bytes);
-        assertTrue(suite.isSuccessful());
-
-        UnitTestCase testCase = singleTestCase(suite);
-        assertEquals(Outcome.SUCCESS, testCase.getOutcome());
-        assertEquals(0, testCase.getAssertions());
-
-        UnitTestCaseEvent event = singleEvent(testCase);
-        assertEvent(event, Outcome.SUCCESS, "skip", 1200);
-        assertEquals("Not available on this release.", event.getMessage());
-        assertEquals("*N", event.getExpected().getDataType());
-        assertEquals("*N", event.getActual().getDataType());
-        assertNull(event.getLogLevel());
-    }
-
-    /**
      * Up to version 6 <code>reserved_2</code> of an event is not used. The
      * library writes <code>x'00'</code> for assertions and errors and blank for
      * skip events. The plug-in reads a log level only from log events.

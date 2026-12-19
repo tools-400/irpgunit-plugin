@@ -43,7 +43,7 @@ import de.tools400.rpgunit.core.model.ibmi.I5ServiceProgram;
 import de.tools400.rpgunit.core.model.local.UnitTestSuite;
 import de.tools400.rpgunit.core.preferences.Preferences;
 
-public class RPGUnitTestRunner extends AbstractUnitTestRunner {
+public class RPGUnitTestRunner extends AbstractUnitTestRunner implements IUnitTestRunner {
 
     private static final String NEW_LINE = "\n"; //$NON-NLS-1$
 
@@ -147,9 +147,15 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner {
     private static final int PARM_ASSERT_MODE = 12;
 
     /**
+     * Lowest level of the log messages, that are recorded, 14. parameter of the
+     * test suite driver program. Older libraries ignore it.
+     */
+    private static final int PARM_LOG_LEVEL = 13;
+
+    /**
      * Number of parameters of the remote test driver program.
      */
-    private static final int PARM_NUM_ENTRIES = 13;
+    private static final int PARM_NUM_ENTRIES = 14;
 
     /*
      * User space: Properties of the user space object.
@@ -281,6 +287,9 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner {
         // Parameter 13: Assert Mode
         parameter[PARM_ASSERT_MODE] = produceStringParameter(Preferences.getInstance().getAssertMode(), 10);
 
+        // Parameter 14: Log level
+        parameter[PARM_LOG_LEVEL] = produceStringParameter(Preferences.getInstance().getLogLevel(), 10);
+
         return parameter;
     }
 
@@ -330,6 +339,14 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner {
             us.create(USERSPACE_INITIAL_SIZE, true, USERSPACE_EXT_ATTRIBUTE, (byte)0x00, USERSPACE_DESCRIPTION, USERSPACE_AUTHORITY);
         } catch (Exception e) {
             RPGUnitCorePlugin.logError("Error during userspace creation for unit test execution.", e); //$NON-NLS-1$
+            return us;
+        }
+
+        // Older libraries do not extend the user space themselves.
+        try {
+            us.setAutoExtendible(true);
+        } catch (Exception e) {
+            RPGUnitCorePlugin.logError("Could not make the userspace for unit test execution automatically extendible.", e); //$NON-NLS-1$
         }
 
         return us;

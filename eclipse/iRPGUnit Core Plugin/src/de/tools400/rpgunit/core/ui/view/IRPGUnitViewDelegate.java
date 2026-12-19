@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2016 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -8,6 +8,7 @@
 
 package de.tools400.rpgunit.core.ui.view;
 
+import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.ViewerFilter;
 import org.eclipse.ui.IViewSite;
@@ -31,7 +32,13 @@ public interface IRPGUnitViewDelegate {
 
     public void enableToggleDisableReportButton(boolean aCheckedState);
 
-    public void hookContextMenu(TreeViewer aViewer);
+    /**
+     * Creates the context menu of the tree of the view.
+     * 
+     * @param aViewer tree of the view
+     * @return manager of the context menu
+     */
+    public IMenuManager hookContextMenu(TreeViewer aViewer);
 
     public void configureView(TreeViewer aViewer, ViewerFilter aFilter);
 

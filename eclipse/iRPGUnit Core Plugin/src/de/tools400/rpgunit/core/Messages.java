@@ -93,6 +93,7 @@ public class Messages extends NLS {
     public static String Failures;
     public static String Failures_toolTipText;
     public static String Skipped;
+    public static String Skipped_toolTipText;
     public static String Runs;
     public static String Runs_toolTipText;
     public static String CANCELED;
@@ -152,6 +153,8 @@ public class Messages extends NLS {
     public static String PreferencesPage2_cboReportDetail_toolTipText;
     public static String PreferencesPage2_lblReportAssertMode_text;
     public static String PreferencesPage2_cboReportAssertMode_toolTipText;
+    public static String PreferencesPage2_lblLogLevel_text;
+    public static String PreferencesPage2_cboLogLevel_toolTipText;
     public static String PreferencesPage2_lblCreateReport_text;
     public static String PreferencesPage2_cboCreateReport_toolTipText;
     public static String PreferencesPage2_lblReclaimResources_text;
