@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2025 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -14,6 +14,8 @@ import org.eclipse.core.runtime.Status;
 import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.resource.ImageRegistry;
+import org.eclipse.ui.ISharedImages;
+import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -31,12 +33,20 @@ public class RPGUnitCorePlugin extends AbstractUIPlugin {
     public static final String IMAGE_ASSERTION = "assertions16.png"; //$NON-NLS-1$
     public static final String IMAGE_FAILURE = "failure16.png"; //$NON-NLS-1$
     public static final String IMAGE_ERROR = "error16.png"; //$NON-NLS-1$
+    public static final String IMAGE_SKIPPED = "skipped16.png"; //$NON-NLS-1$
 
     public static final String IMAGE_TEST_NOT_YET_RUN = "test_not_yet_run16.gif"; //$NON-NLS-1$
     public static final String IMAGE_TEST_CANCELED = "test_canceled16.gif"; //$NON-NLS-1$
     public static final String IMAGE_TEST_SUCCESS = "test_success16.gif"; //$NON-NLS-1$
     public static final String IMAGE_TEST_FAILED = "test_failed16.gif"; //$NON-NLS-1$
     public static final String IMAGE_TEST_ERROR = "test_error16.gif"; //$NON-NLS-1$
+    public static final String IMAGE_TEST_SKIPPED = "test_skipped16.png"; //$NON-NLS-1$
+
+    public static final String IMAGE_LOG_DEBUG = "log_debug16.png"; //$NON-NLS-1$
+    /** Shared image {@link ISharedImages#IMG_OBJS_INFO_TSK} of Eclipse. */
+    public static final String IMAGE_LOG_INFO = "log_info"; //$NON-NLS-1$
+    /** Shared image {@link ISharedImages#IMG_OBJS_WARN_TSK} of Eclipse. */
+    public static final String IMAGE_LOG_WARNING = "log_warning"; //$NON-NLS-1$
 
     public static final String IMAGE_COPY = "copy_not_hoovered.png"; //$NON-NLS-1$
     public static final String IMAGE_COPY_HOOVERED = "copy_hoovered.png"; //$NON-NLS-1$
@@ -213,6 +223,12 @@ public class RPGUnitCorePlugin extends AbstractUIPlugin {
         reg.put(IMAGE_TEST_SUCCESS, getImageDescriptor(IMAGE_TEST_SUCCESS));
         reg.put(IMAGE_TEST_FAILED, getImageDescriptor(IMAGE_TEST_FAILED));
         reg.put(IMAGE_TEST_ERROR, getImageDescriptor(IMAGE_TEST_ERROR));
+        reg.put(IMAGE_TEST_SKIPPED, getImageDescriptor(IMAGE_TEST_SKIPPED));
+
+        ISharedImages sharedImages = PlatformUI.getWorkbench().getSharedImages();
+        reg.put(IMAGE_LOG_DEBUG, getImageDescriptor(IMAGE_LOG_DEBUG));
+        reg.put(IMAGE_LOG_INFO, sharedImages.getImageDescriptor(ISharedImages.IMG_OBJS_INFO_TSK));
+        reg.put(IMAGE_LOG_WARNING, sharedImages.getImageDescriptor(ISharedImages.IMG_OBJS_WARN_TSK));
 
         reg.put(IMAGE_COPY, getImageDescriptor(IMAGE_COPY));
         reg.put(IMAGE_COPY_HOOVERED, getImageDescriptor(IMAGE_COPY_HOOVERED));
@@ -220,6 +236,7 @@ public class RPGUnitCorePlugin extends AbstractUIPlugin {
         reg.put(IMAGE_ASSERTION, getImageDescriptor(IMAGE_ASSERTION));
         reg.put(IMAGE_FAILURE, getImageDescriptor(IMAGE_FAILURE));
         reg.put(IMAGE_ERROR, getImageDescriptor(IMAGE_ERROR));
+        reg.put(IMAGE_SKIPPED, getImageDescriptor(IMAGE_SKIPPED));
 
         reg.put(IMAGE_SRVPGM, getImageDescriptor(IMAGE_SRVPGM));
         reg.put(IMAGE_PROCEDURE, getImageDescriptor(IMAGE_PROCEDURE));

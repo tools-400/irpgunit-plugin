@@ -15,6 +15,7 @@ import com.ibm.as400.access.AS400Bin4;
 import com.ibm.as400.access.AS400Bin8;
 import com.ibm.as400.access.CharConverter;
 
+import de.tools400.rpgunit.core.exceptions.InvalidUserSpaceException;
 import de.tools400.rpgunit.core.exceptions.InvalidVersionException;
 import de.tools400.rpgunit.core.helpers.StringHelper;
 import de.tools400.rpgunit.core.model.ibmi.I5ServiceProgram;
@@ -58,6 +59,14 @@ public class UnitTestResultParser {
      * children of test cases.
      */
     private static final int VERSION_6 = 6;
+
+    /**
+     * User space version number 7. Introduced with issue 25.<br>
+     * Added the number of skipped test cases to the header, the outcome
+     * 'skipped' of test cases and events and log events with their log level.
+     * The layouts of test cases and events are the ones of version 6.
+     */
+    private static final int VERSION_7 = 7;
 
     /*
      * User space: Header of test sute.
@@ -186,6 +195,21 @@ public class UnitTestResultParser {
      * String. Reserved.
      */
     private static final int HEADER_RESERVED = 102;
+
+    /**
+     * Integer. Offset of the number of skipped test cases in the header,
+     * counted from the start of the user space. Version 7 and later; the first
+     * four bytes of the reserved field before.
+     */
+    private static final int HEADER_OFFSET_NUMBER_SKIPPED = 154;
+
+    /*
+     * User space: Names of the fields, that are checked by the model.
+     */
+
+    private static final String FIELD_TEST_CASE_OUTCOME = "tmpl_testCase_v6.outcome"; //$NON-NLS-1$
+    private static final String FIELD_TEST_CASE_EVENT_OUTCOME = "tmpl_testCaseEvent_v6.outcome"; //$NON-NLS-1$
+    private static final String FIELD_TEST_CASE_EVENT_LOG_LEVEL = "tmpl_testCaseEvent_v6.logLevel"; //$NON-NLS-1$
 
     /*
      * User space: Test case entries.
@@ -370,6 +394,8 @@ public class UnitTestResultParser {
      * @return Result of the test suite.
      * @throws InvalidVersionException if the version of the user space is not
      *         supported.
+     * @throws InvalidUserSpaceException if an outcome or a log level of version
+     *         6 or 7 is not known.
      */
     public UnitTestSuite parse(byte[] aUserSpaceBytes, I5ServiceProgram aServiceprogram) {
 
@@ -410,13 +436,16 @@ public class UnitTestResultParser {
          * D  reserved1                   120A
          * 
          *   Length over all: 256
+         *
+         * Version 7: 'numSkipped 10I 0' at offset 154, behind the fields of
+         * the extension of 15.5.2025 (typeOfSrc, offsSrcStmf, lenSrcStmf).
          */
         // @formatter:on
 
         int[] offset = new int[] { 0 };
         int headerLength = extractInt(aUserSpaceBytes, offset);
         int tVersion = extractInt(aUserSpaceBytes, offset);
-        if (tVersion != VERSION_4 && tVersion != VERSION_5 && tVersion != VERSION_6) {
+        if (tVersion != VERSION_4 && tVersion != VERSION_5 && tVersion != VERSION_6 && tVersion != VERSION_7) {
             throw new InvalidVersionException(tVersion);
         }
 
@@ -440,6 +469,13 @@ public class UnitTestResultParser {
         String tSrcMember = extractString(aUserSpaceBytes, offset, HEADER_SOURCE_MEMBER).trim();
 
         int numTestCasesRtn = extractInt(aUserSpaceBytes, offset);
+
+        // Read at its absolute offset, because the path of a source stream
+        // file may follow the header.
+        int tNumberSkipped = 0;
+        if (tVersion >= VERSION_7) {
+            tNumberSkipped = extractInt(aUserSpaceBytes, new int[] { HEADER_OFFSET_NUMBER_SKIPPED });
+        }
 
         // Varying length portion of header (extension of V4 header, 15.5.2025)
         boolean isV4Extended = false;
@@ -481,7 +517,7 @@ public class UnitTestResultParser {
             testResult.setSpooledFile(null);
         }
 
-        if (tVersion == VERSION_6) {
+        if (tVersion == VERSION_6 || tVersion == VERSION_7) {
             retrieveTestCasesV6(aUserSpaceBytes, aUserSpaceBytes.length, tOffsetTestCases, numTestCasesRtn, testResult);
         } else if (tVersion == VERSION_5) {
             retrieveTestCasesV5(aUserSpaceBytes, aUserSpaceBytes.length, tOffsetTestCases, numTestCasesRtn, testResult);
@@ -492,6 +528,7 @@ public class UnitTestResultParser {
         }
 
         assert tNumberAssertions == testResult.getNumberAssertions() : "Number of assertions does not match"; //$NON-NLS-1$
+        assert tVersion < VERSION_7 || tNumberSkipped == testResult.getNumberSkipped() : "Number of skipped test cases does not match"; //$NON-NLS-1$
 
         return testResult;
     }
@@ -936,6 +973,7 @@ public class UnitTestResultParser {
             int tSeqNbr = extractInt(aUserSpaceBytes, tOffset);
             short tLenEntry = extractShort(aUserSpaceBytes, tOffset);
 
+            int tOffsOutcome = tOffset[0];
             String tOutcome = extractString(aUserSpaceBytes, tOffset, 1);
             String reserved_1 = extractString(aUserSpaceBytes, tOffset, 1);
 
@@ -957,7 +995,11 @@ public class UnitTestResultParser {
             }
 
             UnitTestCase testCase = new UnitTestCase(tTestCaseText);
-            testCase.setOutcome(tOutcome);
+            try {
+                testCase.setOutcome(tOutcome);
+            } catch (IllegalArgumentException e) {
+                throw new InvalidUserSpaceException(tOutcome, FIELD_TEST_CASE_OUTCOME, tOffsOutcome, tTestCaseText, e);
+            }
             testCase.setSeqNbr(tSeqNbr);
             testCase.setStatistics(tLastRunDate, tExecutionTime);
             testCase.setAssertions(tNumAsserts);
@@ -980,7 +1022,9 @@ public class UnitTestResultParser {
         int[] tmpOffset = { 0 };
 
         String tOutcomeTestEvent = extractString(aUserSpaceBytes, tOffset, 1);
-        String reserved_2 = extractString(aUserSpaceBytes, tOffset, 1);
+        // 'reserved_2' up to version 6, 'logLevel' of log events since
+        // version 7
+        String tLogLevel = extractString(aUserSpaceBytes, tOffset, 1);
 
         short tLenTestEvent = extractShort(aUserSpaceBytes, tOffset);
         int tOffsNextTestEvent = extractInt(aUserSpaceBytes, tOffset);
@@ -1110,7 +1154,20 @@ public class UnitTestResultParser {
         }
 
         UnitTestCaseEvent testCaseEvent = new UnitTestCaseEvent();
-        testCaseEvent.setOutcome(tOutcomeTestEvent);
+        try {
+            testCaseEvent.setOutcome(tOutcomeTestEvent);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidUserSpaceException(tOutcomeTestEvent, FIELD_TEST_CASE_EVENT_OUTCOME, anOffsFirstTestCaseEvent, testCase.getProcedure(),
+                e);
+        }
+        if (testCaseEvent.isLogEvent()) {
+            try {
+                testCaseEvent.setLogLevel(tLogLevel);
+            } catch (IllegalArgumentException e) {
+                throw new InvalidUserSpaceException(tLogLevel, FIELD_TEST_CASE_EVENT_LOG_LEVEL, anOffsFirstTestCaseEvent + 1, testCase.getProcedure(),
+                    e);
+            }
+        }
         testCaseEvent.setAssertProcName(tAssertProcName);
         testCaseEvent.setMessage(tExcpMsg);
         testCaseEvent.setMessageSender(tSender);

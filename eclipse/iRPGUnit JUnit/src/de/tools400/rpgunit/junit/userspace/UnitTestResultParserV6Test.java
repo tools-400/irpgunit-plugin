@@ -16,16 +16,11 @@ import static org.junit.Assert.fail;
 
 import java.nio.ByteBuffer;
 
-import org.junit.Before;
 import org.junit.Test;
-
-import com.ibm.as400.access.CharConverter;
 
 import de.tools400.rpgunit.core.exceptions.InvalidVersionException;
 import de.tools400.rpgunit.core.extensions.view.IRPGUnitSpooledFile;
 import de.tools400.rpgunit.core.jobs.ibmi.userspace.UnitTestResultParser;
-import de.tools400.rpgunit.core.model.ibmi.I5Library;
-import de.tools400.rpgunit.core.model.ibmi.I5ServiceProgram;
 import de.tools400.rpgunit.core.model.local.Outcome;
 import de.tools400.rpgunit.core.model.local.UnitTestCallStackEntry;
 import de.tools400.rpgunit.core.model.local.UnitTestCase;
@@ -44,15 +39,7 @@ import de.tools400.rpgunit.junit.userspace.UserSpaceBuilder.TestCase;
  * Regression tests of {@link UnitTestResultParser} for the user space versions
  * 4 to 6, as the plug-in reads them before version 7 was added.
  */
-public class UnitTestResultParserV6Test {
-
-    private static final String CONNECTION_NAME = "MYCONNECTION";
-    private UnitTestResultParser parser;
-
-    @Before
-    public void setUp() throws Exception {
-        parser = new UnitTestResultParser(new CharConverter(UserSpaceBuilder.CCSID), CONNECTION_NAME);
-    }
+public class UnitTestResultParserV6Test extends AbstractUnitTestResultParserTest {
 
     @Test
     public void testSuccessfulTestCase() {
@@ -246,8 +233,11 @@ public class UnitTestResultParserV6Test {
     @Test
     public void testSkipOfNewLibraryForOldClient() {
 
-        byte[] bytes = UserSpaceBuilder.version(6).testCase(new TestCase("TEST_SKIPPED", 'S')
-            .event(Event.success("skip").message("Not available on this release.").callStack(testProcedure("TEST_SKIPPED", "1200")))).build();
+        // the library writes the values of an assertion without values, type *N
+        byte[] bytes = UserSpaceBuilder.version(6)
+            .testCase(new TestCase("TEST_SKIPPED", 'S').event(Event.success("skip").message("Not available on this release.")
+                .callStack(testProcedure("TEST_SKIPPED", "1200")).expected(new LogValue("", "*N")).actual(new LogValue("", "*N"))))
+            .build();
 
         UnitTestSuite suite = parse(bytes);
         assertTrue(suite.isSuccessful());
@@ -259,6 +249,31 @@ public class UnitTestResultParserV6Test {
         UnitTestCaseEvent event = singleEvent(testCase);
         assertEvent(event, Outcome.SUCCESS, "skip", 1200);
         assertEquals("Not available on this release.", event.getMessage());
+        assertEquals("*N", event.getExpected().getDataType());
+        assertEquals("*N", event.getActual().getDataType());
+        assertNull(event.getLogLevel());
+    }
+
+    /**
+     * Up to version 6 <code>reserved_2</code> of an event is not used. The
+     * library writes <code>x'00'</code> for assertions and errors and blank for
+     * skip events. The plug-in reads a log level only from log events.
+     */
+    @Test
+    public void testReserved2IsIgnored() {
+
+        byte[] bytes = UserSpaceBuilder.version(6)
+            .testCase(new TestCase("TEST_RESERVED", 'F').assertions(2)
+                .event(Event.success("assertTrue").reserved2('\u0000').callStack(testProcedure("TEST_RESERVED", "100")))
+                .event(Event.failure("assert", "Failed.").reserved2('D').callStack(testProcedure("TEST_RESERVED", "200"))))
+            .build();
+
+        UnitTestCaseEvent[] events = singleTestCase(parse(bytes)).getUnitTestCaseEvents();
+        assertEquals(2, events.length);
+        assertEvent(events[0], Outcome.SUCCESS, "assertTrue", 100);
+        assertNull(events[0].getLogLevel());
+        assertEvent(events[1], Outcome.FAILURE, "assert", 200);
+        assertNull(events[1].getLogLevel());
     }
 
     @Test
@@ -388,33 +403,5 @@ public class UnitTestResultParserV6Test {
         assertEquals("TEST_B", testCases[1].getProcedure());
         assertEquals(1, suite.getNumberFailures());
         assertEquals(0, suite.getNumberErrors());
-    }
-
-    private UnitTestSuite parse(byte[] aBytes) {
-        I5ServiceProgram serviceProgram = new I5ServiceProgram("TESTSUITE", new I5Library("MYLIB", null));
-        return parser.parse(aBytes, serviceProgram);
-    }
-
-    private static CallStackEntry testProcedure(String aProcedure, String aStatementNumber) {
-        return new CallStackEntry("TESTSUITE", "MYLIB", "TESTSUITE", "MYLIB", aProcedure, aStatementNumber).sourceMember("QTESTCASES", "MYLIB",
-            "TESTSUITE");
-    }
-
-    private static UnitTestCase singleTestCase(UnitTestSuite aSuite) {
-        UnitTestCase[] testCases = aSuite.getUnitTestCases();
-        assertEquals(1, testCases.length);
-        return testCases[0];
-    }
-
-    private static UnitTestCaseEvent singleEvent(UnitTestCase aTestCase) {
-        UnitTestCaseEvent[] events = aTestCase.getUnitTestCaseEvents();
-        assertEquals(1, events.length);
-        return events[0];
-    }
-
-    private static void assertEvent(UnitTestCaseEvent anEvent, Outcome anOutcome, String anAssertProcedure, int aStatementNumber) {
-        assertEquals(anOutcome, anEvent.getOutcome());
-        assertEquals(anAssertProcedure, anEvent.getAssertProcName());
-        assertEquals(aStatementNumber, anEvent.getStatementNumber());
     }
 }

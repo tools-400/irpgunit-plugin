@@ -52,6 +52,8 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner {
     public static final String RUNNER_OUTCOME_SUCCESS = "S";
     public static final String RUNNER_OUTCOME_FAILED = "F";
     public static final String RUNNER_OUTCOME_ERROR = "E";
+    public static final String RUNNER_OUTCOME_SKIPPED = "K";
+    public static final String RUNNER_OUTCOME_LOG = "L";
 
     UnitTestSuite testResult = null;
 

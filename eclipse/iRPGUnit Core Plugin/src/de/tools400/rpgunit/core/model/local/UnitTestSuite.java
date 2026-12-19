@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2025 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -33,6 +33,8 @@ public class UnitTestSuite extends AbstractUnitTestObject
 
     private static final String PROPERTY_ID_NUMBER_ERRORS = "numberErrors"; //$NON-NLS-1$
 
+    private static final String PROPERTY_ID_NUMBER_SKIPPED = "numberSkipped"; //$NON-NLS-1$
+
     private static final String PROPERTY_ID_NUMBER_ASSERTIONS = "numberAssertions"; //$NON-NLS-1$
 
     private static final String PROPERTY_ID_SERVICE_PROGRAM = "serviceProgram"; //$NON-NLS-1$
@@ -50,6 +52,7 @@ public class UnitTestSuite extends AbstractUnitTestObject
     private int numberAssertions;
     private int numberFailures;
     private int numberErrors;
+    private int numberSkipped;
     private int runs;
     private UnitTestReportFile spooledFile;
 
@@ -109,6 +112,16 @@ public class UnitTestSuite extends AbstractUnitTestObject
      */
     public int getNumberErrors() {
         return numberErrors;
+    }
+
+    /**
+     * Returns the number of skipped test cases, counted from the test cases
+     * like the errors and failures.
+     * 
+     * @return the number of skipped test cases
+     */
+    public int getNumberSkipped() {
+        return numberSkipped;
     }
 
     /**
@@ -293,6 +306,18 @@ public class UnitTestSuite extends AbstractUnitTestObject
     }
 
     @Override
+    public boolean isSkipped() {
+        if (getNumberSkipped() == 0) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Returns whether the test suite has neither errors nor failures. Skipped
+     * test cases do not count against it.
+     */
+    @Override
     public boolean isSuccessful() {
         if (isError() || isFailure()) {
             return false;
@@ -353,6 +378,8 @@ public class UnitTestSuite extends AbstractUnitTestObject
             numberErrors++;
         } else if (aUnitTestCase.isFailure()) {
             numberFailures++;
+        } else if (aUnitTestCase.isSkipped()) {
+            numberSkipped++;
         }
         numberAssertions += aUnitTestCase.getAssertions();
     }
@@ -362,6 +389,8 @@ public class UnitTestSuite extends AbstractUnitTestObject
             numberErrors--;
         } else if (aUnitTestCase.isFailure()) {
             numberFailures--;
+        } else if (aUnitTestCase.isSkipped()) {
+            numberSkipped--;
         }
         numberAssertions -= aUnitTestCase.getAssertions();
     }
@@ -400,6 +429,7 @@ public class UnitTestSuite extends AbstractUnitTestObject
         createPropertyDescriptor(PROPERTY_ID_NUMBER_ASSERTIONS, Messages.Assertions, false);
         createPropertyDescriptor(PROPERTY_ID_NUMBER_ERRORS, Messages.Errors, false);
         createPropertyDescriptor(PROPERTY_ID_NUMBER_FAILURES, Messages.Failures, false);
+        createPropertyDescriptor(PROPERTY_ID_NUMBER_SKIPPED, Messages.Skipped, false);
         createPropertyDescriptor(PROPERTY_ID_RUNS, Messages.Runs, false);
         createPropertyDescriptor(PROPERTY_ID_OUTCOME, Messages.Result, false);
 
@@ -434,6 +464,8 @@ public class UnitTestSuite extends AbstractUnitTestObject
             return Integer.toString(getNumberErrors());
         } else if (PROPERTY_ID_NUMBER_FAILURES.equals(id)) {
             return Integer.toString(getNumberFailures());
+        } else if (PROPERTY_ID_NUMBER_SKIPPED.equals(id)) {
+            return Integer.toString(getNumberSkipped());
         } else if (PROPERTY_ID_RUNS.equals(id)) {
             return Integer.toString(getRuns()) + "/" + Integer.toString(getNumberTestCases()); //$NON-NLS-1$
         } else if (PROPERTY_ID_OUTCOME.equals(id)) {

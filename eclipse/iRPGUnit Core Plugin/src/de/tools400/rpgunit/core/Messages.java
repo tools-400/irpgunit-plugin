@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2025 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -92,6 +92,7 @@ public class Messages extends NLS {
     public static String Errors_toolTipText;
     public static String Failures;
     public static String Failures_toolTipText;
+    public static String Skipped;
     public static String Runs;
     public static String Runs_toolTipText;
     public static String CANCELED;
@@ -99,6 +100,14 @@ public class Messages extends NLS {
     public static String FAILED;
     public static String ERROR;
     public static String NOT_YET_RUN;
+    public static String SKIPPED;
+    public static String LOG;
+    public static String Log_level;
+    public static String LogLevel_Debug;
+    public static String LogLevel_Info;
+    public static String LogLevel_Warning;
+    public static String Message;
+    public static String Invalid_value_A_of_field_B_at_offset_C_of_test_case_D;
     public static String Size_test_result_A_bytes;
     public static String No_spooled_file_viewer_installed;
     public static String Could_not_open_the_iSphere_spooled_file_viewer;

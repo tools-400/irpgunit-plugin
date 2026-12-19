@@ -24,11 +24,12 @@ import java.util.List;
  * <code>tmpl_testCase_v6</code>, <code>tmpl_testCaseEvent_v6</code>,
  * <code>tmpl_logValue_v6</code>, <code>tmpl_callStkEnt_v5</code>,
  * <code>tmpl_sender_v5</code>) and, for versions 4 and 5, the layouts described
- * in the parser. The variable parts are written in the order of the library:
- * header, path of the source stream file, then each test case with its text and
- * its events. Text is encoded with CCSID {@value #CCSID} by the Java runtime,
- * not by jt400, so that the parser is checked against an independent
- * conversion.
+ * in the parser. Version 7 adds <code>numSkipped</code> to the header at offset
+ * 154 (SPEC.md of issue 25, section 5). The variable parts are written in the
+ * order of the library: header, path of the source stream file, then each test
+ * case with its text and its events. Text is encoded with CCSID {@value #CCSID}
+ * by the Java runtime, not by jt400, so that the parser is checked against an
+ * independent conversion.
  */
 public class UserSpaceBuilder {
 
@@ -69,6 +70,7 @@ public class UserSpaceBuilder {
     private String jobNumber = "";
     private Integer numberTestCases = null;
     private Integer numberTestCasesReturned = null;
+    private Integer numberSkipped = null;
 
     private final List<TestCase> testCases = new ArrayList<>();
 
@@ -81,7 +83,7 @@ public class UserSpaceBuilder {
 
     /**
      * Starts a user space of the given version. The parser accepts versions 4
-     * to 6; other values produce user spaces for negative tests.
+     * to 7; other values produce user spaces for negative tests.
      *
      * @param aVersion version written to the header
      * @return the builder
@@ -161,6 +163,18 @@ public class UserSpaceBuilder {
     }
 
     /**
+     * Overrides <code>numSkipped</code> of the header of version 7. Default:
+     * number of test cases with the outcome <code>K</code>.
+     *
+     * @param aNumber number of skipped test cases
+     * @return the builder
+     */
+    public UserSpaceBuilder numberSkipped(int aNumber) {
+        numberSkipped = aNumber;
+        return this;
+    }
+
+    /**
      * Adds a test case. Versions 4 and 5 have no events: there the first event
      * of the test case provides its message, sender, receiver, call stack and
      * values.
@@ -188,6 +202,7 @@ public class UserSpaceBuilder {
         int numAsserts = 0;
         int numFailures = 0;
         int numErrors = 0;
+        int numSkipped = 0;
         for (TestCase testCase : testCases) {
             numRuns++;
             numAsserts += testCase.assertions;
@@ -195,6 +210,8 @@ public class UserSpaceBuilder {
                 numFailures++;
             } else if (testCase.outcome == 'E') {
                 numErrors++;
+            } else if (testCase.outcome == 'K') {
+                numSkipped++;
             }
         }
 
@@ -227,7 +244,12 @@ public class UserSpaceBuilder {
         } else {
             putChars(header + 146, "", 8);
         }
-        putChars(header + 154, "", 102);
+        if (version >= 7) {
+            putInt(header + 154, numberSkipped != null ? numberSkipped : numSkipped);
+            putChars(header + 158, "", 98);
+        } else {
+            putChars(header + 154, "", 102);
+        }
         putInt(header + 44, length);
         for (TestCase testCase : testCases) {
             if (version >= 6) {
@@ -512,7 +534,8 @@ public class UserSpaceBuilder {
     }
 
     /**
-     * Event of a test case: an assertion, a failure or an error.
+     * Event of a test case: an assertion, a failure, an error, a skip or a log
+     * message.
      */
     public static class Event {
 
@@ -544,6 +567,29 @@ public class UserSpaceBuilder {
         }
 
         /**
+         * Creates the event of <code>skip()</code> (version 7).
+         *
+         * @param aMessage message of <code>skip()</code> or <code>null</code>
+         *        for <code>skip()</code> without a message
+         * @return the event
+         */
+        public static Event skip(String aMessage) {
+            return new Event('K', "skip").message(aMessage);
+        }
+
+        public static Event logDebug(String aMessage) {
+            return new Event('L', "logDebug").reserved2('D').message(aMessage);
+        }
+
+        public static Event logInfo(String aMessage) {
+            return new Event('L', "logInfo").reserved2('I').message(aMessage);
+        }
+
+        public static Event logWarning(String aMessage) {
+            return new Event('L', "logWarning").reserved2('W').message(aMessage);
+        }
+
+        /**
          * Creates an event with any outcome, e.g. for negative tests.
          *
          * @param anOutcome outcome of the event
@@ -555,6 +601,13 @@ public class UserSpaceBuilder {
             return new Event(anOutcome, anAssertProcedure);
         }
 
+        /**
+         * Sets <code>reserved_2</code> of the event, which is
+         * <code>logLevel</code> of a log event since version 7.
+         *
+         * @param aValue value of the field
+         * @return the event
+         */
         public Event reserved2(char aValue) {
             reserved2 = aValue;
             return this;

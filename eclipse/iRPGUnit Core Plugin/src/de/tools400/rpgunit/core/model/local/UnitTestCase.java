@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2013-2025 iRPGUnit Project Team
+ * Copyright (c) 2013-2026 iRPGUnit Project Team
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Common Public License v1.0
  * which accompanies this distribution, and is available at
@@ -25,7 +25,7 @@ public class UnitTestCase extends AbstractUnitTestObject
 
     private static final String PROPERTY_ID_OUTCOME = "outcome"; //$NON-NLS-1$
     private static final String PROPERTY_ID_EXECUTION_TIME = "executionTime"; //$NON-NLS-1$
-    private static final String PROPERTY_ID_NUM_TEST_EVENTS = "numTestEvents"; //$NON-NLS-1$
+    private static final String PROPERTY_ID_NUMBER_ASSERTIONS = "numberAssertions"; //$NON-NLS-1$
 
     private static final String PROPERTY_ID_PROCEDURE_NAME = "procedureName"; //$NON-NLS-1$
 
@@ -108,6 +108,11 @@ public class UnitTestCase extends AbstractUnitTestObject
     }
 
     @Override
+    public boolean isSkipped() {
+        return Outcome.SKIPPED.equals(outcome);
+    }
+
+    @Override
     public boolean isExpanded() {
         return isExpanded;
     }
@@ -121,10 +126,13 @@ public class UnitTestCase extends AbstractUnitTestObject
      * Sets the outcome. Called only by the @link {@link RPGUnitTestRunner}.
      * 
      * @param anOutcomeId - Id of the outcome as returned by RUPGMRMT.
+     * @throws IllegalArgumentException for an unknown id and for the id of an
+     *         outcome that is not the outcome of a test case, such as
+     *         {@link Outcome#LOG}
      */
     public void setOutcome(String anOutcomeId) {
         Outcome tOutcome = Outcome.find(anOutcomeId);
-        if (tOutcome != null) {
+        if (tOutcome != null && tOutcome.isTestCaseOutcome()) {
             setOutcome(tOutcome);
         } else {
             throw new IllegalArgumentException("Illegal argument 'anOutcomeId': " + anOutcomeId); //$NON-NLS-1$
@@ -212,7 +220,7 @@ public class UnitTestCase extends AbstractUnitTestObject
 
         int statementNumber = -1;
 
-        if (getOutcome() == Outcome.ERROR || getOutcome() == Outcome.FAILURE) {
+        if (getOutcome() == Outcome.ERROR || getOutcome() == Outcome.FAILURE || getOutcome() == Outcome.SKIPPED) {
             UnitTestCaseEvent unitTestCaseEvent = getFirstUnitTestCaseEventOfOutcome();
             if (unitTestCaseEvent != null) {
                 statementNumber = unitTestCaseEvent.getStatementNumber();
@@ -244,6 +252,25 @@ public class UnitTestCase extends AbstractUnitTestObject
         }
 
         return testCaseEvents.get(0);
+    }
+
+    /**
+     * Returns the message of the first skip event, which is the message passed
+     * to <code>skip()</code>.
+     *
+     * @return message of the first skip event, an empty string, if
+     *         <code>skip()</code> was called without a message, or
+     *         <code>null</code>, if the test case has no skip event
+     */
+    public String getSkipMessage() {
+
+        for (UnitTestCaseEvent tUnitTestCaseEvent : testCaseEvents) {
+            if (tUnitTestCaseEvent.isSkipped()) {
+                return tUnitTestCaseEvent.getMessage();
+            }
+        }
+
+        return null;
     }
 
     public IRPGUnitSpooledFile getSpooledFile() {
@@ -341,7 +368,7 @@ public class UnitTestCase extends AbstractUnitTestObject
 
         // ... advanced properties
         createPropertyDescriptor(PROPERTY_ID_EXECUTION_TIME, Messages.Execution_time, true, Messages.Category_Result);
-        createPropertyDescriptor(PROPERTY_ID_NUM_TEST_EVENTS, Messages.Number_of_assertions, true, Messages.Category_Result);
+        createPropertyDescriptor(PROPERTY_ID_NUMBER_ASSERTIONS, Messages.Number_of_assertions, true, Messages.Category_Result);
     }
 
     @Override
@@ -351,8 +378,9 @@ public class UnitTestCase extends AbstractUnitTestObject
             return getProcedure();
         } else if (PROPERTY_ID_EXECUTION_TIME.equals(id)) {
             return executionTimeFormatter.formatExecutionTime(getExecutionTime()) + " s"; //$NON-NLS-1$
-        } else if (PROPERTY_ID_NUM_TEST_EVENTS.equals(id)) {
-            return Integer.toString(testCaseEvents.size());
+        } else if (PROPERTY_ID_NUMBER_ASSERTIONS.equals(id)) {
+            // not the number of events, which includes log and skip events
+            return Integer.toString(getAssertions());
         } else if (PROPERTY_ID_OUTCOME.equals(id)) {
             return getOutcome().getLabel();
         }

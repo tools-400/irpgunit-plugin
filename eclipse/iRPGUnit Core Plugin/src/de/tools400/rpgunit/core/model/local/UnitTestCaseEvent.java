@@ -33,6 +33,7 @@ public class UnitTestCaseEvent extends AbstractUnitTestObject implements IUnitTe
     private static final String PROPERTY_ID_EXPECTED_ASSERTION_PROCEDURE = "expectedAssertionProcedure"; //$NON-NLS-1$
 
     private static final String PROPERTY_ID_OUTCOME = "outcome"; //$NON-NLS-1$
+    private static final String PROPERTY_ID_LOG_LEVEL = "logLevel"; //$NON-NLS-1$
     private static final String PROPERTY_ID_ERROR_MESSAGE = "errorMessage"; //$NON-NLS-1$
     private static final String PROPERTY_ID_ASSERT_PROC_NAME = "assertProcName"; //$NON-NLS-1$
 
@@ -48,6 +49,7 @@ public class UnitTestCaseEvent extends AbstractUnitTestObject implements IUnitTe
     private List<UnitTestCallStackEntry> callStackEntries;
     private String errorMessage;
     private Outcome outcome;
+    private LogLevel logLevel;
     private String assertProcName;
     private UnitTestMessageSender messageSender;
     private UnitTestMessageReceiver messageReceiver;
@@ -74,6 +76,21 @@ public class UnitTestCaseEvent extends AbstractUnitTestObject implements IUnitTe
     @Override
     public boolean isError() {
         return Outcome.ERROR.equals(outcome);
+    }
+
+    @Override
+    public boolean isSkipped() {
+        return Outcome.SKIPPED.equals(outcome);
+    }
+
+    /**
+     * Returns whether the event was written by <code>logDebug()</code>,
+     * <code>logInfo()</code> or <code>logWarning()</code>.
+     *
+     * @return <code>true</code> for a log event
+     */
+    public boolean isLogEvent() {
+        return Outcome.LOG.equals(outcome);
     }
 
     @Override
@@ -106,6 +123,36 @@ public class UnitTestCaseEvent extends AbstractUnitTestObject implements IUnitTe
 
     private void setOutcome(Outcome anOutcome) {
         this.outcome = anOutcome;
+    }
+
+    /**
+     * Sets the level of a log event. Called only by the @link
+     * {@link RPGUnitTestRunner}.
+     * 
+     * @param aLogLevelId - Id of the log level as returned by RUPGMRMT.
+     * @throws IllegalArgumentException for an unknown id
+     */
+    public void setLogLevel(String aLogLevelId) {
+        LogLevel tLogLevel = LogLevel.find(aLogLevelId);
+        if (tLogLevel != null) {
+            setLogLevel(tLogLevel);
+        } else {
+            throw new IllegalArgumentException("Illegal argument 'aLogLevelId': " + aLogLevelId); //$NON-NLS-1$
+        }
+    }
+
+    /**
+     * Returns the level of a log event.
+     *
+     * @return level of the log event or <code>null</code>, if the event is not
+     *         a log event
+     */
+    public LogLevel getLogLevel() {
+        return logLevel;
+    }
+
+    private void setLogLevel(LogLevel aLogLevel) {
+        this.logLevel = aLogLevel;
     }
 
     public void setExpected(UnitTestLogValue expected) {
@@ -284,6 +331,7 @@ public class UnitTestCaseEvent extends AbstractUnitTestObject implements IUnitTe
 
         setMessage(aUnitTestCase.errorMessage);
         setOutcome(aUnitTestCase.getOutcome());
+        setLogLevel(aUnitTestCase.getLogLevel());
         setAssertProcName(aUnitTestCase.getAssertProcName());
         setMessageSender(aUnitTestCase.getMessageSender());
         setMessageReceiver(aUnitTestCase.getMessageReceiver());
@@ -351,12 +399,31 @@ public class UnitTestCaseEvent extends AbstractUnitTestObject implements IUnitTe
         // Category: Result
         createPropertyDescriptor(PROPERTY_ID_OUTCOME, Messages.Result, false, Messages.Category_Result);
 
+        if (getLogLevel() != null) {
+            createPropertyDescriptor(PROPERTY_ID_LOG_LEVEL, Messages.Log_level, false, Messages.Category_Result);
+        }
+
+        // skip() and the log procedures are no assertions
+        boolean isAssertion = !isSkipped() && !isLogEvent();
+
         if (!isPropertyEmpty((String)getPropertyValue(PROPERTY_ID_ASSERT_PROC_NAME))) {
-            createPropertyDescriptor(PROPERTY_ID_ASSERT_PROC_NAME, Messages.AssertProcName, false, Messages.Category_Result);
+            String label;
+            if (isAssertion) {
+                label = Messages.AssertProcName;
+            } else {
+                label = Messages.Procedure;
+            }
+            createPropertyDescriptor(PROPERTY_ID_ASSERT_PROC_NAME, label, false, Messages.Category_Result);
         }
 
         if (!isPropertyEmpty((String)getPropertyValue(PROPERTY_ID_ERROR_MESSAGE))) {
-            createPropertyDescriptor(PROPERTY_ID_ERROR_MESSAGE, Messages.Error_message, false, Messages.Category_Result);
+            String label;
+            if (isAssertion) {
+                label = Messages.Error_message;
+            } else {
+                label = Messages.Message;
+            }
+            createPropertyDescriptor(PROPERTY_ID_ERROR_MESSAGE, label, false, Messages.Category_Result);
         }
 
         // ... advanced properties
@@ -435,6 +502,8 @@ public class UnitTestCaseEvent extends AbstractUnitTestObject implements IUnitTe
             return getAssertProcNameUI();
         } else if (PROPERTY_ID_OUTCOME.equals(id)) {
             return getOutcome().getLabel();
+        } else if (PROPERTY_ID_LOG_LEVEL.equals(id)) {
+            return getLogLevel().getLabel();
         } else if (PROPERTY_ID_EXPECTED_VALUE.equals(id)) {
             return getValue(expected);
         } else if (PROPERTY_ID_EXPECTED_LENGTH.equals(id)) {
