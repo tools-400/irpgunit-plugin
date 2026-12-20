@@ -25,11 +25,12 @@ import java.util.List;
  * <code>tmpl_logValue_v6</code>, <code>tmpl_callStkEnt_v5</code>,
  * <code>tmpl_sender_v5</code>) and, for versions 4 and 5, the layouts described
  * in the parser. Version 7 adds <code>numSkipped</code> to the header at offset
- * 154 (SPEC.md of issue 25, section 5). The variable parts are written in the
- * order of the library: header, path of the source stream file, then each test
- * case with its text and its events. Text is encoded with CCSID {@value #CCSID}
- * by the Java runtime, not by jt400, so that the parser is checked against an
- * independent conversion.
+ * 154 and writes 0 to <code>reserved_0</code>, the former <code>lenEntry</code>
+ * of test cases and events (SPEC.md of issue 25, section 5). The variable parts
+ * are written in the order of the library: header, path of the source stream
+ * file, then each test case with its text and its events. Text is encoded with
+ * CCSID {@value #CCSID} by the Java runtime, not by jt400, so that the parser
+ * is checked against an independent conversion.
  */
 public class UserSpaceBuilder {
 
@@ -281,7 +282,7 @@ public class UserSpaceBuilder {
             writeEventV6(event);
         }
 
-        putShort(entry + 8, length - entry);
+        putShort(entry + 8, lenEntryV6(entry));
         putInt(entry, length);
     }
 
@@ -320,8 +321,25 @@ public class UserSpaceBuilder {
             putInt(entry + 42, writeLogValueV6(anEvent.actual));
         }
 
-        putShort(entry + 2, length - entry);
+        putShort(entry + 2, lenEntryV6(entry));
         putInt(entry + 4, length);
+    }
+
+    /**
+     * Returns the value of the field behind <code>seqNbr</code> of a test case
+     * and behind <code>logLevel</code> of an event: <code>lenEntry</code> up to
+     * version 6, <code>reserved_0</code> since version 7, where the library
+     * always writes 0.
+     *
+     * @param anEntry offset of the test case or event, whose variable parts
+     *        have been written
+     * @return value of the field
+     */
+    private int lenEntryV6(int anEntry) {
+        if (version >= 7) {
+            return 0;
+        }
+        return length - anEntry;
     }
 
     private void writeTestCaseV4V5(TestCase aTestCase) {

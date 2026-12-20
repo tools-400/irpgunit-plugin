@@ -64,7 +64,8 @@ public class UnitTestResultParser {
      * User space version number 7. Introduced with issue 25.<br>
      * Added the number of skipped test cases to the header, the outcome
      * 'skipped' of test cases and events and log events with their log level.
-     * The layouts of test cases and events are the ones of version 6.
+     * The layouts of test cases and events are the ones of version 6, but their
+     * 'lenEntry' is 'reserved_0' and always 0.
      */
     private static final int VERSION_7 = 7;
 
@@ -543,7 +544,7 @@ public class UnitTestResultParser {
          * D tmpl_testCase_v4...
          * D                 DS            50    qualified template
          * D  offsNextEntry                10i 0
-         * D  reserved_0                    5i 0
+         * D  lenEntry                      5i 0
          * D  result                        1a
          * D  reserved_1                    1a
          * D  numAsserts                   10i 0
@@ -572,7 +573,7 @@ public class UnitTestResultParser {
         for (int i = 0; i < numTestCasesRtn; i++) {
 
             int tOffsNextEntry = extractInt(aUserSpaceBytes, tOffset);
-            short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
+            short tLenEntry = extractShort(aUserSpaceBytes, tOffset);
 
             String tOutcome = extractString(aUserSpaceBytes, tOffset, 1);
             String reserved_1 = extractString(aUserSpaceBytes, tOffset, 1);
@@ -681,7 +682,7 @@ public class UnitTestResultParser {
         for (int s = 0; s < aNumCallStackEntries; s++) {
 
             int tOffsNextEntry = extractInt(aUserSpaceBytes, tOffset);
-            short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
+            short tLenEntry = extractShort(aUserSpaceBytes, tOffset);
             String tPgmNm = extractString(aUserSpaceBytes, tOffset, 10);
             String tPgmLibNm = extractString(aUserSpaceBytes, tOffset, 10);
             String tModNm = extractString(aUserSpaceBytes, tOffset, 10);
@@ -733,7 +734,7 @@ public class UnitTestResultParser {
          * D tmpl_testCase_v5...
          * D                 DS            58    qualified template
          * D  offsNextEntry                10i 0
-         * D  reserved_0                    5i 0
+         * D  lenEntry                      5i 0
          * D  result                        1a
          * D  reserved_1                    1a
          * D  numAsserts                   10i 0
@@ -764,7 +765,7 @@ public class UnitTestResultParser {
         for (int i = 0; i < numTestCasesRtn; i++) {
 
             int tOffsNextEntry = extractInt(aUserSpaceBytes, tOffset);
-            short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
+            short tLenEntry = extractShort(aUserSpaceBytes, tOffset);
 
             String tOutcome = extractString(aUserSpaceBytes, tOffset, 1);
             String reserved_1 = extractString(aUserSpaceBytes, tOffset, 1);
@@ -926,7 +927,7 @@ public class UnitTestResultParser {
          * D                 DS            38    qualified template
          * D  offsNextEntry                10i 0
          * D  seqNbr                       10i 0
-         * D  reserved_0                    5i 0
+         * D  reserved_0                    5i 0   'lenEntry' up to version 6
          * D  outcome                       1a
          * D  reserved_1                    1a
          * D  numAsserts                   10i 0
@@ -950,6 +951,8 @@ public class UnitTestResultParser {
 
             int tOffsNextEntry = extractInt(aUserSpaceBytes, tOffset);
             int tSeqNbr = extractInt(aUserSpaceBytes, tOffset);
+            // 'lenEntry' up to version 6, 'reserved_0' (always 0) since
+            // version 7; not used: the parser follows 'offsNextEntry'
             short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
 
             int tOffsOutcome = tOffset[0];
@@ -1005,7 +1008,7 @@ public class UnitTestResultParser {
          * D                 DS            46    qualified template
          * D  outcome                       1a
          * D  logLevel                      1a
-         * D  reserved_0                    5i 0
+         * D  reserved_0                    5i 0   'lenEntry' up to version 6
          * D  offsNextEntry                10i 0
          * D  offsAssertProcNm...
          * D                               10i 0
@@ -1032,6 +1035,8 @@ public class UnitTestResultParser {
         // version 7
         String tLogLevel = extractString(aUserSpaceBytes, tOffset, 1);
 
+        // 'lenEntry' up to version 6, 'reserved_0' (always 0) since version
+        // 7; not used: the parser follows 'offsNextEntry'
         short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
         int tOffsNextTestEvent = extractInt(aUserSpaceBytes, tOffset);
 

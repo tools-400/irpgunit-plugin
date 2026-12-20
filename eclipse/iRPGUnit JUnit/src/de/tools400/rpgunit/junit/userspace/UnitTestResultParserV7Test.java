@@ -316,6 +316,47 @@ public class UnitTestResultParserV7Test extends AbstractUnitTestResultParserTest
         assertEquals("skip() is only allowed in test procedures and setUpSuite", events[1].getMessage());
     }
 
+    /**
+     * The events of a test case can take more than 32767 bytes, e.g. with many
+     * log messages. Up to version 6 the library wrote their length into the
+     * <code>int(5)</code> field <code>lenEntry</code> and ended with MCH1210;
+     * since version 7 the field is <code>reserved_0</code> and always 0. The
+     * parser follows the offsets only, also behind a test case of more than 64
+     * KiB.
+     */
+    @Test
+    public void testTestCaseLongerThan64KiB() {
+
+        int numberLogEvents = 400;
+        TestCase bigTestCase = new TestCase("TEST_MANY_LOGS", 'S').assertions(1);
+        for (int i = 1; i <= numberLogEvents; i++) {
+            bigTestCase.event(Event.logInfo("Log message " + i + " of a test case with very many log messages")
+                .callStack(testProcedure("TEST_MANY_LOGS", String.valueOf(i))));
+        }
+        bigTestCase.event(Event.success("assert").callStack(testProcedure("TEST_MANY_LOGS", "9000")));
+
+        byte[] bytes = UserSpaceBuilder.version(7).testCase(bigTestCase)
+            .testCase(new TestCase("TEST_NEXT", 'S').assertions(1).event(Event.success("assert").callStack(testProcedure("TEST_NEXT", "10"))))
+            .build();
+        assertTrue("The events of the first test case must take more than 64 KiB.", bytes.length > 65536);
+
+        UnitTestSuite suite = parse(bytes);
+        assertEquals(2, suite.getNumberAssertions());
+
+        UnitTestCase[] testCases = suite.getUnitTestCases();
+        assertEquals(2, testCases.length);
+
+        UnitTestCaseEvent[] events = testCases[0].getUnitTestCaseEvents();
+        assertEquals(numberLogEvents + 1, events.length);
+        assertLogEvent(events[0], LogLevel.INFO, "logInfo", "Log message 1 of a test case with very many log messages", 1);
+        assertLogEvent(events[numberLogEvents - 1], LogLevel.INFO, "logInfo",
+            "Log message " + numberLogEvents + " of a test case with very many log messages", numberLogEvents);
+        assertEvent(events[numberLogEvents], Outcome.SUCCESS, "assert", 9000);
+
+        assertEquals("TEST_NEXT", testCases[1].getProcedure());
+        assertEvent(singleEvent(testCases[1]), Outcome.SUCCESS, "assert", 10);
+    }
+
     @Test
     public void testUnknownTestCaseOutcome() {
 
