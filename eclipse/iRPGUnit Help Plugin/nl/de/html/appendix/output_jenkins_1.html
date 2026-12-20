@@ -15,6 +15,17 @@ auf einen Pfad einer Ausgabedatei gesetzt ist und <code>XMLTYPE</code> mit <code
 <p>
 <iframe class="indent" src="assets/output_jenkins1.txt" width="90%" height="80%" name="iRPGUnit-Popup" ></iframe>
 <p>
+<h2>Übersprungene Testfälle und Log-Meldungen</h2>
+<p>
+Ein Testfall, der <a href="../reference/skip.html">skip()</a> aufgerufen hat, enthält
+<code>&lt;skipped message=".."/&gt;</code>, und <code>&lt;testsuite&gt;</code> zählt die übersprungenen Testfälle
+im Attribut <code>skipped</code>. Die Meldungen von <a href="../reference/logMessages.html">logDebug(), logInfo()
+und logWarning()</a> stehen in <code>&lt;system-out&gt;</code> des Testfalls, eine Zeile je Meldung,
+z. B. <code>[INFO] Checking the precondition (line 3800)</code>, gefiltert durch <code>LOGLEVEL</code>.
+Das Beispiel wurde mit <code>ONFAILURE(*CONTINUE)</code> geschrieben.
+<p>
+<iframe class="indent" src="assets/output_jenkins1_skip.txt" width="90%" height="80%" name="iRPGUnit-Popup" ></iframe>
+<p>
 <iframe src="../copyright.html" width="100%" frameborder="0" marginheight="0" marginwidth="0"></iframe>
 </body>
 </html>

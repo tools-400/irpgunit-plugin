@@ -20,6 +20,10 @@
         <topic href="html/reference/assertJobLogContains.html"       label="assertJobLogContains" />
         <topic href="html/reference/assertMessageQueueContains.html" label="assertMessageQueueContains" />
     </topic>
+    <topic label="Überspringen und Log-Meldungen">
+        <topic href="html/reference/skip.html"                       label="skip" />
+        <topic href="html/reference/logMessages.html"                label="logDebug, logInfo, logWarning" />
+    </topic>
     <topic label="Hilfsfunktionen">
         <topic href="html/reference/getFullTimestamp.html"           label="getFullTimeStamp" />
     </topic>

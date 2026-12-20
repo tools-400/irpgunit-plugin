@@ -427,6 +427,8 @@ public class UserSpaceBuilder {
                 putChars(entry + 82, stackEntry.sourceMember, 10);
                 putChars(entry + 92, TYPE_MEMBER, 10);
             }
+            // reserved, blank like the library writes it
+            putChars(entry + 110, "", 12);
             putInt(entry + 56, putText(stackEntry.procedure));
             putShort(entry + 60, stackEntry.procedure.length());
             putShort(entry + 4, length - entry);

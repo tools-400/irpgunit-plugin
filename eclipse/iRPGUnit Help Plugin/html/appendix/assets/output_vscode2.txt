@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuite errors="0" failures="1" skipped="3" hostname="MYSYSTEM" id="0" name="MYLIB/TESTPGM28" tests="5">
+  <properties>
+    <property name="currentlibrary" value="MYLIB"/>
+    <property name="user.librarylist" value="RPGUNITDVP MYLIB QTEMP QGPL"/>
+    <property name="os.version" value="V7R5M0"/>
+    <property name="irpgunit.version" value="v6.0.15.r"/>
+    <property name="output.type" value="*VSCODE2"/>
+    <property name="onFailure" value="*CONTINUE"/>
+    <property name="logLevel" value="*DEBUG"/>
+  </properties>
+  <testcase outcome="Failure" classname="TESTPGM28" name="test_failureBeforeSkip" assertions="1" time="2" timeUnit="ms">
+    <logMessage line="6300" level="info" name="logInfo" message="Before the failure"/>
+    <failure line="6400" name="assert" message="Failure before skip">
+      <callstack size="1">
+        <item program="TESTPGM28" programLibrary="MYLIB" module="TESTPGM28" moduleLibrary="MYLIB" procedure="test_failureBeforeSkip" line="6400"/>
+      </callstack>
+      <expected/>
+      <actual/>
+      <diagnosticMessages size="2">
+        <item>No 'expected' value. Procedure assert() does not provide this information.</item>
+        <item>No 'actual' value. Procedure assert() does not provide this information.</item>
+      </diagnosticMessages>
+    </failure>
+    <skipped line="6500" name="skip" message="Skipped after a failure"/>
+  </testcase>
+  <testcase outcome="Skipped" classname="TESTPGM28" name="test_skip" assertions="0" time="2" timeUnit="ms">
+    <logMessage line="3700" level="debug" name="logDebug" message="Debug message"/>
+    <logMessage line="3800" level="info" name="logInfo" message="Checking the precondition"/>
+    <logMessage line="3900" level="warning" name="logWarning" message="Warning message"/>
+    <skipped line="4000" name="skip" message="This test has been skipped on purpose"/>
+  </testcase>
+  <testcase outcome="Skipped" classname="TESTPGM28" name="test_skipInMonitor" assertions="0" time="1" timeUnit="ms">
+    <skipped line="7700" name="skip" message="Skipped inside monitor"/>
+  </testcase>
+  <testcase outcome="Skipped" classname="TESTPGM28" name="test_skipNoMessage" assertions="0" time="1" timeUnit="ms">
+    <skipped line="5200" name="skip" message=""/>
+  </testcase>
+  <testcase outcome="Success" classname="TESTPGM28" name="test_successWithLogs" assertions="1" time="0" timeUnit="ms">
+    <logMessage line="9200" level="debug" name="logDebug" message="x = 1"/>
+    <success line="9300" name="assert">
+      <expected/>
+    </success>
+    <logMessage line="9400" level="warning" name="logWarning" message="Test data incomplete, using defaults"/>
+  </testcase>
+</testsuite>

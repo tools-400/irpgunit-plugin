@@ -15,6 +15,17 @@ specifies an output stream file path and <code>XMLTYPE</code> is set to <code>*J
 <p>
 <iframe class="indent" src="assets/output_jenkins2.txt" width="90%" height="80%" name="iRPGUnit-Popup" ></iframe>
 <p>
+<h2>Skipped test cases and log messages</h2>
+<p>
+A test case, that called <a href="../reference/skip.html">skip()</a>, contains
+<code>&lt;skipped message=".."/&gt;</code>, and <code>&lt;testsuite&gt;</code> counts the skipped test cases in
+attribute <code>skipped</code>. The messages of <a href="../reference/logMessages.html">logDebug(), logInfo()
+and logWarning()</a> are written to <code>&lt;system-out&gt;</code> of the test case, one line per message,
+e.g. <code>[INFO] Checking the precondition (line 3800)</code>, subject to <code>LOGLEVEL</code>.
+The example was written with <code>ONFAILURE(*CONTINUE)</code>.
+<p>
+<iframe class="indent" src="assets/output_jenkins2_skip.txt" width="90%" height="80%" name="iRPGUnit-Popup" ></iframe>
+<p>
 <iframe src="../copyright.html" width="100%" frameborder="0" marginheight="0" marginwidth="0"></iframe>
 </body>
 </html>

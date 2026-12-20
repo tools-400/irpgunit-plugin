@@ -87,7 +87,7 @@ From there you can choose between the following options:
 <ul>
 <li>Collapse All</li>
 <li>Expand All</li>
-<li>Show Failures Only</li>
+<li>Show Failures Only (hides successful and skipped test cases)</li>
 <li>Rerun All Test Cases</li>
 <li>Disable Report</li>
 <li>Enable Debug Mode</li>
@@ -121,12 +121,24 @@ Header properties:
   <tr><td>Runs</td><td>:</td><td>Number of last executed test cases / Total number of test cases in view</td></tr>
   <tr><td>Errors</td><td>:</td><td>Total number of errors in view</td></tr>
   <tr><td>Failures</td><td>:</td><td>Total number of failed test cases in view</td></tr>
+  <tr><td>Skipped</td><td>:</td><td>Total number of skipped test cases in view</td></tr>
   <tr><td>Assertions</td><td>:</td><td>Total number of executed assertions in view</td></tr>
 </table>
 <p>
 Result of a failed unit test: 
 <p class="indent">
 <img src="assets/RPGUnitView_Error.png" alt="Display RPGUnit Test Result">
+</p>
+<p>
+Skipped test cases and log messages: a test case, that called
+<a href="../reference/skip.html">skip()</a>, shows the message of <code>skip()</code>;
+its event shows the line of the call. Messages of
+<a href="../reference/logMessages.html">logDebug(), logInfo() and logWarning()</a> appear
+under the test case with the icon of their level and the line of the call, in the order in
+which they were written. Skipped test cases do not turn the result red. Preference
+<a href="./preferences.html#logLevel">Log level</a> selects, which log messages are shown.
+<p class="indent">
+<img src="assets/RPGUnitView_Skipped.png" alt="Skipped test cases and log messages">
 </p>
 <p>
 Use the properties view to see the properties of a selected line in a grid: 

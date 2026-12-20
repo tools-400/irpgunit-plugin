@@ -21,6 +21,10 @@ Beendet die Test Suite und wird einmalig zu Beginn des Testlaufs aufgerufen.
 In dieser Prozedur können abschließende Aufräumarbeiten durchgeführt werden und 
 zum Beispiel die Ressourcen, die innerhalb von <code>setUpSuite()</code> 
 zugeordnet wurden wieder freigegeben werden.
+<br><br>
+<a href="skip.html">skip()</a> ist hier nicht erlaubt: Es beendet die Prozedur mit dem Fehler
+<code>skip() is only allowed in test procedures and setUpSuite</code>.
+<a href="logMessages.html">Log-Meldungen</a> sind erlaubt; sie erscheinen beim letzten Testfall, der lief.
 </p>
 <b>Übersicht:</b>
 <p class="indent">

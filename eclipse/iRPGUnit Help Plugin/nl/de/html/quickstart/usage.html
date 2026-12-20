@@ -89,7 +89,7 @@ Innerhalb der View lassen sich folgende Aktionen ausführen:
 <ul>
 <li>Alles zuklappen</li>
 <li>Alles aufklappen</li>
-<li>Nur Fehler anzeigen</li>
+<li>Nur Fehler anzeigen (blendet erfolgreiche und übersprungene Testfälle aus)</li>
 <li>Alle Tests erneut ausführen</li>
 <li>Protokoll aus-/einschalten</li>
 <li>Ein-/ausschalten Debug Mode</li>
@@ -123,12 +123,25 @@ Werte im Kopfbereich:
   <tr><td>Testläufe</td><td>:</td><td>Anzahl zuletzt ausgeführter Testfälle / Anzahl Testfälle in der Ansicht</td></tr>
   <tr><td>Fehler</td><td>:</td><td>Anzahl Fehler in der Ansicht</td></tr>
   <tr><td>Fehlgeschlagen</td><td>:</td><td>Anzahl fehlgeschlagener Testfälle in der Ansicht</td></tr>
+  <tr><td>Übersprungen</td><td>:</td><td>Anzahl übersprungener Testfälle in der Ansicht</td></tr>
   <tr><td>Zusicherungen</td><td>:</td><td>Anzahl geprüfter Zusicherungen in der Ansicht</td></tr>
 </table>
 <p>
 Ergebnis eines fehlgeschlagenen Testlaufs: 
 <p class="indent">
 <img src="assets/RPGUnitView_Error.png" alt="Display RPGUnit Test Result">
+</p>
+<p>
+Übersprungene Testfälle und Log-Meldungen: Ein Testfall, der
+<a href="../reference/skip.html">skip()</a> aufgerufen hat, zeigt die Nachricht von
+<code>skip()</code>; sein Ereignis zeigt die Zeile des Aufrufs. Meldungen von
+<a href="../reference/logMessages.html">logDebug(), logInfo() und logWarning()</a> stehen
+unter dem Testfall mit dem Icon ihrer Stufe und der Zeile des Aufrufs, in der Reihenfolge,
+in der sie geschrieben wurden. Übersprungene Testfälle färben das Ergebnis nicht rot. Die
+Einstellung <a href="./preferences.html#logLevel">Log-Stufe</a> wählt aus, welche
+Log-Meldungen erscheinen.
+<p class="indent">
+<img src="assets/RPGUnitView_Skipped.png" alt="Übersprungene Testfälle und Log-Meldungen">
 </p>
 <p>
 Die Eigenschaften einer ausgewählten Zeile lassen sich auch in einem Eigenschaftsfenster in Tabellenform anzeigen: 

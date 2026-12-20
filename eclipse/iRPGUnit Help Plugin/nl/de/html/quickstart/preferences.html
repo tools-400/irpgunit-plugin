@@ -47,6 +47,28 @@ andernfalls <b>Erfolgreich</b>.</td></tr>
 </table>
 <p>
 
+<a name="logLevel"></a>
+<h3>Log-Stufe</h3>
+Gibt die niedrigste Stufe der Meldungen von <a href="../reference/logMessages.html">logDebug(),
+logInfo() und logWarning()</a> an, die in der Ergebnisansicht erscheinen und in das
+Testprotokoll und die XML-Ausgabe geschrieben werden. Parameter <code>LOGLEVEL</code> von
+<code>RUCALLTST</code>.<p>
+Die möglichen Werte sind:<p>
+<table width="80%">
+<colgroup>
+ <col width="100">
+</colgroup>
+<tr><td valign="top">*DEBUG</td><td>Alle Log-Meldungen. Das ist der Standardwert.</td></tr>
+<tr><td valign="top">*INFO</td><td>Meldungen von <code>logInfo()</code> und <code>logWarning()</code>.</td></tr>
+<tr><td valign="top">*WARNING</td><td>Meldungen von <code>logWarning()</code>.</td></tr>
+<tr><td valign="top">*NONE</td><td>Keine Log-Meldungen.</td></tr>
+</table>
+<p>
+<table class="notice">
+<tr><td><b>Hinweis</b>: Ältere iRPGUnit-Bibliotheken ignorieren diese Einstellung.</td></tr>
+</table>
+<p>
+
 <h3>Bibliotheksliste</h3>
 Gibt an, mit welcher Bibliotheksliste die Test Cases (Prozeduren) einer Test Suite 
 (Serviceprogramm) ausgeführt werden.<p>

@@ -46,6 +46,27 @@ result is <b>Failure</b>, if an assertion fails, otherwise <b>Success</b>.</td><
 </table>
 <p>
 
+<a name="logLevel"></a>
+<h3>Log level</h3>
+Specifies the lowest level of the messages of <a href="../reference/logMessages.html">logDebug(),
+logInfo() and logWarning()</a>, that are shown in the result view and written to the test
+report and the XML output. Parameter <code>LOGLEVEL</code> of <code>RUCALLTST</code>.<p>
+The possible values are:<p>
+<table width="80%">
+<colgroup>
+ <col width="100">
+</colgroup>
+<tr><td valign="top">*DEBUG</td><td>All log messages. This is the default.</td></tr>
+<tr><td valign="top">*INFO</td><td>Messages of <code>logInfo()</code> and <code>logWarning()</code>.</td></tr>
+<tr><td valign="top">*WARNING</td><td>Messages of <code>logWarning()</code>.</td></tr>
+<tr><td valign="top">*NONE</td><td>No log messages.</td></tr>
+</table>
+<p>
+<table class="notice">
+<tr><td><b>Note</b>: Older iRPGUnit libraries ignore this preference.</td></tr>
+</table>
+<p>
+
 <h3>Library list</h3>
 Specifies the library list for executing the specified unit test.<p>
 The possible values are:<p>

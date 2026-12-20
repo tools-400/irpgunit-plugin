@@ -20,6 +20,10 @@ Used to tear down a test suite after the last test case has been executed.
 <br><br>
 This procedure can be used to remove test data or deallocate resources after the 
 last test case has been executed.
+<br><br>
+<a href="skip.html">skip()</a> is not allowed here: it ends the procedure with the error
+<code>skip() is only allowed in test procedures and setUpSuite</code>.
+<a href="logMessages.html">Log messages</a> are allowed; they appear at the last test case that ran.
 </p>
 <b>Overview:</b>
 <p class="indent">

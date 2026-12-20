@@ -1,0 +1,96 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<link rel="stylesheet" type="text/css" href="../stylesheet.css">
+	<title>logDebug, logInfo, logWarning (log messages)</title>
+</head>
+
+<body>
+<img src="assets/cobol_ready.png" style="float:right; margin-right:20px;  margin-bottom:20px" border=0>
+<h1>logDebug, logInfo, logWarning (log messages)</h1>
+<b>Syntax:</b>
+<p class="indent">
+<a name="logDebug"></a><code>logDebug( 'message' );</code><br>
+<a name="logInfo"></a><code>logInfo( 'message' );</code><br>
+<a name="logWarning"></a><code>logWarning( 'message' );</code>
+</p>
+<b>Description:</b>
+<p class="indent">
+Writes a log message with the level debug, info or warning and the line of the call
+to the test result. A log message changes neither the outcome of the test case nor
+any counter. There is no <code>logError()</code>: use <a href="fail.html">fail()</a>.
+<br><br>
+Log messages are allowed in test procedures and in <code>setUp</code>,
+<code>tearDown</code>, <code>setUpSuite</code> and <code>tearDownSuite</code>. The
+messages of <code>setUpSuite</code> appear at the first test case that runs, those of
+<code>tearDownSuite</code> at the last one. If <code>setUpSuite</code> or
+<code>tearDownSuite</code> fails, they appear at the test case that reports the error.
+</p>
+<b>Log level:</b>
+<p class="indent">
+All log messages are recorded. Parameter <code>LOGLEVEL</code> of <code>RUCALLTST</code>
+selects, which of them are written to the test report, the XML output and the result
+view. In the plug-in it is the preference <a href="../quickstart/preferences.html#logLevel">Log level</a>.
+</p>
+<table width="80%" class="indent">
+<colgroup>
+ <col width="100">
+</colgroup>
+<tr><td valign="top">*DEBUG</td><td>All log messages. This is the default.</td></tr>
+<tr><td valign="top">*INFO</td><td>Messages of <code>logInfo()</code> and <code>logWarning()</code>.</td></tr>
+<tr><td valign="top">*WARNING</td><td>Messages of <code>logWarning()</code>.</td></tr>
+<tr><td valign="top">*NONE</td><td>No log messages.</td></tr>
+</table>
+<p>
+<b>Return value:</b>
+<p class="indent">
+void
+</p>
+<b>Example:</b>
+<p>
+<code><pre class="indent">
+dcl-proc test_customerBalance export;
+  dcl-pi *n end-pi;
+
+  dcl-s balance packed(11: 2);
+
+  <span class="r-cmt-red">logInfo('Checking the balance of customer 4711.');</span>
+  balance = getBalance(4711);
+  <span class="r-cmt-red">logDebug('balance = ' + %char(balance));</span>
+
+  if (balance = 0);
+    <span class="r-cmt-red">logWarning('Test data incomplete, using defaults.');</span>
+  endif;
+
+  assert(balance &gt;= 0: 'The balance must not be negative.');
+
+end-proc;
+</pre></code>
+</p>
+<b>Cobol Syntax:</b>
+<p class="indent">
+<code>
+Call "logDebug" Using<br>
+&nbsp;&nbsp;&nbsp;By Content "message".<br>
+<br>
+Call "logInfo" Using<br>
+&nbsp;&nbsp;&nbsp;By Content "message".<br>
+<br>
+Call "logWarning" Using<br>
+&nbsp;&nbsp;&nbsp;By Content "message".
+</code>
+</p>
+<table class="notice">
+<tr><td><b>Note</b>: The log procedures need an iRPGUnit library and an iRPGUnit plug-in
+of the same release. An older plug-in reports that version 7 of the test result is
+not supported.</td></tr>
+</table>
+<p>
+See also: <a href="skip.html">skip</a>
+</p>
+<p>
+<iframe src="../copyright.html" width="100%" frameborder="0" marginheight="0" marginwidth="0"></iframe>
+</body>
+</html>
