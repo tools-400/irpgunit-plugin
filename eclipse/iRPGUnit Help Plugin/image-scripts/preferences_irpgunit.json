@@ -1,0 +1,17 @@
+{
+  "format": "iagentbridge-ui-script/1",
+  "description": "Image of the preference page iRPGUnit: html/quickstart/assets/RPGUnitPreferences.png without frames. Filters the tree by 'irpgunit' like the earlier image. The shell is 740 x 960 pixels, the smallest size at which the page needs no scroll bars with the row 'Log level' of issue 25.",
+  "language": "en",
+  "rendering": {"swt":4950,"os":"Windows 11 10.0","dpi":96,"autoScale":"default","theme":"default","font":"Segoe UI 9"},
+  "steps": [
+    {"tool":"ui_expect","gone":"Preferences"},
+    {"tool":"ui_command","scope":"workbench()","id":"org.eclipse.ui.window.preferences"},
+    {"tool":"ui_wait","shell":"Preferences"},
+    {"tool":"ui_type","scope":"shell(\"Preferences\").bot()","locator":"text()","text":"irpgunit","submit":true},
+    {"tool":"ui_select","scope":"shell(\"Preferences\").bot()","locator":"tree()","values":["iRPGUnit"]},
+    {"tool":"ui_expect","scope":"shell(\"Preferences\").bot()","locator":"comboBoxWithLabel(\"Log level:\")","value":"*DEBUG"},
+    {"tool":"ui_screenshot","scope":"shell(\"Preferences\").bot()","shell":"Preferences","file":"../html/quickstart/assets/RPGUnitPreferences.png","width":740,"height":960,"titleBarColor":"#EEF4F9","titleBar":"active"},
+    {"tool":"ui_key","scope":"shell(\"Preferences\").bot()","keys":"ESC"},
+    {"tool":"ui_expect","gone":"Preferences"}
+  ]
+}
