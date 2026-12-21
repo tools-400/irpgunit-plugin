@@ -24,6 +24,28 @@ iRPGUnit - Execute Test Suite (RUCALLTST) - Help
 :p.
 The :HP2.iRPGUnit - Execute Test Suite:EHP2. (RUCALLTST) command runs a test
 suite or a test procedure.
+:p.
+:HP2.Activation group:EHP2.
+:p.
+RUCALLTST runs in a new activation group. The test suite and the service
+programs bound to it are activated in that activation group, if they are
+created with ACTGRP(*CALLER). The activation group ends with the run, so
+that every run starts with the initial values of all global variables.
+:p.
+If RUCALLTST runs in a named activation group, for example QILE, the
+activation group stays active until the job ends or until it is reclaimed
+with RCLACTGRP. Then a run starts with the state that the previous run in
+the same job left behind:
+:p.
+- The global variables of the test suite and of the service programs
+bound to it keep their values. A test suite should set them in
+setUpSuite() or setUp() instead of relying on their initial values.
+:p.
+- A service program that was compiled again after the first run is not
+activated again. The next run still tests the old version.
+:p.
+Reclaim the activation group with RCLACTGRP before a run that must start
+with a fresh state, for example after compiling a tested service program.
 :ehelp.
 .*
 :help name='RUCALLTST/TSTPGM' WIDTH=64.
