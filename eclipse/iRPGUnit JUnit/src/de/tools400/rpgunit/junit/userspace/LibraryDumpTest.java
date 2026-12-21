@@ -276,7 +276,9 @@ public class LibraryDumpTest {
     public void testCobol() throws Exception {
 
         UnitTestSuite suite = parse("TESTPGM32_v7");
-        assertEquals(1, suite.getNumberSkipped());
+        // the library does not count the procedures _reset of Cobol
+        assertCounters(suite, 2, 1, 0, 0, 1);
+        assertEquals(2, suite.getNumberTestCases());
 
         UnitTestCaseEvent[] events = testCase(suite, "TEST_LOG").getUnitTestCaseEvents();
         assertEquals(2, events.length);
