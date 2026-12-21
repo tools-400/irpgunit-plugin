@@ -38,6 +38,8 @@ import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.jface.viewers.ViewerComparator;
 import org.eclipse.jface.viewers.ViewerFilter;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.ControlAdapter;
+import org.eclipse.swt.events.ControlEvent;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Cursor;
 import org.eclipse.swt.graphics.Image;
@@ -46,6 +48,7 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.layout.RowLayout;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.IActionBars;
@@ -1050,6 +1053,14 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
     }
 
     class HeaderControl extends Composite {
+
+        private static final int NUM_COUNTERS = 5;
+        private static final int MIN_BAR_WIDTH = 100;
+
+        private Composite statistics;
+
+        private Composite bar;
+
         private Label runs;
 
         private Label errors;
@@ -1066,6 +1077,14 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             super(parent, SWT.NONE);
 
             init();
+
+            // the parent, because its layout needs the new height of the header
+            parent.addControlListener(new ControlAdapter() {
+                @Override
+                public void controlResized(ControlEvent event) {
+                    arrangeColumns();
+                }
+            });
         }
 
         protected void clear() {
@@ -1081,6 +1100,8 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             setTitleImage(RPGUnitCorePlugin.getDefault().getImageRegistry().get(RPGUnitCorePlugin.IMAGE_RPGUNIT));
 
             this.update();
+            // the next resize must not use the widths of the old numbers
+            statistics.layout(true, true);
         }
 
         private void init() {
@@ -1098,8 +1119,8 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             fl_header.marginHeight = 2;
             header.setLayout(fl_header);
 
-            Composite statistics = new Composite(header, SWT.NONE);
-            GridLayout gl_statistics = new GridLayout(6, false);
+            statistics = new Composite(header, SWT.NONE);
+            GridLayout gl_statistics = new GridLayout(NUM_COUNTERS + 1, false);
             gl_statistics.verticalSpacing = 5;
             statistics.setLayout(gl_statistics);
 
@@ -1176,14 +1197,14 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             assertions.setText("0"); //$NON-NLS-1$
             assertions.setToolTipText(Messages.Assertions_toolTipText);
 
-            Composite col5 = new Composite(statistics, SWT.BORDER | SWT.NO_FOCUS);
-            col5.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, true, false, 1, 1));
-            GridLayout gl_col5 = new GridLayout(1, false);
-            gl_col5.marginWidth = 0;
-            gl_col5.marginHeight = 0;
-            col5.setLayout(gl_col5);
+            bar = new Composite(statistics, SWT.BORDER | SWT.NO_FOCUS);
+            bar.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, true, false, 1, 1));
+            GridLayout gl_bar = new GridLayout(1, false);
+            gl_bar.marginWidth = 0;
+            gl_bar.marginHeight = 0;
+            bar.setLayout(gl_bar);
 
-            errorPanel = new Composite(col5, SWT.NONE);
+            errorPanel = new Composite(bar, SWT.NONE);
             GridData gd_errorPanel = new GridData(GridData.HORIZONTAL_ALIGN_FILL | GridData.GRAB_HORIZONTAL);
             gd_errorPanel.widthHint = 400;
             gd_errorPanel.minimumWidth = 10;
@@ -1199,7 +1220,59 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             aGridData.grabExcessVerticalSpace = false;
             aGridData.horizontalSpan = 1;
             aGridData.verticalSpan = 1;
-            aGridData.minimumWidth = 80;
+            // beside the counters only the bar shrinks
+            aGridData.minimumWidth = SWT.DEFAULT;
+        }
+
+        /**
+         * Arranges the counters and the bar for the width of the view. Like in
+         * the JUnit view, the bar moves below the counters, if it does not fit
+         * beside them. If the view is still too narrow, the counters wrap, too.
+         */
+        private void arrangeColumns() {
+
+            int width = getParent().getClientArea().width;
+            int numColumns = NUM_COUNTERS + 1;
+            while (numColumns > 1 && getRequiredWidth(numColumns) > width) {
+                numColumns--;
+            }
+
+            GridLayout layout = (GridLayout)statistics.getLayout();
+            if (layout.numColumns == numColumns) {
+                return;
+            }
+
+            layout.numColumns = numColumns;
+            if (numColumns > NUM_COUNTERS) {
+                bar.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, true, false, 1, 1));
+            } else {
+                bar.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, numColumns, 1));
+            }
+
+            getParent().layout(new Control[] { bar });
+        }
+
+        private int getRequiredWidth(int aNumColumns) {
+
+            int[] widths = new int[aNumColumns];
+            Control[] children = statistics.getChildren();
+            for (int i = 0; i < NUM_COUNTERS; i++) {
+                int column = i % aNumColumns;
+                widths[column] = Math.max(widths[column], children[i].computeSize(SWT.DEFAULT, SWT.DEFAULT).x);
+            }
+
+            if (aNumColumns > NUM_COUNTERS) {
+                widths[NUM_COUNTERS] = MIN_BAR_WIDTH;
+            }
+
+            GridLayout layout = (GridLayout)statistics.getLayout();
+            int requiredWidth = 2 * (((FillLayout)getLayout()).marginWidth + layout.marginWidth);
+            requiredWidth += (aNumColumns - 1) * layout.horizontalSpacing;
+            for (int width : widths) {
+                requiredWidth += width;
+            }
+
+            return requiredWidth;
         }
 
         private boolean hasErrors() {
@@ -1251,6 +1324,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             }
 
             this.update();
+            arrangeColumns();
             getShell().layout(true, true);
         }
     }
