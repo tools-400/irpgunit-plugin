@@ -70,6 +70,8 @@ dcl-s g_output char(10) inz(OUTPUT_ALLWAYS);
 dcl-ds g_xmlStmfInfo likeds(xmlStmfInfo_t) inz;
 // Library list, the test suite is executed with.
 dcl-ds g_liblData likeds(liblData_t) inz;
+// Spooled file of the report of this run. Blank without report.
+dcl-ds g_splf likeds(splf_t) inz;
 // Append 'truncated' information message.
 dcl-s g_isLogTruncatedMessage ind inz(*off);
 dcl-s g_truncatedMessageLength int(10);
@@ -433,6 +435,7 @@ dcl-proc logHeader;
   if not g_hdrWasPrinted;
     getVersion(version: date);
     opnPrt( srvPgm );
+    g_splf = getSplF();
     logRawLine( '*** Tests of ' + %trim(srvPgm.nm) + ' ***');
     logRawLine('Date        : ' + %char(%date())
                                 + ' / '+%char(%time():*hms));
@@ -778,6 +781,7 @@ dcl-proc resetLogContext export;
   endif;
 
   clear g_liblData;
+  clear g_splf;
 
 end-proc;
 
@@ -786,7 +790,9 @@ dcl-proc getLogSplF export;
   dcl-pi *N likeds(splf_t);
   end-pi;
 
-  return getSplF();
+  // Not getSplF(): in a named activation group it still returns the
+  // spooled file of a previous run, when this run writes no report.
+  return g_splf;
 
 end-proc;
 

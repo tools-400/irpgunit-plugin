@@ -566,6 +566,38 @@ end-proc;
 
 
 //----------------------------------------------------------------------
+// RUPGMRMT writes the spooled file of the report into the user space.
+// A run without report must not return the spooled file of the
+// previous run, also when the activation group survives the run.
+//----------------------------------------------------------------------
+dcl-proc testResetLogContextForgetsSplf export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-ds splf likeds(splf_t);
+
+  // Setup: report of the previous run.
+
+  logCompMsg('Completion message': 0: 0);
+
+  splf = getLogSplF();
+  aEqual('QSYSPRT': splf.nm);
+  iEqual(1: splf.nbr);
+
+  // Execution: start of the next run, that writes no report.
+
+  resetLogContext();
+
+  // Controls.
+
+  splf = getLogSplF();
+  aEqual('': splf.nm);
+  iEqual(0: splf.nbr);
+
+end-proc;
+
+
+//----------------------------------------------------------------------
 // The below layout must be ensured over the time, because the spooled
 // file is parsed by the VS Code 'IBM i Testing' extension.
 // See:

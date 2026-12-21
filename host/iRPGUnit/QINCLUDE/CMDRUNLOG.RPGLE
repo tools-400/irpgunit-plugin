@@ -155,8 +155,8 @@ end-pr;
 ///
 // Resets the log context of the previous run at the start of a run.
 // Closes the report of the previous run, if that run ended while it
-// wrote the report, and forgets its library list. In a named activation
-// group both survive the run.
+// wrote the report, and forgets its library list and the spooled file
+// of its report. In a named activation group they survive the run.
 ///
 dcl-pr resetLogContext extproc('CMDRUNLOG_resetLogContext');
 end-pr;
@@ -186,11 +186,11 @@ dcl-pr logRawLine extproc('CMDRUNLOG_logRawLine');
 end-pr;
 
 ///
-// Retrieves information about the current log spooled file being used.
-// Returns details about the active spooled file where log output
-// is being written, useful for log management and retrieval operations.
+// Retrieves information about the spooled file of the report of the
+// current run. It stays available after the report has been closed.
 //
-// @return Complete spooled file information structure
+// @return Spooled file information structure; blank, if the current run
+//         has not written a report
 ///
 dcl-pr getLogSplF extproc('CMDRUNLOG_getLogSplF') likeds(splf_t);
 end-pr;
