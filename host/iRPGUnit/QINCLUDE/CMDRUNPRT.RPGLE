@@ -19,10 +19,11 @@ dcl-pr clsPrt extproc('CMDRUNPRT_clsPrt');
 end-pr;
 
 ///
-// Retrieves information about the current active spooled file.
-// Returns details about the spooled file being used for test output,
-// including file name, job information, and spooled file number
-// for subsequent reference or manipulation by external processes.
+// Retrieves information about the spooled file of the last call of
+// opnPrt(): file name, job information and spooled file number. It is
+// also returned after clsPrt(), and in a named activation group it is
+// the spooled file of an earlier run, if this run did not open a
+// report. Use getLogSplF() for the report of the current run.
 //
 // @return Complete spooled file information structure
 ///

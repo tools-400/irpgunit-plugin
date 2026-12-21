@@ -289,10 +289,10 @@ Specifies the type of the XML output file.
 :pd.Original XML format created by iRPGUnit <= v5.1.0.r. This type
 assigns the callstack in text format to XML element :HP2.'<failure>':EHP2..
 :pt.:pk def.*JENKINS2:epk.
-:pd.New XML format created by iRPGUnit >= v6.0.0.r. This type addds
+:pd.New XML format created by iRPGUnit >= v6.0.0.r. This type adds
 the callstack and the expected and actual values.
 :p.
-The actual and expected values are trucated after 2048 characters. The
+The actual and expected values are truncated after 2048 characters. The
 format of the truncated value is: :HP2.<firstBytes>....<lastBytes>:EHP2.
 :p.
 This option was added for VS Code.
