@@ -418,5 +418,22 @@ dcl-pr getReportExecTimeSecs like(execTimeSecs_t) extproc('CMDRUNSRV_getReportEx
   testCaseResult likeds(testCaseResult_t) const;
 end-pr;
 
+///
+// Returns *on, if a procedure of a test suite is no test case: a
+// '_reset' procedure of a COBOL test suite.
+///
+dcl-pr isResetProc ind extproc('CMDRUNSRV_isResetProc');
+  testSuite  likeds(testSuite_t) const;
+  testProcNm like(procNm_t) const;
+end-pr;
+
+///
+// Returns the number of test cases of a test suite, without the
+// '_reset' procedures of a COBOL test suite.
+///
+dcl-pr getNumTestCases int(10) extproc('CMDRUNSRV_getNumTestCases');
+  testSuite likeds(testSuite_t) const;
+end-pr;
+
 /include qinclude,TYPES_H
 

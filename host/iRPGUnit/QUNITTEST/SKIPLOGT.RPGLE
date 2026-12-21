@@ -52,6 +52,7 @@ dcl-ds header_t len(256) qualified template;
   numFailures       int(10) pos(37);
   numErrors         int(10) pos(41);
   offsFirstTestCase int(10) pos(45);
+  numTestCases      int(10) pos(49);
   numTestCasesRtn   int(10) pos(133);
   numSkipped        int(10) pos(155);
 end-ds;
@@ -359,6 +360,32 @@ dcl-proc testXmlJenkins2Continue export;
 end-proc;
 
 //----------------------------------------------------------------------
+// The attribute 'tests' counts no _reset procedures of a COBOL test
+// suite, in all XML types.
+//----------------------------------------------------------------------
+dcl-proc testXmlCobolTests export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-s xml varchar(65535);
+  dcl-s xmlType varchar(10) dim(4);
+  dcl-s i int(10);
+
+  xmlType(1) = '*JENKINS1';
+  xmlType(2) = '*JENKINS2';
+  xmlType(3) = '*VSCODE1';
+  xmlType(4) = '*VSCODE2';
+
+  for i = 1 to %elem(xmlType);
+    runRucalltst('TESTPGM32 OUTPUT(*NONE) XMLSTMF(''' + g_xmlFile + ''') +
+                  XMLTYPE(' + xmlType(i) + ')': '*COMP');
+    xml = readXml();
+    assertContains(xml: 'tests="2"');
+  endfor;
+
+end-proc;
+
+//----------------------------------------------------------------------
 //   Tests: RUPGMRMT
 //----------------------------------------------------------------------
 
@@ -623,6 +650,9 @@ dcl-proc testCobol export;
 
   pUs = runRupgmrmt('TESTPGM32': PARMS_14: LOG_LEVEL_DEBUG);
 
+  // The _reset procedures of a COBOL test suite are no test cases.
+  iEqual(2: header.numRuns);
+  iEqual(2: header.numTestCases);
   iEqual(1: header.numSkipped);
 
   pTestCase = getTestCase(pUs: 'TEST_SKIP');
