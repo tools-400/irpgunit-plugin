@@ -118,6 +118,8 @@ dcl-proc runTestSuite export;
   end-pi;
 
   dcl-ds testSuite likeds(testSuite_t);
+  // The test suite has been loaded and is not yet reclaimed.
+  dcl-s isTestSuiteLoaded ind inz(*off);
   dcl-s maxSizeAllocMem like(memSize_t);
 
   dcl-s xmlStmfMsg char(256);
@@ -135,6 +137,8 @@ dcl-proc runTestSuite export;
   dcl-ds qTestSuiteRslv likeds(object_t);
   dcl-s testSuiteLib char(10);
 
+  resetRun();
+
   g_status.onFailure = onFailure;
 
   if (%parms() >= %parmnum(logLevel));
@@ -151,8 +155,6 @@ dcl-proc runTestSuite export;
 
   registerStartPgm(sds.pgmLib: sds.pgmname: g_status.isJUnitStyle);
 
-  MemMgr_reset();
-
   clear xmlStmfInfo;
   xmlStmfInfo.type = xmlType;
 
@@ -166,6 +168,7 @@ dcl-proc runTestSuite export;
     mustRestoreLibl = setTestSuiteLibl(libl: qJobD: qTestSuite.lib);
     updateLogContext(getLibl());
     testSuite = loadTestSuite( qTestSuite );
+    isTestSuiteLoaded = *on;
   on-error;
     raiseRUError( 'Error while loading test suite '
                 + Object_qName(qTestSuite) + '.' );
@@ -231,6 +234,8 @@ dcl-proc runTestSuite export;
 
   monitor;
     maxSizeAllocMem = MemMgr_getMaxSizeAllocMem();
+    // Not reclaimed a second time in on-exit, also if this fails.
+    isTestSuiteLoaded = *off;
     rclTestSuite( testSuite );
 
     sndInfoMsg('iRPGUnit: Dynamic heap space usage: ' + %char(maxSizeAllocMem) + ' kb.');
@@ -269,8 +274,36 @@ dcl-proc runTestSuite export;
   endif;
 
 on-exit;
+  // Reclaim the test suite also after an exception. The end of the
+  // activation group frees it in ACTGRP(*NEW), but not in a named
+  // activation group, where it would stay allocated.
+  if (isTestSuiteLoaded);
+    monitor;
+      rclTestSuite( testSuite );
+    on-error;
+      // Ignore errors: the run has already failed.
+    endmon;
+  endif;
+
   // Restore the library list, also after an exception.
   checkAndRestoreLibl(mustRestoreLibl: savedLibl);
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Resets the state, that the previous run left behind. In ACTGRP(*NEW)
+// every run starts with fresh global variables. In a named activation
+// group they survive the run, also a run that ended with an exception.
+// RUTESTCASE resets its state in registerStartPgm() and
+// clearAssertCounter().
+//----------------------------------------------------------------------
+dcl-proc resetRun;
+  dcl-pi *N extproc(*dclcase);
+  end-pi;
+
+  MemMgr_reset();
+  resetLogContext();
 
 end-proc;
 

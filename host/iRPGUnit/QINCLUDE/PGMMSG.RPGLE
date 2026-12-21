@@ -222,6 +222,16 @@ dcl-pr rstStsMsg extproc('PGMMSG_rstStsMsg');
 end-pr;
 
 ///
+// Forgets the status messages sent so far
+//
+// Clears the last and the previous status message, so that rstStsMsg()
+// does not restore a status message of a previous run. In a named
+// activation group they survive the run.
+///
+dcl-pr clrStsMsgHistory extproc('PGMMSG_clrStsMsgHistory');
+end-pr;
+
+///
 // Returns the highest message key from the job message queue
 //
 // Retrieves the highest (most recent) message key from the job's message queue.

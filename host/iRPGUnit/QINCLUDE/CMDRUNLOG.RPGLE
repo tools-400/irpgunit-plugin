@@ -153,6 +153,15 @@ dcl-pr updateLogContext extproc('CMDRUNLOG_updateLogContext');
 end-pr;
 
 ///
+// Resets the log context of the previous run at the start of a run.
+// Closes the report of the previous run, if that run ended while it
+// wrote the report, and forgets its library list. In a named activation
+// group both survive the run.
+///
+dcl-pr resetLogContext extproc('CMDRUNLOG_resetLogContext');
+end-pr;
+
+///
 // Outputs the path and type of the XML stream file produced:
 //
 // @param label - Label that is printed on the first line before the path

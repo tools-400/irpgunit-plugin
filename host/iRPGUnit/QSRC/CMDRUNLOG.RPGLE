@@ -759,6 +759,29 @@ dcl-proc updateLogContext export;
 end-proc;
 
 
+//----------------------------------------------------------------------
+// Resets the log context of the previous run. See prototype.
+//----------------------------------------------------------------------
+dcl-proc resetLogContext export;
+  dcl-pi *N;
+  end-pi;
+
+  // The report is still open, if the previous run ended while it wrote
+  // it. Close it, so that the report of this run gets its own spooled
+  // file and header.
+  if (g_hdrWasPrinted);
+    monitor;
+      closeReport();
+    on-error;
+      // Ignore errors: closeReport() has cleared g_hdrWasPrinted.
+    endmon;
+  endif;
+
+  clear g_liblData;
+
+end-proc;
+
+
 dcl-proc getLogSplF export;
   dcl-pi *N likeds(splf_t);
   end-pi;

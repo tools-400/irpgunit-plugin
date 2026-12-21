@@ -514,6 +514,18 @@ end-proc;
 
 
 //----------------------------------------------------------------------
+// Forgets the status messages sent so far. See prototype.
+//----------------------------------------------------------------------
+dcl-proc clrStsMsgHistory export;
+  dcl-pi *N;
+  end-pi;
+
+  clear g_status;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
 // Retrieves the message key of the latest message in the job log.
 //----------------------------------------------------------------------
 dcl-proc getHighestMsgKey export;

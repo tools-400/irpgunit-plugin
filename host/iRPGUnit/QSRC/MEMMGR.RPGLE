@@ -77,17 +77,22 @@ dcl-ds hAlloc_t align qualified template;
 end-ds;
 
 //----------------------------------------------------------------------
-// Resets the maximum size of allocated memory.
+// Resets all counters at the start of a run. In a named activation
+// group they survive a run, that ended before it freed its memory,
+// e.g. after an error while loading the test suite. That memory is
+// lost, but must not stop the following runs.
 //----------------------------------------------------------------------
 dcl-proc MemMgr_reset export;
   dcl-pi *n;
   end-pi;
 
-  if (g_status.sizeAllocMem <> 0);
-    sndEscapeMsgAboveCtlBdy('Reset: Cannot reset memory size. Not all pointers freed.');
+  if (g_status.sizeAllocMem <> 0 or g_status.numLists <> 0);
+    sndInfoMsg('iRPGUnit: A previous run did not free all of its memory. '
+               + 'Memory blocks: ' + %char(g_status.numAllocs)
+               + ', lists: ' + %char(g_status.numLists) + '.');
   endif;
 
-  g_status.maxSizeAllocMem = 0;
+  clear g_status;
 
 end-proc;
 

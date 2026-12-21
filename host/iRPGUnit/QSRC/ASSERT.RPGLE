@@ -136,7 +136,8 @@ end-proc;
 
 //----------------------------------------------------------------------
 // Registers the start program RUPGMRMT or RUCALLTST for
-// using the RUTESTCASE service program.
+// using the RUTESTCASE service program. Called at the start
+// of every run.
 //----------------------------------------------------------------------
 dcl-proc registerStartPgm export;
   dcl-pi *N;
@@ -149,6 +150,10 @@ dcl-proc registerStartPgm export;
   g_status.qStartPgm.lib = lib;
 
   g_status.isJUnitStyle = isJUnitStyle;
+
+  // RUTESTCASE has its own copy of module PGMMSG. Its status messages
+  // survive the previous run in a named activation group.
+  clrStsMsgHistory();
 
 end-proc;
 

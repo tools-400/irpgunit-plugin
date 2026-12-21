@@ -102,7 +102,12 @@ dcl-proc tearDown export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
+  dcl-ds noLibl likeds(liblData_t) inz;
+
   logCompMsg(*blank: 0: 0);    // Close log in all cases.
+
+  // The other tests expect the report without a library list.
+  updateLogContext(noLibl);
 
 end-proc;
 
@@ -465,6 +470,97 @@ dcl-proc testLogAfterFailedCloseOpensNewLog export;
 
   assert(g_logWasOpened: 'Log of the next test suite was not opened');
   aEqual(MARGIN + '*** Tests of NXT_SRVPGM ***': g_logLine(1));
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// A run, that ends while it writes its report, leaves the report open
+// in a named activation group. The next run must close it at its start,
+// so that its own report gets its own spooled file and header.
+//----------------------------------------------------------------------
+dcl-proc testResetLogContextClosesOpenLog export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  // Setup: report of a run, that ended before its completion message.
+
+  logSuccess('test_of_previous_run': NO_SPEC_NBR: 1);
+
+  assert(g_logWasOpened: 'Log of the previous run was not opened');
+  assert(not g_logWasClosed: 'Log of the previous run must still be open');
+
+  // Execution: start of the next run.
+
+  resetLogContext();
+
+  // Controls.
+
+  assert(g_logWasClosed: 'Log of the previous run was not closed');
+
+  clear g_logIdx;
+  clear g_logLine;
+  clear g_logWasOpened;
+
+  g_testSrvPgm.nm = 'NXT_SRVPGM';
+  setLogContext(g_testSrvPgm: DETAIL_ALL: OUTPUT_ALLWAYS: g_xmlStmfInfo);
+  logCompMsg('Completion message': 0: 0);
+
+  assert(g_logWasOpened: 'Log of the next test suite was not opened');
+  aEqual(MARGIN + '*** Tests of NXT_SRVPGM ***': g_logLine(1));
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Without an open report resetLogContext() must not close a report,
+// because clsPrt() can only close an open spooled file.
+//----------------------------------------------------------------------
+dcl-proc testResetLogContextWithoutOpenLog export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  // Execution.
+
+  resetLogContext();
+
+  // Controls.
+
+  assert(not g_logWasClosed: 'clsPrt() must not be called without an open log');
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// The report of a run, whose library list cannot be set, must not show
+// the library list of the previous run.
+//----------------------------------------------------------------------
+dcl-proc testResetLogContextClearsLibraryList export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-ds liblData likeds(liblData_t) inz;
+  dcl-s r int(10);
+
+  // Setup: library list of the previous run.
+
+  liblData.curlib = 'PRVCURLIB';
+  liblData.libl.nume = 1;
+  liblData.libl.lib(1) = 'PRVLIB';
+  updateLogContext(liblData);
+
+  // Execution: start of the next run.
+
+  resetLogContext();
+
+  // Controls.
+
+  logCompMsg('Completion message': 0: 0);
+
+  r = findRow('Cur. library:');
+  assert(r > 0: 'Row starting with ''Cur. library:'' not found');
+  aEqual(MARGIN + 'Cur. library:': g_logLine(r));
+  aEqual(MARGIN + 'Library list: *NONE': g_logLine(r+1));
 
 end-proc;
 

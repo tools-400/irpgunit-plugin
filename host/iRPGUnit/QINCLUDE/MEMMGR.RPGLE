@@ -10,7 +10,9 @@
 // ==========================================================================
 
 ///
-// Resets the maximum size of allocated memory.
+// Resets all counters of allocated memory and lists at the start of
+// a run. Sends an info message, if a previous run did not free all
+// of its memory blocks and lists.
 ///
 dcl-pr MemMgr_reset extproc('MEMMGR_MemMgr_reset');
 end-pr;
