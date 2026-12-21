@@ -5,7 +5,7 @@
 viewBox="0 0 297000 210000"
  xmlns:xlink="http://www.w3.org/1999/xlink">
  <defs>
-  <font id="FontID1" horiz-adv-x="784" font-variant="normal" class="str2" style="fill-rule:nonzero" font-style="normal" font-weight="800">
+  <font id="FontID1" horiz-adv-x="784" font-variant="normal" style="fill-rule:nonzero" font-style="normal" font-weight="800">
 	<font-face 
 		font-family="Libre Franklin ExtraBold">
 		<font-face-src>
@@ -21,7 +21,7 @@ viewBox="0 0 297000 210000"
    <glyph unicode="n" horiz-adv-x="599" d="M72.0021 0c-16.0005,0 -24.0007,7.6675 -24.0007,22.9976l0 486.003c0,13.9992 5.66622,21.0012 16.9987,21.0012l141.998 0c11.3373,0 17.0036,-6.00385 17.0036,-18.0018l0 -48.0014c0,-3.99767 0.998194,-6.49805 2.99948,-7.50114 1.99639,-0.998194 5.00076,0.171259 8.99843,3.50347 15.335,16.0005 31.6682,29.9997 48.9996,41.9976 17.3363,12.0028 35.4995,21.334 54.4995,28.0033 18.9999,6.66442 39.1693,9.99662 60.5033,9.99662 47.3311,0 85.4973,-14.4983 114.499,-43.4997 29.0015,-28.9966 43.4997,-67.8332 43.4997,-116.5l0 -352.999c0,-18.0018 -9.33605,-27.0002 -27.9984,-27.0002l-129.002 0c-8.00023,0 -13.5001,1.66855 -16.4996,5.00076 -2.99948,3.33221 -4.50166,9.33116 -4.50166,17.9969l0 332.002c0,18.6672 -5.49986,32.9991 -16.4996,43.0007 -10.9997,10.0015 -26.5011,14.9974 -46.4992,14.9974 -11.9979,0 -23.1689,-1.99639 -33.4982,-5.99895 -10.3342,-3.99767 -20.1694,-10.1679 -29.5006,-18.5008 -9.33605,-8.33297 -18.6672,-18.8336 -28.0033,-31.4969l0 -330.999c0,-17.3363 -9.99662,-26.002 -29.9997,-26.002l-123.996 0z"/>
    <glyph unicode="t" horiz-adv-x="447" d="M298.998 409c-8.00023,0 -11.9979,-4.00256 -11.9979,-12.0028l0 -215.997c0,-20.003 5.49986,-34.6677 16.4996,-43.9988 10.9997,-9.33605 28.5024,-14.0041 52.4982,-14.0041l48.0014 0c4.66803,0 8.49933,-1.83002 11.4988,-5.49986 2.99948,-3.66494 4.50166,-7.83387 4.50166,-12.497l-0.998194 -72.0021c0,-13.9992 -8.67059,-22.6649 -26.002,-25.9971 -12.6683,-2.00128 -26.3347,-3.50347 -40.9994,-4.50166 -14.6695,-0.998194 -29.1678,-1.66855 -43.4997,-2.00128 -14.3319,-0.332731 -28.5024,-0.499097 -42.5016,-0.499097 -46.6656,0 -84.4991,11.1661 -113.501,33.4982 -28.9966,22.337 -43.4997,54.8371 -43.4997,97.5001l0 261.003c0,11.3324 -4.66803,16.9987 -13.9992,16.9987l-54.0004 0c-14.6647,0 -21.9994,6.66442 -21.9994,19.9981l0 84c0,11.3324 6.66442,17.0036 19.9981,17.0036l64.0019 0c6.66442,0 10.3342,3.66494 10.9997,10.9997l15.0023 149.998c1.33093,12.6683 6.99715,18.9999 16.9987,18.9999l127.999 0c12.0028,0 18.0018,-6.66442 18.0018,-19.9981l0 -149c0,-6.66931 3.33221,-10.0015 9.99662,-10.0015l99.0023 0c13.3337,0 19.9981,-5.66622 19.9981,-16.9987l0 -85.0031c0,-13.3337 -7.66261,-19.9981 -22.9976,-19.9981l-99.0023 0z"/>
   </font>
-  <font id="FontID0" horiz-adv-x="701" font-variant="normal" class="str0" style="fill-rule:nonzero" font-weight="700">
+  <font id="FontID0" horiz-adv-x="701" font-variant="normal" style="fill-rule:nonzero" font-weight="700">
 	<font-face 
 		font-family="Zurich BT">
 		<font-face-src>
@@ -45,14 +45,7 @@ viewBox="0 0 297000 210000"
    <![CDATA[
     @font-face { font-family:"Libre Franklin ExtraBold";font-variant:normal;font-style:normal;font-weight:800;src:url("#FontID1") format(svg)}
     @font-face { font-family:"Zurich BT";font-variant:normal;font-weight:bold;src:url("#FontID0") format(svg)}
-    .str4 {stroke-width:3.7;stroke-miterlimit:22.9256}
-    .str2 {stroke-width:4.7;stroke-miterlimit:22.9256}
-    .str0 {stroke-width:5.3;stroke-miterlimit:22.9256}
-    .str7 {stroke:#273483;stroke-width:250;stroke-miterlimit:22.9256}
-    .str5 {stroke:#1F8C00;stroke-width:76.2;stroke-miterlimit:22.9256}
-    .str3 {stroke:#273483;stroke-width:76.2;stroke-miterlimit:22.9256}
-    .str1 {stroke:#716F70;stroke-width:76.2;stroke-miterlimit:22.9256}
-    .str6 {stroke:#B20000;stroke-width:76.2;stroke-miterlimit:22.9256}
+    .str0 {stroke:#273483;stroke-width:250;stroke-miterlimit:22.9256}
     .fil4 {fill:none}
     .fil2 {fill:#1F8C00}
     .fil1 {fill:#273483}
@@ -66,17 +59,15 @@ viewBox="0 0 297000 210000"
  </defs>
  <g id="Ebene_x0020_1">
   <metadata id="CorelCorpID_0Corel-Layer"/>
-  <g id="_1082169928">
-   <text x="44593" y="74499.5"  class="fil0 str1 fnt0">Unit Tests for i</text>
-   <text x="44425.2" y="57710"  class="fil1 str3 fnt1">i</text>
-   <text x="49834.2" y="57710"  class="fil2 str5 fnt2">R</text>
-   <text x="65935.2" y="57710"  class="fil2 str5 fnt2">P</text>
-   <text x="81872.7" y="57710"  class="fil2 str5 fnt2">G</text>
-   <text x="98505" y="57710"  class="fil3 str6 fnt2">U</text>
-   <text x="114462.9" y="57710"  class="fil3 str6 fnt2">n</text>
-   <text x="127886.6" y="57710"  class="fil3 str6 fnt2">i</text>
-   <text x="134647.9" y="57710"  class="fil3 str6 fnt2">t</text>
-   <line class="fil4 str7" x1="45056.9" y1="60963.7" x2="143274.5" y2= "60963.7" />
-  </g>
+  <text x="44593" y="74499.5"  class="fil0 fnt0">Unit Tests for i</text>
+  <text x="44425.2" y="57710"  class="fil1 fnt1">i</text>
+  <text x="49834.2" y="57710"  class="fil2 fnt2">R</text>
+  <text x="65935.2" y="57710"  class="fil2 fnt2">P</text>
+  <text x="81872.7" y="57710"  class="fil2 fnt2">G</text>
+  <text x="98505" y="57710"  class="fil3 fnt2">U</text>
+  <text x="114462.9" y="57710"  class="fil3 fnt2">n</text>
+  <text x="127886.6" y="57710"  class="fil3 fnt2">i</text>
+  <text x="134647.9" y="57710"  class="fil3 fnt2">t</text>
+  <line class="fil4 str0" x1="45056.9" y1="60963.7" x2="143274.5" y2= "60963.7" />
  </g>
 </svg>
