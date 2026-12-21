@@ -191,8 +191,18 @@ dcl-proc writeHeader;
 
   dcl-s text like(xmlBuffer_t);
   dcl-ds resolvedObject likeds(object_t);
+  dcl-s testCaseCnt int(10);
 
   resolvedObject = resolveObjectPath(testSuiteName : '*SRVPGM');
+
+  // Jenkins shows one test per <testcase> element, that is one per test
+  // case result: fewer with TSTPRC, one more for an error in tearDownSuite.
+  if (g_xmlWriter.xmlType = XML_JENKINS_TYPE_1
+      or g_xmlWriter.xmlType = XML_JENKINS_TYPE_2);
+    testCaseCnt = list_size(testSuite.testResults);
+  else;
+    testCaseCnt = testSuite.testCasesCnt;
+  endif;
 
   text = '<?xml version="1.0" encoding="UTF-8" ?>' + newLine() +
          '<testsuite errors="' + %char(result.errorCnt) + '"' +
@@ -206,7 +216,7 @@ dcl-proc writeHeader;
   text += ' hostname="' + getServerName() + '"' +
          ' id="0"' +
          ' name="' + escapeXml(%trimr(resolvedObject.lib) + '/' + %trimr(resolvedObject.nm)) + '"' +
-         ' tests="' + %char(testSuite.testCasesCnt) + '">' + newLine();
+         ' tests="' + %char(testCaseCnt) + '">' + newLine();
 
   appendToXmlFile(text);
 
@@ -276,74 +286,6 @@ dcl-proc writeProperty;
 
   text = indent() + '<property name="' + name + '" value="' + escapeXml(value) + '"/>' + newLine();
   appendToXmlFile(text);
-
-on-exit;
-  g_xmlWriter.indLvl -= 1;
-
-end-proc;
-
-//----------------------------------------------------------------------
-// Returns the XML representation of a test case event.
-//----------------------------------------------------------------------
-dcl-proc writeTestCaseEventXml export;
-  dcl-pi *n;
-    abstractTestEvent likeds(abstractTestEvent_t) const;
-  end-pi;
-
-  dcl-s text like(xmlBufferLarge_t);
-
-  g_xmlWriter.indLvl += 1;
-
-  text = '';
-
-  select;
-  when (abstractTestEvent.outcome = TEST_CASE_ERROR);
-
-    // start <error> element
-    text += indent() + '<error message="'
-            + escapeXml(%trimr(abstractTestEvent.error.msg.txt))
-            + '" type="' + escapeXml(%trimr(abstractTestEvent.error.msg.id)) + '">'
-            + newLine();
-    text += escapeXml(%trimr(abstractTestEvent.error.msg.qSndStmt.procNm) + ' ('
-                      + %trim(abstractTestEvent.error.msg.qSndStmt.qPgm.nm) + '->'
-                      + %trim(abstractTestEvent.error.msg.qSndStmt.qMod.nm) + ':');
-
-    if (abstractTestEvent.error.msg.qSndStmt.specNb = *blank);
-      text += '*N)' + newLine();
-    else;
-      text += escapeXml(%trim(abstractTestEvent.error.msg.qSndStmt.specNb) + ')') + newLine();
-    endif;
-
-    // close <error> element
-    text += indent() + '</error>' + newLine();
-    appendToXmlFile(text);
-
-  when (abstractTestEvent.outcome = TEST_CASE_FAILURE);
-
-    // start <failure> element
-    text += indent() + '<failure message="';
-    text += escapeXml(%trimr(abstractTestEvent.failure.msg));
-    text += '">';
-    appendToXmlFile(text);
-
-    // always the first section of the <failure> element
-    if (g_xmlWriter.xmlType = XML_JENKINS_TYPE_1);
-      Jenkins_writeTestCaseFailureV1(abstractTestEvent.failure.pCallstk);
-    else;
-      Jenkins_writeTestCaseFailureV2(abstractTestEvent.failure);
-    endif;
-
-    // close <failure> element
-    text = '</failure>' + newLine();
-    appendToXmlFile(text);
-
-  when (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
-
-    text += indent() + '<skipped message="'
-            + escapeXml(%trimr(abstractTestEvent.skip.msg)) + '"/>' + newLine();
-    appendToXmlFile(text);
-
-  endsl;
 
 on-exit;
   g_xmlWriter.indLvl -= 1;

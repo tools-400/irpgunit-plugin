@@ -347,8 +347,6 @@ dcl-proc writeTestReport export;
     dow (pAbstractTestEvent <> *null);
 
       // ----------------------------------------------------------
-      // Check also JENKINS.Jenkins_writeTestCases(), when
-      // changing the logic for selecting the test case events.
       if (testCaseResult.outcome = TEST_CASE_SUCCESS and isSuccessEvent);
         leave;
       endif;
@@ -401,8 +399,6 @@ dcl-proc writeTestReport export;
     enddo;
 
     // ----------------------------------------------------------
-    // Check also JENKINS.Jenkins_writeTestCases(), when
-    // changing the logic for test cases without a success event.
     // A successful test case has no success event, if it did not
     // call an assertion or if all its assertions were monitored.
     if (testCaseResult.outcome = TEST_CASE_SUCCESS and not isSuccessEvent);
@@ -1359,33 +1355,6 @@ end-proc;
 
 
 //----------------------------------------------------------------------
-// Returns the number of log events with an index lower than a given
-// index. Does not change the iteration of the list.
-//----------------------------------------------------------------------
-dcl-proc countLogEventsBefore;
-  dcl-pi *N int(10) extproc(*dclcase);
-    hTestEvents pointer const;
-    index       int(10) const;
-  end-pi;
-
-  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
-  dcl-s count int(10);
-  dcl-s i int(10);
-
-  count = 0;
-  for i = 1 to list_size(hTestEvents);
-    pAbstractTestEvent = list_get(hTestEvents: i - 1);
-    if (abstractTestEvent.outcome = TEST_EVENT_LOG and abstractTestEvent.index < index);
-      count += 1;
-    endif;
-  endfor;
-
-  return count;
-
-end-proc;
-
-
-//----------------------------------------------------------------------
 // Returns *on, if a log event of a given level is written with a given
 // LOGLEVEL. See prototype.
 //----------------------------------------------------------------------
@@ -1831,113 +1800,3 @@ dcl-proc addLogTestEvent export;
 
 end-proc;
 
-//----------------------------------------------------------------------
-// Builds the name of the test case as it is displayed in the XML.
-// Uses the test case name for assertion mode *ABORT, otherwise
-// builds the names with template 'testName.assertProcName'.
-//----------------------------------------------------------------------
-dcl-proc buildReportTestCaseName export;
-  dcl-pi *n like(string_t);
-    testCaseResult likeds(testCaseResult_t) const;
-    abstractTestEvent likeds(abstractTestEvent_t) const;
-  end-pi;
-
-  dcl-s assertProcName like(assertProcNm_t);
-  dcl-s index int(10);
-
-  select;
-  when (abstractTestEvent.outcome = TEST_CASE_SUCCESS);
-    assertProcName = abstractTestEvent.success.assertProc;
-    index = abstractTestEvent.success.index;
-  when (abstractTestEvent.outcome = TEST_CASE_FAILURE);
-    assertProcName = abstractTestEvent.failure.assertProc;
-    index = abstractTestEvent.failure.index;
-  other;
-    assertProcName = '';
-  endsl;
-
-  if (g_status.isJUnitStyle or assertProcName = '');
-    return %trimr(testCaseResult.testName);
-  else;
-    // The counter does not count log events.
-    index -= countLogEventsBefore(testCaseResult.hTestEvents: index);
-    return %trimr(testCaseResult.testName) + '.' + assertProcName
-                                           + '_' + %char(index);
-  endif;
-
-end-proc;
-
-//----------------------------------------------------------------------
-// Returns the number of assertions as displayed in the XML.
-// Returns the total number of assertions for assertion mode *ABORT,
-// otherwise 1.
-//----------------------------------------------------------------------
-dcl-proc getReportNumAsserts export;
-  dcl-pi *n int(10);
-    testCaseResult likeds(testCaseResult_t) const;
-  end-pi;
-
-  dcl-s numAssertions int(10);
-
-  if (g_status.isJUnitStyle);
-    numAssertions = testCaseResult.assertCnt;
-  else;
-    numAssertions = 1;
-  endif;
-
-  return numAssertions;
-
-end-proc;
-
-//----------------------------------------------------------------------
-// Returns the test case execution time in seconds as shown in
-// the Jenkins XML output and the spooled file report.
-//----------------------------------------------------------------------
-dcl-proc getReportExecTimeSecs export;
-  dcl-pi *n like(execTimeSecs_t);
-    testCaseResult likeds(testCaseResult_t) const;
-  end-pi;
-
-  dcl-s execTimeSecs like(execTimeSecs_t);
-  dcl-s numTestCaseEvents int(10);
-  dcl-s isErrorCounted ind;
-  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
-
-  dcl-c DIGITS %len(execTimeSecs);
-  dcl-c DECPOS %decpos(execTimeSecs);
-
-  // Count the events like Jenkins_writeTestCases() writes them: no log
-  // events, all errors in one <testcase>, a skip event only in a skipped
-  // test case. Not like Jenkins: every success event is counted, although
-  // a successful test case gets only one <testcase>.
-  numTestCaseEvents = 0;
-  isErrorCounted = *off;
-  list_resetIteration(testCaseResult.hTestEvents);
-  pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
-  dow (pAbstractTestEvent <> *null);
-    select;
-    when (abstractTestEvent.outcome = TEST_EVENT_LOG);
-    when (abstractTestEvent.outcome = TEST_CASE_ERROR);
-      if (not isErrorCounted);
-        numTestCaseEvents += 1;
-        isErrorCounted = *on;
-      endif;
-    when (abstractTestEvent.outcome = TEST_CASE_SKIPPED
-          and testCaseResult.outcome <> TEST_CASE_SKIPPED);
-    other;
-      numTestCaseEvents += 1;
-    endsl;
-    pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
-  enddo;
-
-  // A test case without test events is reported as one test case,
-  // e.g. a successful test case that did not call an assertion.
-  if (g_status.isJUnitStyle or numTestCaseEvents = 0);
-    execTimeSecs = %dech(testCaseResult.execTimeMSecs / 1000: DIGITS: DECPOS);
-  else;
-    execTimeSecs = %dech(testCaseResult.execTimeMSecs / numTestCaseEvents / 1000: DIGITS: DECPOS);
-  endif;
-
-  return execTimeSecs;
-
-end-proc;

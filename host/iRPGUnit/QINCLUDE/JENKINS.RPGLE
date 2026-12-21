@@ -18,24 +18,10 @@ dcl-pr Jenkins_writeTestCases extproc('JENKINS_Jenkins_writeTestCases');
 end-pr;
 
 ///
-// Builds and returns a callstack version 1 item.
-///
-dcl-pr Jenkins_writeTestCaseFailureV1 extproc('JENKINS_Jenkins_writeTestCaseFailureV1');
-  pCallstack  pointer const;
-end-pr;
-
-///
 // Builds and returns a callstack version 2 item.
 ///
 dcl-pr Jenkins_buildCallStackV2 extproc('JENKINS_Jenkins_buildCallStackV2');
   pCallstk pointer const;
-end-pr;
-
-///
-// Appends a test case event in text format.
-///
-dcl-pr Jenkins_writeTestCaseFailureV2 extproc('JENKINS_Jenkins_writeTestCaseFailureV2');
-  testFailureEvent likeds(testFailureEvent_t) const;
 end-pr;
 
 ///

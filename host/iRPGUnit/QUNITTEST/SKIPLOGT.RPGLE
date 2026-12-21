@@ -293,13 +293,17 @@ end-proc;
 
 //----------------------------------------------------------------------
 // *JENKINS2 writes the two errors of test_runtimeError (TESTPGM31) into
-// one <testcase>, with *ABORT and with *CONTINUE.
+// one <error> element of one <testcase>, with *ABORT and with *CONTINUE,
+// because Jenkins shows only the first <error> of a <testcase>. The
+// error of tearDownSuite is a <testcase> of its own, that the attribute
+// 'tests' counts, like Jenkins does: 3 test cases plus tearDownSuite.
 //----------------------------------------------------------------------
 dcl-proc testXmlJenkins2Errors export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
   dcl-s xml varchar(65535);
+  dcl-s testCase varchar(65535);
   dcl-s onFailure varchar(10) dim(2);
   dcl-s i int(10);
   dcl-s startPos int(10);
@@ -313,11 +317,18 @@ dcl-proc testXmlJenkins2Errors export;
                   XMLTYPE(*JENKINS2) ONFAILURE(' + onFailure(i) + ')': '*ESCAPE');
     xml = readXml();
 
+    assertContains(xml: 'tests="4"');
+    iEqual(4: countString(xml: '<testcase '));
+
     iEqual(1: countString(xml: 'name="test_runtimeError"'));
     startPos = %scan('name="test_runtimeError"': xml);
     endPos = %scan('</testcase>': xml: startPos);
     assert(startPos > 0 and endPos > startPos: 'No <testcase> test_runtimeError.');
-    iEqual(2: countString(%subst(xml: startPos: endPos - startPos): '<error'));
+    testCase = %subst(xml: startPos: endPos - startPos);
+    iEqual(1: countString(testCase: '<error'));
+    assertContains(testCase: 'type="MCH1211"');
+    assertContains(testCase: 'test_runtimeError (TESTPGM31-&gt;TESTPGM31:8400)');
+    assertContains(testCase: 'tearDown (TESTPGM31-&gt;TESTPGM31:3700)');
   endfor;
 
 end-proc;

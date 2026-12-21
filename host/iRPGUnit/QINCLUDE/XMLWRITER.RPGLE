@@ -91,13 +91,6 @@ dcl-ds sharedChars_t qualified template;
 end-ds;
 
 ///
-// Returns the XML representation of a test case event.
-///
-dcl-pr writeTestCaseEventXml extproc('XMLWRITER_writeTestCaseEventXml');
-  abstractTestEvent likeds(abstractTestEvent_t) const;
-end-pr;
-
-///
 // Produces the 'No value' message.
 ///
 dcl-pr crtNoValueMsg varchar(256) extproc('XMLWRITER_crtNoValueMsg');

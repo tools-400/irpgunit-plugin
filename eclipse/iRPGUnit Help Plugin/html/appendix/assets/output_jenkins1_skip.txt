@@ -8,28 +8,25 @@
     <property name="output.type" value="*JENKINS1"/>
     <property name="onFailure" value="*CONTINUE"/>
   </properties>
-  <testcase name="test_failureBeforeSkip.assert_1" assertions="1" classname="TESTPGM28" time="0.00" timeUnit="s">
+  <testcase name="test_failureBeforeSkip" assertions="1" classname="TESTPGM28" time="0.00" timeUnit="s">
     <failure message="Failure before skip">
 test_failureBeforeSkip (TESTPGM28-&gt;TESTPGM28:6400)
     </failure>
     <system-out>[INFO] Before the failure (line 6300)</system-out>
   </testcase>
-  <testcase name="test_failureBeforeSkip" assertions="1" classname="TESTPGM28" time="0.00" timeUnit="s">
-    <skipped message="Skipped after a failure"/>
-  </testcase>
-  <testcase name="test_skip" assertions="1" classname="TESTPGM28" time="0.00" timeUnit="s">
+  <testcase name="test_skip" assertions="0" classname="TESTPGM28" time="0.00" timeUnit="s">
     <skipped message="This test has been skipped on purpose"/>
     <system-out>[DEBUG] Debug message (line 3700)
 [INFO] Checking the precondition (line 3800)
 [WARNING] Warning message (line 3900)</system-out>
   </testcase>
-  <testcase name="test_skipInMonitor" assertions="1" classname="TESTPGM28" time="0.00" timeUnit="s">
+  <testcase name="test_skipInMonitor" assertions="0" classname="TESTPGM28" time="0.00" timeUnit="s">
     <skipped message="Skipped inside monitor"/>
   </testcase>
-  <testcase name="test_skipNoMessage" assertions="1" classname="TESTPGM28" time="0.00" timeUnit="s">
+  <testcase name="test_skipNoMessage" assertions="0" classname="TESTPGM28" time="0.00" timeUnit="s">
     <skipped message=""/>
   </testcase>
-  <testcase name="test_successWithLogs.assert_1" assertions="1" classname="TESTPGM28" time="0.00" timeUnit="s">
+  <testcase name="test_successWithLogs" assertions="1" classname="TESTPGM28" time="0.00" timeUnit="s">
     <system-out>[DEBUG] x = 1 (line 9200)
 [WARNING] Test data incomplete, using defaults (line 9400)</system-out>
   </testcase>

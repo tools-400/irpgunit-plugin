@@ -383,40 +383,5 @@ dcl-pr addLogTestEvent int(10) extproc('CMDRUNSRV_addLogTestEvent');
   logTestEvent likeds(testLogEvent_t);
 end-pr;
 
-///
-// Builds the name of the test case as it is displayed in the XML.
-// Uses the test case name for assertion mode *ABORT, otherwise
-// builds the names with template 'testName.assertProcName'.
-// If all assertions are executed, the name of the "virtual" test
-// is created as 'testName.assertProcName', otherwise 'testName'.
-///
-dcl-pr buildReportTestCaseName like(string_t) extproc('CMDRUNSRV_buildReportTestCaseName');
-  testCaseResult likeds(testCaseResult_t) const;
-  abstractTestEvent likeds(abstractTestEvent_t) const;
-end-pr;
-
-///
-// Returns the number of assertions as displayed in the XML.
-// Returns the total number of assertions for assertion mode *ABORT,
-// otherwise 1.
-// If all assertions are executed, the number of assertions per "virtual"
-// test case is 1, otherwise the total number of assertions.
-///
-dcl-pr getReportNumAsserts int(10) extproc('CMDRUNSRV_getReportNumAsserts');
-  testCaseResult likeds(testCaseResult_t) const;
-end-pr;
-
-///
-// Returns the number of assertions as displayed in the XML.
-// Returns the total number of assertions for assertion mode *ABORT,
-// otherwise 1.
-// IF all assertions are eceuted, the total execution time is divided
-// by the totall number of assertions. There is no way to figure out
-// how long it took to process a specific assertion.
-///
-dcl-pr getReportExecTimeSecs like(execTimeSecs_t) extproc('CMDRUNSRV_getReportExecTimeSecs');
-  testCaseResult likeds(testCaseResult_t) const;
-end-pr;
-
 /include qinclude,TYPES_H
 

@@ -39,7 +39,9 @@ dcl-ds g likeds(sharedChars_t) import;
 dcl-ds g_xmlWriter likeds(xmlWriter_t) import;
 
 //----------------------------------------------------------------------
-// Writes the XML test cases section.
+// Writes the XML test cases section: one <testcase> element per test
+// case, also with ONFAILURE(*CONTINUE), as the other outputs of
+// RUCALLTST count the test cases.
 //----------------------------------------------------------------------
 dcl-proc Jenkins_writeTestCases export;
   dcl-pi *n;
@@ -49,113 +51,13 @@ dcl-proc Jenkins_writeTestCases export;
   end-pi;
 
   dcl-ds testCaseResult likeds(testCaseResult_t) based(pTestResult);
-  dcl-s execTimeSecs like(execTimeSecs_t);
-
-  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
-
-  dcl-s isSuccessEvent ind;
-  // *on, until the first <testcase> of a test case is written. It gets
-  // the log events of the test case.
-  dcl-s isFirstTestCase ind;
-  dcl-s isErrorWritten ind;
 
   g_xmlWriter.indLvl += 1;
 
-  // Iterate the test cases...
   list_resetIteration(testSuite.testResults);
   pTestResult = list_getNext(testSuite.testResults);
   dow (pTestResult <> *null);
-
-    execTimeSecs = getReportExecTimeSecs(testCaseResult);
-
-    isSuccessEvent = *off;
-    isFirstTestCase = *on;
-    isErrorWritten = *off;
-
-    list_resetIteration(testCaseResult.hTestEvents);
-    pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
-    dow (pAbstractTestEvent <> *null);
-
-      // ----------------------------------------------------------
-      // Check also CMDRUNSRV.writeTestReport(), when
-      // changing the logic for selecting the test case events.
-      if (testCaseResult.outcome = TEST_CASE_SUCCESS and isSuccessEvent);
-        leave;
-      endif;
-
-      // Log events go into <system-out>, see Jenkins_writeTestCase().
-      if (abstractTestEvent.outcome = TEST_EVENT_LOG);
-        pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
-        iter;
-      endif;
-
-      // All error events of a test case are written to the first
-      // <testcase> with an error, also with ONFAILURE(*CONTINUE).
-      if (abstractTestEvent.outcome = TEST_CASE_ERROR and isErrorWritten);
-        pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
-        iter;
-      endif;
-
-      if (abstractTestEvent.outcome = TEST_CASE_FAILURE
-          and not abstractTestEvent.failure.isConfirmed);
-        pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
-        iter;
-      endif;
-
-      // A skip event is a <testcase> of its own only in a skipped test
-      // case, not after a failure or with an error, e.g. in tearDown.
-      if (abstractTestEvent.outcome = TEST_CASE_SKIPPED
-          and testCaseResult.outcome <> TEST_CASE_SKIPPED);
-        pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
-        iter;
-      endif;
-
-      if (g_xmlWriter.isJUnitStyle);
-        if (abstractTestEvent.outcome <> testCaseResult.outcome);
-          pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
-          iter;
-        endif;
-      endif;
-      // ----------------------------------------------------------
-
-      Jenkins_writeTestCase(buildReportTestCaseName(testCaseResult: abstractTestEvent)
-                            : getReportNumAsserts(testCaseResult)
-                            : testSuiteName
-                            : execTimeSecs
-                            : abstractTestEvent
-                            : testCaseResult
-                            : isFirstTestCase);
-      isFirstTestCase = *off;
-
-      if (abstractTestEvent.outcome = TEST_CASE_SUCCESS);
-        isSuccessEvent = *on;
-      endif;
-
-      if (abstractTestEvent.outcome = TEST_CASE_ERROR);
-        isErrorWritten = *on;
-      endif;
-
-      pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
-    enddo;
-
-    // ----------------------------------------------------------
-    // Check also CMDRUNSRV.writeTestReport(), when
-    // changing the logic for test cases without a success event.
-    // A successful test case has no success event, if it did not
-    // call an assertion or if all its assertions were monitored.
-    // Write it anyway, because otherwise it would be missing in
-    // the XML file.
-    if (testCaseResult.outcome = TEST_CASE_SUCCESS and not isSuccessEvent);
-      Jenkins_writeTestCase(%trimr(testCaseResult.testName)
-                            : testCaseResult.assertCnt
-                            : testSuiteName
-                            : execTimeSecs
-                            : *omit
-                            : testCaseResult
-                            : isFirstTestCase);
-    endif;
-    // ----------------------------------------------------------
-
+    Jenkins_writeTestCase(testCaseResult: testSuiteName);
     pTestResult = list_getNext(testSuite.testResults);
   enddo;
 
@@ -165,29 +67,27 @@ on-exit;
 end-proc;
 
 //----------------------------------------------------------------------
-// Writes a <testcase> element. The element has no child element,
-// if no test case event is passed. An error event brings all error
-// events of the test case. With isWriteLog = *on the element gets the
-// log events of the test case in <system-out>.
-// Uses list_get(), because the caller iterates the test case events.
+// Writes the <testcase> element of a test case. The outcome of the test
+// case selects the child element: none for a success, <skipped>, one
+// <failure> or one <error>. The log events of the test case go into
+// <system-out>.
 //----------------------------------------------------------------------
 dcl-proc Jenkins_writeTestCase;
   dcl-pi *n extproc(*dclcase);
-    testCaseName      like(string_t) const;
-    numAsserts        int(10) const;
-    testSuiteName     likeds(Object_t) const;
-    execTimeSecs      like(execTimeSecs_t) const;
-    abstractTestEvent likeds(abstractTestEvent_t) const options(*omit);
-    testCaseResult    likeds(testCaseResult_t) const;
-    isWriteLog        ind const;
+    testCaseResult likeds(testCaseResult_t) const;
+    testSuiteName  likeds(Object_t) const;
   end-pi;
 
   dcl-s text like(xmlBufferLarge_t);
-  dcl-ds testEvent likeds(abstractTestEvent_t) based(pTestEvent);
-  dcl-s i int(10);
+  dcl-s execTimeSecs like(execTimeSecs_t);
 
-  text = indent() + '<testcase name="' + escapeXml(testCaseName) + '"';
-  text += ' assertions="' + %char(numAsserts) + '"';
+  dcl-c DIGITS %len(execTimeSecs);
+  dcl-c DECPOS %decpos(execTimeSecs);
+
+  execTimeSecs = %dech(testCaseResult.execTimeMSecs / 1000: DIGITS: DECPOS);
+
+  text = indent() + '<testcase name="' + escapeXml(%trimr(testCaseResult.testName)) + '"';
+  text += ' assertions="' + %char(testCaseResult.assertCnt) + '"';
   // TODO: should look which module exports this testcase
   text += ' classname="' + escapeXml(%trimr(testSuiteName.nm)) + '"';
   text += ' time="' + %char(execTimeSecs) + '"';
@@ -195,25 +95,243 @@ dcl-proc Jenkins_writeTestCase;
   text += '>' + newLine();
   appendToXmlFile(text);
 
-  if (%addr(abstractTestEvent) <> *null);
-    if (abstractTestEvent.outcome = TEST_CASE_ERROR);
-      for i = 1 to list_size(testCaseResult.hTestEvents);
-        pTestEvent = list_get(testCaseResult.hTestEvents: i - 1);
-        if (testEvent.outcome = TEST_CASE_ERROR);
-          writeTestCaseEventXml(testEvent);
-        endif;
-      endfor;
-    else;
-      writeTestCaseEventXml(abstractTestEvent);
-    endif;
-  endif;
+  select;
+  when (testCaseResult.outcome = TEST_CASE_ERROR);
+    writeError(testCaseResult);
+  when (testCaseResult.outcome = TEST_CASE_FAILURE);
+    writeFailure(testCaseResult);
+  when (testCaseResult.outcome = TEST_CASE_SKIPPED);
+    writeSkipped(testCaseResult);
+  endsl;
 
-  if (isWriteLog);
-    Jenkins_writeSystemOut(testCaseResult);
-  endif;
+  Jenkins_writeSystemOut(testCaseResult);
 
   // close <testcase> element
   text = indent() + '</testcase>' + newLine();
+  appendToXmlFile(text);
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Writes the <skipped> element with the message of the skip event of a
+// skipped test case.
+//----------------------------------------------------------------------
+dcl-proc writeSkipped;
+  dcl-pi *n extproc(*dclcase);
+    testCaseResult likeds(testCaseResult_t) const;
+  end-pi;
+
+  dcl-ds testEvent likeds(abstractTestEvent_t) based(pTestEvent);
+  dcl-s text like(xmlBuffer_t);
+  dcl-s i int(10);
+
+  g_xmlWriter.indLvl += 1;
+
+  for i = 1 to list_size(testCaseResult.hTestEvents);
+    pTestEvent = list_get(testCaseResult.hTestEvents: i - 1);
+    if (testEvent.outcome = TEST_CASE_SKIPPED);
+      text = indent() + '<skipped message="'
+             + escapeXml(%trimr(testEvent.skip.msg)) + '"/>' + newLine();
+      appendToXmlFile(text);
+      leave;
+    endif;
+  endfor;
+
+on-exit;
+  g_xmlWriter.indLvl -= 1;
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Writes one <failure> element with all confirmed failures of a test
+// case, because Jenkins shows only the first <failure> of a <testcase>.
+// The attribute 'message' is the message of the first failure. With more
+// than one failure, every failure starts with its message.
+//----------------------------------------------------------------------
+dcl-proc writeFailure;
+  dcl-pi *n extproc(*dclcase);
+    testCaseResult likeds(testCaseResult_t) const;
+  end-pi;
+
+  dcl-ds testEvent likeds(abstractTestEvent_t) based(pTestEvent);
+  dcl-s text like(xmlBufferLarge_t);
+  dcl-s numFailures int(10);
+  dcl-s numWritten int(10);
+  dcl-s i int(10);
+
+  g_xmlWriter.indLvl += 1;
+
+  numFailures = 0;
+  for i = 1 to list_size(testCaseResult.hTestEvents);
+    pTestEvent = list_get(testCaseResult.hTestEvents: i - 1);
+    if (isConfirmedFailure(testEvent));
+      numFailures += 1;
+    endif;
+  endfor;
+
+  numWritten = 0;
+  for i = 1 to list_size(testCaseResult.hTestEvents);
+    pTestEvent = list_get(testCaseResult.hTestEvents: i - 1);
+    if (not isConfirmedFailure(testEvent));
+      iter;
+    endif;
+
+    numWritten += 1;
+    if (numWritten = 1);
+      text = indent() + '<failure message="' + escapeXml(%trimr(testEvent.failure.msg)) + '">';
+      appendToXmlFile(text);
+    endif;
+
+    if (numFailures > 1);
+      text = '';
+      if (numWritten > 1);
+        text = CRLF;
+      endif;
+      text += CRLF + escapeXml(%trimr(testEvent.failure.msg));
+      appendToXmlFile(text);
+    endif;
+
+    if (g_xmlWriter.xmlType = XML_JENKINS_TYPE_1);
+      writeCallstackLines(testEvent.failure.pCallstk);
+    else;
+      Jenkins_writeTestCaseFailureV2(testEvent.failure);
+    endif;
+  endfor;
+
+  if (numWritten > 0);
+    if (g_xmlWriter.xmlType = XML_JENKINS_TYPE_1);
+      text = newLine() + indent() + '</failure>' + newLine();
+    else;
+      text = '</failure>' + newLine();
+    endif;
+    appendToXmlFile(text);
+  endif;
+
+on-exit;
+  g_xmlWriter.indLvl -= 1;
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Writes one <error> element with all errors of a test case and its
+// confirmed failures, in the order of the events, because Jenkins shows
+// only the first <error> of a <testcase>. The attributes are those of
+// the first error. With more than one event, every event starts with its
+// message.
+//----------------------------------------------------------------------
+dcl-proc writeError;
+  dcl-pi *n extproc(*dclcase);
+    testCaseResult likeds(testCaseResult_t) const;
+  end-pi;
+
+  dcl-ds testEvent likeds(abstractTestEvent_t) based(pTestEvent);
+  dcl-s text like(xmlBufferLarge_t);
+  dcl-s numEvents int(10);
+  dcl-s isOpen ind;
+  dcl-s i int(10);
+
+  g_xmlWriter.indLvl += 1;
+
+  numEvents = 0;
+  for i = 1 to list_size(testCaseResult.hTestEvents);
+    pTestEvent = list_get(testCaseResult.hTestEvents: i - 1);
+    if (testEvent.outcome = TEST_CASE_ERROR or isConfirmedFailure(testEvent));
+      numEvents += 1;
+    endif;
+  endfor;
+
+  // start <error> element with the attributes of the first error
+  isOpen = *off;
+  for i = 1 to list_size(testCaseResult.hTestEvents);
+    pTestEvent = list_get(testCaseResult.hTestEvents: i - 1);
+    if (testEvent.outcome = TEST_CASE_ERROR);
+      text = indent() + '<error message="'
+             + escapeXml(%trimr(testEvent.error.msg.txt))
+             + '" type="' + escapeXml(%trimr(testEvent.error.msg.id)) + '">'
+             + newLine();
+      appendToXmlFile(text);
+      isOpen = *on;
+      leave;
+    endif;
+  endfor;
+
+  if (not isOpen);
+    return;
+  endif;
+
+  for i = 1 to list_size(testCaseResult.hTestEvents);
+    pTestEvent = list_get(testCaseResult.hTestEvents: i - 1);
+
+    select;
+    when (testEvent.outcome = TEST_CASE_ERROR);
+      text = '';
+      if (numEvents > 1);
+        text = escapeXml(%trimr(testEvent.error.msg.txt)
+                         + ' (' + %trimr(testEvent.error.msg.id) + ')') + newLine();
+      endif;
+      text += escapeXml(%trimr(testEvent.error.msg.qSndStmt.procNm) + ' ('
+                        + %trim(testEvent.error.msg.qSndStmt.qPgm.nm) + '->'
+                        + %trim(testEvent.error.msg.qSndStmt.qMod.nm) + ':');
+      if (testEvent.error.msg.qSndStmt.specNb = *blank);
+        text += '*N)' + newLine();
+      else;
+        text += escapeXml(%trim(testEvent.error.msg.qSndStmt.specNb) + ')') + newLine();
+      endif;
+      appendToXmlFile(text);
+
+    when (isConfirmedFailure(testEvent));
+      text = escapeXml(%trimr(testEvent.failure.msg));
+      appendToXmlFile(text);
+      if (g_xmlWriter.xmlType = XML_JENKINS_TYPE_1);
+        writeCallstackLines(testEvent.failure.pCallstk);
+      else;
+        Jenkins_writeTestCaseFailureV2(testEvent.failure);
+      endif;
+      text = newLine();
+      appendToXmlFile(text);
+    endsl;
+  endfor;
+
+  // close <error> element
+  text = indent() + '</error>' + newLine();
+  appendToXmlFile(text);
+
+on-exit;
+  g_xmlWriter.indLvl -= 1;
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Returns *on, if a test case event is a failure, that was not monitored,
+// e.g. with callp(e) assert().
+//----------------------------------------------------------------------
+dcl-proc isConfirmedFailure;
+  dcl-pi *n ind extproc(*dclcase);
+    testEvent likeds(abstractTestEvent_t) const;
+  end-pi;
+
+  return (testEvent.outcome = TEST_CASE_FAILURE and testEvent.failure.isConfirmed);
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Writes the entries of a callstack as lines of text, each starting
+// with a new line, e.g.: iEqual (RUTESTCASE->ASSERT:124)
+// NO PRETTY PRINTING!
+//----------------------------------------------------------------------
+dcl-proc writeCallstackLines;
+  dcl-pi *n extproc(*dclcase);
+    pCallstk pointer const;
+  end-pi;
+
+  dcl-s text like(xmlBufferLarge_t);
+  dcl-ds callstkEnt likeds(callStkEnt_t) inz;
+
+  Callstack_resetIteration(pCallstk);
+  dow (Callstack_getNext(pCallstk: callstkEnt));
+    text += CRLF + escapeXml(buildCallstackEntry(callstkEnt));
+  enddo;
+
   appendToXmlFile(text);
 
 end-proc;
@@ -262,41 +380,6 @@ on-exit;
 end-proc;
 
 //----------------------------------------------------------------------
-// Builds and returns the callstack as XML.
-//----------------------------------------------------------------------
-dcl-proc Jenkins_writeTestCaseFailureV1 export;
-  dcl-pi *n;
-    pCallstack  pointer const;
-  end-pi;
-
-  Jenkins_writeCallStackAsTextV1(pCallstack);
-
-end-proc;
-
-//----------------------------------------------------------------------
-// Builds and returns a callstack version 1 item.
-// NO PRETTY PRINTING!
-//----------------------------------------------------------------------
-dcl-proc Jenkins_writeCallStackAsTextV1;
-  dcl-pi *n extproc(*dclcase);
-    pCallstk pointer const;
-  end-pi;
-
-  dcl-s text like(xmlBufferLarge_t);
-  dcl-ds callstkEnt likeds(callStkEnt_t) inz;
-
-  Callstack_resetIteration(pCallstk);
-  dow (Callstack_getNext(pCallstk: callstkEnt));
-    // example: iEqual (RUTESTCASE->ASSERT:124)
-    text += CRLF + escapeXml(buildCallstackEntry(callstkEnt));
-  enddo;
-
-  text += newLine() + indent();
-  appendToXmlFile(text);
-
-end-proc;
-
-//----------------------------------------------------------------------
 // Builds a v1/v2 callstack entry.
 //----------------------------------------------------------------------
 dcl-proc buildCallstackEntry;
@@ -319,8 +402,8 @@ end-proc;
 // --------------------------------------------------------
 // Appends a test case event in text format.
 // --------------------------------------------------------
-dcl-proc Jenkins_writeTestCaseFailureV2 export;
-  dcl-pi *n;
+dcl-proc Jenkins_writeTestCaseFailureV2;
+  dcl-pi *n extproc(*dclcase);
     testFailureEvent likeds(testFailureEvent_t) const;
   end-pi;
 

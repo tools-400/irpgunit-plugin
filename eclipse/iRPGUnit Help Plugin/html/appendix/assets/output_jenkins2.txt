@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuite errors="0" failures="1" hostname="gfd400.gfd.de" id="0" name="RPGUNITDVP/RUPLUGINT9" tests="8">
+<testsuite errors="0" failures="1" skipped="0" hostname="MYSYSTEM" id="0" name="MYLIB/RUPLUGINT9" tests="1">
   <properties>
-    <property name="currentlibrary" value="RADDATZ400"/>
-    <property name="user.librarylist" value="RPGUNITDVP QGPL QTEMP"/>
+    <property name="currentlibrary" value="MYLIB"/>
+    <property name="user.librarylist" value="RPGUNITDVP MYLIB QTEMP QGPL"/>
     <property name="os.version" value="V7R5M0"/>
-    <property name="irpgunit.version" value="v6.0.0.r"/>
+    <property name="irpgunit.version" value="v6.0.15.r"/>
     <property name="output.type" value="*JENKINS2"/>
     <property name="onFailure" value="*ABORT"/>
   </properties>
-  <testcase name="test_assertEqual_string" assertions="1" classname="RUPLUGINT9" time="0.53" timeUnit="s">
-    <failure message="String values must match"><![CDATA[
+  <testcase name="test_assertEqual_string" assertions="1" classname="RUPLUGINT9" time="0.00" timeUnit="s">
+    <failure message="String values must match: Expected &apos;Dagobert Duck&apos;, but was &apos;Donald Duck&apos;."><![CDATA[
 Callstack:
   test_assertEqual_string (RUPLUGINT9->RUPLUGINT9:7100)
 

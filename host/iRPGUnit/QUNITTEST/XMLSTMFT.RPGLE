@@ -31,22 +31,12 @@
 // *JENKINS Notices
 // ================
 //
-// *ABORT
-// ------
-// 'Success' events are never added to the XML file.
-// Only the events that match the test case result are
-// added to the XML output.
-//
-// *CONTINUE
-// ---------
-// Produces 1 test case per test event.
-// Test case name: [testCase].[assertion]_n
-//
 // *ABORT and *CONTINUE
 // --------------------
-// A successful test case without success event, e.g. a test
-// case without assertions, produces 1 test case without event.
-// Test case name: [testCase]
+// Produces 1 test case per test case result, test case name: [testCase].
+// 'Success' events are never added to the XML file.
+// All failures of a test case are in one <failure> element.
+// All errors of a test case and its failures are in one <error> element.
 //
 // Attributes not used for Jenkins XML:
 //   testcase.attr_outcome
@@ -203,17 +193,18 @@ dcl-proc testJenkins1Continue export;
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
   assertEqual('testFailure (TESTPGM23->TESTPGM23:4400)': testCaseEvent.failure.elementText);
 
-  // Additional validations of 'testRuntimeError'
-  testCase = getTestcase(testSuite.testcases: 4);
+  // Additional validations of 'testRuntimeError': the callstack of the
+  // failure before the error
+  testCase = getTestcase(testSuite.testcases: 2);
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-  assertEqual('testRuntimeError (TESTPGM23->TESTPGM23:6600)': testCaseEvent.failure.elementText);
-
-  testCase = getTestcase(testSuite.testcases: 5);
-  testCaseEvent = getTestCaseEvent(testCase.events: 1);
-  assertEqual('*N (QCMDEXC->*N:0277)': testCaseEvent.error.elementText);
+  assertTextOrder(testCaseEvent.error.elementText
+                  : 'testRuntimeError (TESTPGM23->TESTPGM23:6600)'
+                  : '*N (QCMDEXC->*N:0277)');
 
   // Additional validations of 'Success'
-  // not applicable
+  testCase = getTestcase(testSuite.testcases: 3);
+  testCaseEvent = getTestCaseEvent(testCase.events: 1);
+  assertEqual('testSuccess (TESTPGM23->TESTPGM23:9600)': testCaseEvent.failure.elementText);
 
 end-proc;
 
@@ -327,21 +318,19 @@ dcl-proc testJenkins2Continue export;
   assertEqual('Actual:': lines.line(7));
   assertEqual('  Dagobert Duck': lines.line(8));
 
-  // Additional validations of 'testRuntimeError'
-  testCase = getTestcase(testSuite.testcases: 4);
+  // Additional validations of 'testRuntimeError': the callstack and the
+  // values of the failure before the error
+  testCase = getTestcase(testSuite.testcases: 2);
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-
-  testCase = getTestcase(testSuite.testcases: 5);
-  testCaseEvent = getTestCaseEvent(testCase.events: 1);
-  assertEqual('*N (QCMDEXC->*N:0277)': testCaseEvent.error.elementText);
-
-  lines = SAX_getElementTextLines(testCaseEvent.error.elementText);
-  assertEqual(2: lines.size);
-  assertEqual('*N': lines.line(1));
-  assertEqual('(QCMDEXC->*N:0277)': lines.line(2));
+  assertTextOrder(testCaseEvent.error.elementText
+                  : 'testRuntimeError (TESTPGM23->TESTPGM23:6600)'
+                  : 'Gustav Gans');
+  assertTextOrder(testCaseEvent.error.elementText
+                  : 'Gustav Gans'
+                  : '*N (QCMDEXC->*N:0277)');
 
   // Additional validations of 'Success'
-  testCase = getTestcase(testSuite.testcases: 8);
+  testCase = getTestcase(testSuite.testcases: 3);
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
 
   lines = SAX_getElementTextLines(testCaseEvent.failure.elementText);
@@ -798,6 +787,86 @@ dcl-proc testVSCode1CallstackEscaped export;
 end-proc;
 
 //----------------------------------------------------------------------
+// Tests the XML output of: *JENKINS1 / *CONTINUE
+// Two failed assertions of a test procedure are one <failure> element.
+//----------------------------------------------------------------------
+dcl-proc testJenkins1TwoFailures export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  assertTwoFailuresInOneElement('*JENKINS1');
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Tests the XML output of: *JENKINS2 / *CONTINUE
+// Two failed assertions of a test procedure are one <failure> element.
+//----------------------------------------------------------------------
+dcl-proc testJenkins2TwoFailures export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  assertTwoFailuresInOneElement('*JENKINS2');
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Runs test procedure testTwoFailures of fixture TESTPGM25 with
+// ONFAILURE(*CONTINUE) and checks, that both failures are in one
+// <failure> element with the message of the first failure.
+//----------------------------------------------------------------------
+dcl-proc assertTwoFailuresInOneElement;
+  dcl-pi *n extproc(*dclcase);
+    xmlType varchar(10) const;
+  end-pi;
+
+  dcl-c FIRST_MESSAGE 'Expected ''First expected'', but was ''First actual''.';
+  dcl-c SECOND_MESSAGE 'Expected ''Second expected'', but was ''Second actual''.';
+
+  dcl-ds testSuite likeds(saxTestSuite_t) inz(*likeds);
+  dcl-ds testCase likeds(saxTestCase_t) inz(*likeds);
+  dcl-ds testCaseEvent likeds(saxAbstractTestCaseEvent_t) inz(*likeds);
+
+  runTestPgm25('testTwoFailures': xmlType: ERROR_EXPECTED: g_status.tmpName: '*CONTINUE');
+
+  assert(isWellFormed(g_status.tmpName): 'The XML file is not well-formed.');
+
+  testSuite = parseXml(g_status.tmpName);
+  assertEqual('1': testSuite.attr_tests);
+  assertEqual('1': testSuite.attr_failures);
+  assertEqual(1: testSuite.testcases.size);
+
+  testCase = getTestcase(testSuite.testcases: 1);
+  assertEqual('testTwoFailures': testCase.attr_name);
+  assertEqual('2': testCase.attr_assertions);
+  assertEqual(1: testCase.events.size);
+
+  testCaseEvent = getTestCaseEvent(testCase.events: 1);
+  assertEqual(FIRST_MESSAGE: testCaseEvent.failure.attr_message);
+  assertTextOrder(testCaseEvent.failure.elementText: FIRST_MESSAGE: SECOND_MESSAGE);
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Tests the XML output of: *JENKINS1
+// With TSTPRC the attribute 'tests' counts the <testcase> elements, that
+// are written, like Jenkins does, not all test cases of the test suite.
+//----------------------------------------------------------------------
+dcl-proc testJenkins1TstPrcTests export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-ds testSuite likeds(saxTestSuite_t) inz(*likeds);
+
+  runTestPgm25('testLongValue': '*JENKINS1': NO_ERROR);
+
+  testSuite = parseXml(g_status.tmpName);
+  assertEqual('1': testSuite.attr_tests);
+  assertEqual(1: testSuite.testcases.size);
+
+end-proc;
+
+//----------------------------------------------------------------------
 // Tests the XML output of: *JENKINS1
 // Characters, that must be escaped, in the name of a test procedure.
 //----------------------------------------------------------------------
@@ -960,27 +1029,26 @@ dcl-proc validateJenkinsContinue;
   dcl-ds testCaseEvent likeds(saxAbstractTestCaseEvent_t) inz(*likeds);
 
   // Validate: Test Suite
+  // One <testcase> per test procedure, also with ONFAILURE(*CONTINUE).
 
   assertEqual('1': testSuite.attr_errors);
   assertEqual('2': testSuite.attr_failures);
   assert(testSuite.attr_hostname <> '');
   assertEqual('QTEMP/TESTPGM23': testSuite.attr_name);
   assertEqual('4': testSuite.attr_tests);
-  // 1 test case per test event plus 1 test case without event.
-  assertEqual(9: testSuite.testcases.size);
+  assertEqual(4: testSuite.testcases.size);
 
   // Validate: Test Case #1: testFailure
 
   testCase = getTestcase(testSuite.testcases: 1);
-  assertEqual('testFailure.assertEqual_string_1': testcase.attr_name);
-  assertEqual('1': testcase.attr_assertions);
+  assertEqual('testFailure': testcase.attr_name);
+  assertEqual('2': testcase.attr_assertions);
   assertEqual('TESTPGM23': testcase.attr_classname);
   assert(testcase.attr_time <> '');
   assertEqual('s': testcase.attr_timeUnit);
   assertEqual('': testcase.attr_outcome);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-//  assertEqual('': testCaseEvent.attr_outcome);
   assertEqual('': testCaseEvent.failure.attr_name);
   assertEqual('Expected ''Donald Duck'', but was ''Dagobert Duck''.'
               : testCaseEvent.failure.attr_message);
@@ -989,74 +1057,47 @@ dcl-proc validateJenkinsContinue;
 
   assertEqual(1: testcase.events.size);
 
-  testCase = getTestcase(testSuite.testcases: 2);
-  assertEqual('testFailure.aEqual_2': testcase.attr_name);
-  assertEqual('1': testcase.attr_assertions);
-  assertEqual('TESTPGM23': testcase.attr_classname);
-  assert(testcase.attr_time <> '');
-  assertEqual('s': testcase.attr_timeUnit);
-  assertEqual('': testcase.attr_outcome);
-
-  assertEqual(0: testcase.events.size);
-
   // Validate: Test Case #2: testRuntimeError
+  // One <error> element with the failure before the error.
 
-  testCase = getTestcase(testSuite.testcases: 3);
-  assertEqual('testRuntimeError.assertEqual_string_1': testcase.attr_name);
-  assertEqual('1': testcase.attr_assertions);
-  assertEqual('TESTPGM23': testcase.attr_classname);
-  assert(testcase.attr_time <> '');
-  assertEqual('s': testcase.attr_timeUnit);
-  assertEqual('': testcase.attr_outcome);
-
-  assertEqual(0: testcase.events.size);
-
-  testCase = getTestcase(testSuite.testcases: 4);
-  assertEqual('testRuntimeError.assertEqual_string_2': testcase.attr_name);
-  assertEqual('1': testcase.attr_assertions);
-  assertEqual('TESTPGM23': testcase.attr_classname);
-  assert(testcase.attr_time <> '');
-  assertEqual('s': testcase.attr_timeUnit);
-  assertEqual('': testcase.attr_outcome);
-
-  testCaseEvent = getTestCaseEvent(testCase.events: 1);
-//  assertEqual('': testCaseEvent.attr_outcome);
-  assertEqual('Expected ''Daisy Duck'', but was ''Gustav Gans''.'
-              : testCaseEvent.failure.attr_message);
-  assertEqual('': testCaseEvent.failure.attr_line);
-
-  assertEqual(1: testcase.events.size);
-
-  testCase = getTestcase(testSuite.testcases: 5);
+  testCase = getTestcase(testSuite.testcases: 2);
   assertEqual('testRuntimeError': testcase.attr_name);
-  assertEqual('1': testcase.attr_assertions);
+  assertEqual('2': testcase.attr_assertions);
   assertEqual('TESTPGM23': testcase.attr_classname);
   assert(testcase.attr_time <> '');
   assertEqual('s': testcase.attr_timeUnit);
   assertEqual('': testcase.attr_outcome);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-//  assertEqual('': testCaseEvent.attr_outcome);
   assertEqual('Errors occurred in command.': testCaseEvent.error.attr_message);
   assertEqual('CPF0006': testCaseEvent.error.attr_type);
+  assertTextOrder(testCaseEvent.error.elementText
+                  : 'Expected ''Daisy Duck'', but was ''Gustav Gans''.'
+                  : 'Errors occurred in command. (CPF0006)');
+  assertTextOrder(testCaseEvent.error.elementText
+                  : 'Errors occurred in command. (CPF0006)'
+                  : '*N (QCMDEXC->*N:0277)');
 
   assertEqual(1: testcase.events.size);
 
   // Validate: Test Case #3: testSuccess
 
-  testCase = getTestcase(testSuite.testcases: 6);
-  assertEqual('testSuccess.assertEqual_string_1': testcase.attr_name);
-  assertEqual('1': testcase.attr_assertions);
+  testCase = getTestcase(testSuite.testcases: 3);
+  assertEqual('testSuccess': testcase.attr_name);
+  assertEqual('3': testcase.attr_assertions);
   assertEqual('TESTPGM23': testcase.attr_classname);
   assert(testcase.attr_time <> '');
   assertEqual('s': testcase.attr_timeUnit);
   assertEqual('': testcase.attr_outcome);
 
-  assertEqual(0: testcase.events.size);
+  testCaseEvent = getTestCaseEvent(testCase.events: 1);
+  assertEqual('Expected a failed assertion.': testCaseEvent.failure.attr_message);
+
+  assertEqual(1: testcase.events.size);
 
   // Validate: Test Case #4: testWithoutAssertion
 
-  validateJenkinsWithoutAssertion(getTestcase(testSuite.testcases: 9));
+  validateJenkinsWithoutAssertion(getTestcase(testSuite.testcases: 4));
 
 end-proc;
 
@@ -1077,6 +1118,25 @@ dcl-proc validateJenkinsWithoutAssertion;
   assertEqual('': testcase.attr_outcome);
 
   assertEqual(0: testcase.events.size);
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Asserts, that a text contains 'first' and after it 'second'.
+//----------------------------------------------------------------------
+dcl-proc assertTextOrder;
+  dcl-pi *n extproc(*dclcase);
+    text   like(saxElementText_t) const;
+    first  varchar(256) const;
+    second varchar(256) const;
+  end-pi;
+
+  dcl-s firstPos int(10);
+
+  firstPos = %scan(first: text);
+  assert(firstPos > 0: 'Text not found: ' + first);
+  assert(%scan(second: text: firstPos + %len(first)) > 0
+         : 'Text not found after ''' + first + ''': ' + second);
 
 end-proc;
 
@@ -1296,7 +1356,8 @@ end-proc;
 
 //----------------------------------------------------------------------
 // Runs a test of fixture TESTPGM25 with RUCALLTST and writes the XML
-// file 'xmlStmf' (default: g_status.tmpName).
+// file 'xmlStmf' (default: g_status.tmpName), with parameter ONFAILURE,
+// if 'onFailure' is passed.
 //----------------------------------------------------------------------
 dcl-proc runTestPgm25;
   dcl-pi *n extproc(*dclcase);
@@ -1304,6 +1365,7 @@ dcl-proc runTestPgm25;
     xmlType       varchar(10) const;
     errorExpected ind const;
     xmlStmf       varchar(64) const options(*nopass);
+    onFailure     varchar(10) const options(*nopass);
   end-pi;
 
   dcl-s cmd varchar(512);
@@ -1320,6 +1382,9 @@ dcl-proc runTestPgm25;
     cmd += xmlStmf + ''')';
   else;
     cmd += g_status.tmpName + ''')';
+  endif;
+  if (%parms() >= %parmnum(onFailure));
+    cmd += ' ONFAILURE(' + onFailure + ')';
   endif;
 
   saveAssertStatus();

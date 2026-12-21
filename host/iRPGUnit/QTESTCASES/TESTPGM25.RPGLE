@@ -89,6 +89,19 @@ dcl-proc testQuotedMessage export;
 end-proc;
 
 //----------------------------------------------------------------------
+//   Test 'Failure': two failed assertions, that the Jenkins XML writes
+//   into one <failure> element with ONFAILURE(*CONTINUE).
+//----------------------------------------------------------------------
+dcl-proc testTwoFailures export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  assertEqual('First expected': 'First actual');
+  assertEqual('Second expected': 'Second actual');
+
+end-proc;
+
+//----------------------------------------------------------------------
 //   Test 'Failure': the exported name of the test procedure has
 //   characters, that must be escaped in XML.
 //----------------------------------------------------------------------

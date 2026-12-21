@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuite errors="0" failures="1" hostname="gfd400.gfd.de" id="0" name="RPGUNITDVP/RUPLUGINT9" tests="8">
+<testsuite errors="0" failures="1" hostname="MYSYSTEM" id="0" name="RPGUNITDVP/RUPLUGINT9" tests="8">
   <properties>
-    <property name="currentlibrary" value="RADDATZ400"/>
+    <property name="currentlibrary" value="MYLIB"/>
     <property name="user.librarylist" value="RPGUNITDVP QGPL QTEMP"/>
     <property name="os.version" value="V7R5M0"/>
     <property name="irpgunit.version" value="v6.0.0.r"/>
