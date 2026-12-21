@@ -85,16 +85,8 @@ dcl-proc loadTestSuite export;
 
   dcl-ds testSuite likeds(testSuite_t);
   dcl-s actMark like(actMark_t);
-  dcl-s extObjAttr char(10);
 
   testSuite = crtTestSuite(srvPgm);
-
-  extObjAttr = Object_getAttribute( srvPgm : '*SRVPGM' );
-  if (extObjAttr = 'CBLLE' or extObjAttr = 'SQLCBLLE');
-    testSuite.isCobol = *on;
-  else;
-    testSuite.isCobol = *off;
-  endif;
 
   actMark = activateSrvPgm( srvPgm );
   activateTestSuite( testSuite : actMark );
@@ -436,10 +428,15 @@ dcl-proc crtTestSuite export;
   dcl-ds procList likeds(procList_t);
   dcl-ds procNmList likeds(procNmList_t);
   dcl-ds testSuite likeds(testSuite_t);
+  dcl-s extObjAttr char(10);
+  dcl-s isCobol ind;
+
+  extObjAttr = Object_getAttribute( srvPgm : '*SRVPGM' );
+  isCobol = (extObjAttr = 'CBLLE' or extObjAttr = 'SQLCBLLE');
 
   procList   = loadProcList( srvPgm );
   procNmList = getProcNmList( procList );
-  testSuite  = getTestSuite( procNmList ); // allocates: testSuite.testList
+  testSuite  = getTestSuite( procNmList : isCobol ); // allocates: testSuite.testList
   testSuite.qName = srvPgm;
   testSuite.testResults = MemMgr_createList('testSuite.testResults');
 
@@ -1442,10 +1439,6 @@ dcl-proc runTests export;
 
   dow (1 <= testIdx and testIdx <= testSuite.testCasesCnt);
     testProcNm = getTestNm( testSuite : testIdx );
-    if (isResetProc(testSuite: testProcNm));
-      testIdx += step;
-      iter;
-    endif;
 
     if isInTestProcToRun(testProcNm: testProcsToRun);
 
@@ -1913,45 +1906,5 @@ dcl-proc getReportExecTimeSecs export;
   endif;
 
   return execTimeSecs;
-
-end-proc;
-
-//----------------------------------------------------------------------
-// Returns *on, if a procedure of a test suite is no test case: a
-// '_reset' procedure of a COBOL test suite. See prototype.
-//----------------------------------------------------------------------
-dcl-proc isResetProc export;
-  dcl-pi *n ind;
-    testSuite  likeds(testSuite_t) const;
-    testProcNm like(procNm_t) const;
-  end-pi;
-
-  return testSuite.isCobol and endsWith('_reset': testProcNm);
-
-end-proc;
-
-//----------------------------------------------------------------------
-// Returns the number of test cases of a test suite, without the
-// '_reset' procedures of a COBOL test suite. See prototype.
-//----------------------------------------------------------------------
-dcl-proc getNumTestCases export;
-  dcl-pi *n int(10);
-    testSuite likeds(testSuite_t) const;
-  end-pi;
-
-  dcl-s numTestCases int(10) inz(0);
-  dcl-s testIdx int(10);
-
-  if (not testSuite.isCobol);
-    return testSuite.testCasesCnt;
-  endif;
-
-  for testIdx = 1 to testSuite.testCasesCnt;
-    if (not isResetProc(testSuite: getTestNm(testSuite: testIdx)));
-      numTestCases += 1;
-    endif;
-  endfor;
-
-  return numTestCases;
 
 end-proc;

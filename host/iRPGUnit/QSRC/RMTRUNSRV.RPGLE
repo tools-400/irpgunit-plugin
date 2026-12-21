@@ -274,7 +274,7 @@ dcl-proc fillUserSpace export;
   header.numAsserts = testSuiteResult.assertCnt;
   header.numFailures = testSuiteResult.failureCnt;
   header.numErrors = testSuiteResult.errorCnt;
-  header.numTestCases = getNumTestCases(testSuite);
+  header.numTestCases = testSuite.testCasesCnt;
 
   header.system = splf.system;
   header.splf_name = splf.nm;

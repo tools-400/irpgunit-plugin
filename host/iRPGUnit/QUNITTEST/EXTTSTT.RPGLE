@@ -157,6 +157,58 @@ on-exit;
 end-proc;
 
 
+//----------------------------------------------------------------------
+// The '_reset' procedures of a COBOL test suite are no test cases.
+//----------------------------------------------------------------------
+dcl-proc testCobolResetProcNoTestCase export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-ds testSuite likeds(TestSuite_t) inz;
+
+  g_mockProcCnt = 2;
+  g_mockProcArray(1) = 'TEST_1';
+  g_mockProcArray(2) = 'TEST_1_reset';
+
+  testSuite = getTestSuite(g_mockProcNmList: *on);
+  testSuite.testResults = MemMgr_createList('testSuite.testResults');
+
+  assert(testSuite.isCobol: 'The test suite must be a COBOL test suite.');
+  iEqual(1: testSuite.testCasesCnt);
+  g_expTestProc.procNm = 'TEST_1';
+  testProcEqual(g_expTestProc: testSuite: 1);
+
+on-exit;
+  rclTestSuite(testSuite);
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// In an RPG test suite a procedure ending with '_reset' is a test case.
+//----------------------------------------------------------------------
+dcl-proc testRpgResetProcIsTestCase export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-ds testSuite likeds(TestSuite_t) inz;
+
+  g_mockProcCnt = 2;
+  g_mockProcArray(1) = 'TEST_1';
+  g_mockProcArray(2) = 'TEST_1_reset';
+
+  testSuite = getTestSuite(g_mockProcNmList);
+  testSuite.testResults = MemMgr_createList('testSuite.testResults');
+
+  assert(not testSuite.isCobol: 'The test suite must not be a COBOL test suite.');
+  iEqual(2: testSuite.testCasesCnt);
+
+on-exit;
+  rclTestSuite(testSuite);
+
+end-proc;
+
+
 dcl-proc testSetupProc export;
   dcl-pi *n extproc(*dclcase);
   end-pi;

@@ -59,6 +59,7 @@ end-ds;
 
 dcl-ds testCase_t len(38) qualified template;
   offsNextEntry          int(10) pos(1);
+  seqNbr                 int(10) pos(5);
   outcome                char(1) pos(11);
   numAsserts             int(10) pos(13);
   offsTestCaseText       int(10) pos(25);
@@ -657,6 +658,8 @@ dcl-proc testCobol export;
 
   pTestCase = getTestCase(pUs: 'TEST_SKIP');
   aEqual(TEST_CASE_SKIPPED: testCase.outcome);
+  // The sequence numbers have no gaps for the _reset procedures.
+  iEqual(2: testCase.seqNbr);
   assertEvent(pUs: pTestCase: 1: TEST_EVENT_LOG: LOG_EVENT_INFO: 'logInfo':
               'Checking the precondition': '16');
   assertEvent(pUs: pTestCase: 2: TEST_CASE_SKIPPED: ' ': 'skip': 'Skipped in Cobol': '17');

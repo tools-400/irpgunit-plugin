@@ -49,11 +49,14 @@ end-pr;
 // to identify setup, teardown, and test methods for organized execution.
 //
 // @param procNmList - List of procedure names to analyze for test patterns
+// @param isCobol    - *on for a COBOL test suite: its '_reset' procedures are
+//                     no test cases. Omitted: *off.
 //
 // @return Constructed test suite structure containing identified test procedures
 ///
 dcl-pr getTestSuite likeds(testSuite_t) extproc('EXTTST_getTestSuite');
   procNmList likeds(procNmList_t) const;
+  isCobol    ind const options(*nopass);
 end-pr;
 
 ///

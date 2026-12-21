@@ -206,7 +206,7 @@ dcl-proc writeHeader;
   text += ' hostname="' + getServerName() + '"' +
          ' id="0"' +
          ' name="' + %trimr(resolvedObject.lib) + '/' + %trimr(resolvedObject.nm) + '"' +
-         ' tests="' + %char(getNumTestCases(testSuite)) + '">' + newLine();
+         ' tests="' + %char(testSuite.testCasesCnt) + '">' + newLine();
 
   appendToXmlFile(text);
 

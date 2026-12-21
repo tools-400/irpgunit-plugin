@@ -149,6 +149,7 @@ end-proc;
 dcl-proc getTestSuite export;
   dcl-pi *N likeds(testSuite_t);
     procNmList      const likeds(procNmList_t);
+    isCobol         ind const options(*nopass);
   end-pi;
 
   dcl-ds testSuite likeds(testSuite_t);
@@ -168,6 +169,10 @@ dcl-proc getTestSuite export;
   procCnt = cnt( privateData );
 
   clear testSuite;
+  testSuite.isCobol = *off;
+  if (%parms() >= %parmnum(isCobol));
+    testSuite.isCobol = isCobol;
+  endif;
   testSuite.testList = MemMgr_alloc(procCnt * %size(proc_t): 'testSuite.testList');
   memset(testSuite.testList : x'00': procCnt * %size(proc_t));
   testSuite.testResults = *null;
@@ -175,6 +180,8 @@ dcl-proc getTestSuite export;
   for procIdx = 1 to procCnt;
     procNm = getnm( privateData );
     select;
+    // The '_reset' procedures of a COBOL test suite are no test cases.
+    when testSuite.isCobol and isTest( procNm ) and endsWith( '_reset' : procNm );
     when isTest( procNm );
       testSuite.testCasesCnt += 1;
       testCase_p = getTestCasePtr(testSuite: testSuite.testCasesCnt);
