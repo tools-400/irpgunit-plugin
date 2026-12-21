@@ -1,0 +1,29 @@
+{
+  "format": "iagentbridge-ui-script/1",
+  "description": "Image of the result view: brings the view into the state of html/quickstart/assets/RPGUnitView_Menu.png, the open view menu above a test suite with an error. Needs iAgentBridge after v1.2.0.r, whose ui_menu selects the entries of a view menu, the theme Classic and the hidden fake mode, see view_skipped_1.json; the folder of the fake mode holds RUPLUGINT2.bin and RUPLUGINT2.properties, a copy of the dump RUPLUGINT2_v7 of the final library (issue 25, 2026-12-21, run with English system messages). The texts of the tree items contain execution times and statement numbers of that dump: with a new dump, record the steps again. The image is not a step, because iAgentBridge has no locator for the stack (CTabFolder) of a view yet: after this script set the size with ui_screenshot, 'ref' = the CTabFolder with the tab 'RPGUnit', 'width' 816, 'height' 681 and any 'file'. ui_screenshot cannot take a native menu: move the window of the test instance to the right edge of the screen, so that the menu opens to the left, bring it to the front, open the view menu with ui_key 'Ctrl+F10' and 'ref' = the tree, or with these keys on the keyboard, if ui_key refuses them, and copy the area of the CTabFolder from the screen. Close the menu. Then play view_skipped_2.json.",
+  "language": "en",
+  "steps": [
+    {"tool":"ui_expect","gone":"Load test result from file"},
+    {"tool":"ui_command","scope":"workbench()","id":"org.eclipse.ui.views.showView","parameters":{"org.eclipse.ui.views.showView.viewId":"de.tools400.rpgunit.core"}},
+    {"tool":"ui_expect","scope":"viewById(\"de.tools400.rpgunit.core\")","locator":"toolbarToggleButton(\"Show Compare Viewer\")","state":["selected"]},
+    {"tool":"ui_menu","scope":"viewById(\"de.tools400.rpgunit.core\").bot()","locator":"tree()","path":"Load test result from file"},
+    {"tool":"ui_wait","shell":"Load test result from file"},
+    {"tool":"ui_select","scope":"shell(\"Load test result from file\").bot()","locator":"table()","values":["RUPLUGINT2"]},
+    {"tool":"ui_key","scope":"shell(\"Load test result from file\").bot()","keys":"ENTER"},
+    {"tool":"ui_wait","jobsIdle":true,"timeoutSeconds":20},
+    {"tool":"ui_click","scope":"workbench()","locator":"cTabItem(\"Object Table\")"},
+    {"tool":"ui_command","scope":"workbench()","id":"org.eclipse.ui.file.closePart"},
+    {"tool":"ui_click","scope":"workbench()","locator":"cTabItem(\"Commands Log\")"},
+    {"tool":"ui_command","scope":"workbench()","id":"org.eclipse.ui.file.closePart"},
+    {"tool":"ui_click","scope":"workbench()","locator":"cTabItem(\"Job Status\")"},
+    {"tool":"ui_command","scope":"workbench()","id":"org.eclipse.ui.file.closePart"},
+    {"tool":"ui_click","scope":"workbench()","locator":"cTabItem(\"Error List\")"},
+    {"tool":"ui_command","scope":"workbench()","id":"org.eclipse.ui.file.closePart"},
+    {"tool":"ui_click","scope":"workbench()","locator":"cTabItem(\"Remote System Details\")"},
+    {"tool":"ui_command","scope":"workbench()","id":"org.eclipse.ui.file.closePart"},
+    {"tool":"ui_click","scope":"viewById(\"de.tools400.rpgunit.core\")","locator":"toolbarToggleButton(\"Show Compare Viewer\")"},
+    {"tool":"ui_expect","scope":"viewById(\"de.tools400.rpgunit.core\")","locator":"toolbarToggleButton(\"Show Compare Viewer\")","state":["not selected"]},
+    {"tool":"ui_menu","scope":"viewById(\"de.tools400.rpgunit.core\")","locator":"viewMenu()","path":"Capture all messages on unexpected errors"},
+    {"tool":"ui_command","scope":"workbench()","id":"org.eclipse.ui.views.showView","parameters":{"org.eclipse.ui.views.showView.viewId":"de.tools400.rpgunit.core"}}
+  ]
+}

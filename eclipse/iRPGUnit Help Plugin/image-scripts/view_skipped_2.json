@@ -1,6 +1,6 @@
 {
   "format": "iagentbridge-ui-script/1",
-  "description": "Images of the result view, part 2 of 2: after view_skipped_1.json and the image, switches the compare viewer of the view RPGUnit on again, resets the perspective PDM, which closes the view and opens the views of its stack again, and opens 'New IBM i Connection' as after the start. The workbench window keeps the size that ui_screenshot gave it. Only after a complete run of view_skipped_1.json: after a failed run it fails at its first step and resets nothing; restart the test instance instead, its launch configuration clears the workspace.",
+  "description": "Images of the result view, part 2 of 2: after view_skipped_1.json or another script view_*.json and the image, switches the compare viewer of the view RPGUnit on again, resets the perspective PDM, which closes the view and opens the views of its stack again, and opens 'New IBM i Connection' as after the start. The workbench window keeps the size that ui_screenshot gave it. Only after a complete run of that script: after a failed run it fails at its first step and resets nothing; restart the test instance instead, its launch configuration clears the workspace.",
   "language": "en",
   "steps": [
     {"tool":"ui_expect","scope":"viewById(\"de.tools400.rpgunit.core\")","locator":"toolbarToggleButton(\"Show Compare Viewer\")","state":["not selected"]},
