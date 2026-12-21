@@ -43,7 +43,6 @@ public class UnitTestCase extends AbstractUnitTestObject
     private long executionTime;
     private Date lastRunDate;
     private Outcome outcome;
-    private int seqNbr;
     private List<UnitTestCaseEvent> testCaseEvents;
 
     public UnitTestCase(String aProcedure) {
@@ -145,10 +144,6 @@ public class UnitTestCase extends AbstractUnitTestObject
 
     private void setOutcome(Outcome anOutcome) {
         this.outcome = anOutcome;
-    }
-
-    public void setSeqNbr(int seqNbr) {
-        this.seqNbr = seqNbr;
     }
 
     public Date getLastRunDate() {

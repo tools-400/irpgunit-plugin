@@ -119,7 +119,7 @@ end-ds;
 
 dcl-ds tmpl_testCase_v6 len(38) qualified template;
   offsNextEntry          int(10);
-  seqNbr                 int(10);
+  reserved_2             int(10); // 'seqNbr' up to version 6, now always 0
   reserved_0             int(5); // 'lenEntry' up to version 6, now always 0
   outcome                char(1);
   reserved_1             char(1);
@@ -352,7 +352,6 @@ dcl-proc createV6TestCase;
   clear testCase;
   testCase.reserved_0 = 0;
   lenEntry = %size(testCase);
-  testCase.seqNbr = testCaseResult.seqNbr;
 
   testCase.outcome = testCaseResult.outcome;
   testCase.reserved_1 = '';

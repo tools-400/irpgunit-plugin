@@ -514,7 +514,6 @@ dcl-proc runTestCase export;
   dcl-pi *N likeds(testCaseResult_t);
     testSuite       const likeds(testSuite_t);
     testIdx         int(10) const;
-    seqNbr          int(10) const;
   end-pi;
 
   dcl-ds testCaseResult likeds(testCaseResult_t);
@@ -552,7 +551,6 @@ dcl-proc runTestProc export;
   dcl-ds testSuccessEvent likeds(testSuccessEvent_t) inz;
 
   testCaseResult = initTestResult(TEST_CASE_SUCCESS: testCase.procnm);
-  testCaseResult.seqNbr = testCase.seqNbr;
 
   startTime = %timestamp();
 
@@ -967,7 +965,6 @@ dcl-proc assertHasRunAtLeastOneTestCase;
     excpMsgInfo.txt = 'Test procedure not found.';
 
     testCaseResult = initTestResult(TEST_CASE_ERROR: testProcNm);
-    testCaseResult.seqNbr = 0;
 
     clear errorTestEvent;
     errorTestEvent.outcome = TEST_CASE_ERROR;
@@ -1083,7 +1080,6 @@ dcl-proc setupTestSuite;
   clear g_setupSuite;
 
   testCaseResult = initTestResult(TEST_CASE_SUCCESS: testSuite.setupSuite.procNm);
-  testCaseResult.seqNbr = 0;
 
   testCaseResult = runProc(testSuite.setupSuite.procptr: testCaseResult: 'SETUPSUITE');
 
@@ -1121,7 +1117,6 @@ dcl-proc tearDownTestSuite;
   dcl-ds testCaseResult likeds(testCaseResult_t);
 
   testCaseResult = initTestResult(TEST_CASE_SUCCESS: testSuite.tearDownSuite.procNm);
-  testCaseResult.seqNbr = 0;
 
   testCaseResult = runProc(testSuite.tearDownSuite.procPtr: testCaseResult: 'TEARDOWNSUITE');
 
@@ -1154,7 +1149,6 @@ dcl-proc skipTestCase;
   dcl-pi *N likeds(testCaseResult_t) extproc(*dclcase);
     testSuite  likeds(testSuite_t) const;
     testProcNm like(procNm_t) const;
-    seqNbr     int(10) const;
   end-pi;
 
   dcl-ds testCaseResult likeds(testCaseResult_t);
@@ -1163,7 +1157,6 @@ dcl-proc skipTestCase;
   dcl-s i int(10);
 
   testCaseResult = initTestResult(TEST_CASE_SKIPPED: testProcNm);
-  testCaseResult.seqNbr = seqNbr;
 
   for i = 1 to list_size(g_setupSuite.hTestEvents);
     pAbstractTestEvent = list_get(g_setupSuite.hTestEvents: i - 1);
@@ -1451,9 +1444,9 @@ dcl-proc runTests export;
 
       // Run test case, or skip it after skip() in setUpSuite().
       if (g_setupSuite.isSkipped);
-        testCaseResult = skipTestCase(testSuite: testProcNm: seqNbr);
+        testCaseResult = skipTestCase(testSuite: testProcNm);
       else;
-        testCaseResult = runTestCase(testSuite: testIdx: seqNbr);
+        testCaseResult = runTestCase(testSuite: testIdx);
       endif;
 
       if (seqNbr = 1);

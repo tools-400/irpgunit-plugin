@@ -268,7 +268,6 @@ public class UserSpaceBuilder {
     private void writeTestCaseV6(TestCase aTestCase) {
 
         int entry = reserve(TEST_CASE_V6_LENGTH);
-        putInt(entry + 4, aTestCase.seqNbr);
         putChar(entry + 10, aTestCase.outcome);
         putChar(entry + 11, ' ');
         putInt(entry + 12, aTestCase.assertions);
@@ -326,10 +325,10 @@ public class UserSpaceBuilder {
     }
 
     /**
-     * Returns the value of the field behind <code>seqNbr</code> of a test case
-     * and behind <code>logLevel</code> of an event: <code>lenEntry</code> up to
-     * version 6, <code>reserved_0</code> since version 7, where the library
-     * always writes 0.
+     * Returns the value of the field behind <code>reserved_2</code> of a test
+     * case and behind <code>logLevel</code> of an event: <code>lenEntry</code>
+     * up to version 6, <code>reserved_0</code> since version 7, where the
+     * library always writes 0.
      *
      * @param anEntry offset of the test case or event, whose variable parts
      *        have been written
@@ -522,7 +521,6 @@ public class UserSpaceBuilder {
 
         private final String name;
         private final char outcome;
-        private int seqNbr = 0;
         private int assertions = 0;
         private long executionTime = 0;
         private final List<Event> events = new ArrayList<>();
@@ -530,11 +528,6 @@ public class UserSpaceBuilder {
         public TestCase(String aName, char anOutcome) {
             name = aName;
             outcome = anOutcome;
-        }
-
-        public TestCase seqNbr(int aSeqNbr) {
-            seqNbr = aSeqNbr;
-            return this;
         }
 
         public TestCase assertions(int anAssertions) {

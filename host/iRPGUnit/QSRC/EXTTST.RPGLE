@@ -94,7 +94,6 @@ dcl-proc activateTestSuite export;
 
   for testIdx = 1 to testSuite.testCasesCnt;
     pTtestCase = getTestCasePtr( testSuite : testIdx );
-    testCase.seqNbr = testIdx;
     rslvProc( testCase : actMark );
   endfor;
 

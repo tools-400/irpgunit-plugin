@@ -65,7 +65,8 @@ public class UnitTestResultParser {
      * Added the number of skipped test cases to the header, the outcome
      * 'skipped' of test cases and events and log events with their log level.
      * The layouts of test cases and events are the ones of version 6, but their
-     * 'lenEntry' is 'reserved_0' and always 0.
+     * 'lenEntry' is 'reserved_0' and always 0, and the 'seqNbr' of test cases
+     * is 'reserved_2' and always 0.
      */
     private static final int VERSION_7 = 7;
 
@@ -926,7 +927,7 @@ public class UnitTestResultParser {
          * D tmpl_testCase_v6...
          * D                 DS            38    qualified template
          * D  offsNextEntry                10i 0
-         * D  seqNbr                       10i 0
+         * D  reserved_2                   10i 0   'seqNbr' up to version 6
          * D  reserved_0                    5i 0   'lenEntry' up to version 6
          * D  outcome                       1a
          * D  reserved_1                    1a
@@ -950,7 +951,9 @@ public class UnitTestResultParser {
         for (int i = 0; i < numTestCasesRtn; i++) {
 
             int tOffsNextEntry = extractInt(aUserSpaceBytes, tOffset);
-            int tSeqNbr = extractInt(aUserSpaceBytes, tOffset);
+            // 'seqNbr' up to version 6, 'reserved_2' (always 0) since
+            // version 7; not used
+            int reserved_2 = extractInt(aUserSpaceBytes, tOffset);
             // 'lenEntry' up to version 6, 'reserved_0' (always 0) since
             // version 7; not used: the parser follows 'offsNextEntry'
             short reserved_0 = extractShort(aUserSpaceBytes, tOffset);
@@ -982,7 +985,6 @@ public class UnitTestResultParser {
             } catch (IllegalArgumentException e) {
                 throw new InvalidUserSpaceException(tOutcome, FIELD_TEST_CASE_OUTCOME, tOffsOutcome, tTestCaseText, e);
             }
-            testCase.setSeqNbr(tSeqNbr);
             testCase.setStatistics(tLastRunDate, tExecutionTime);
             testCase.setAssertions(tNumAsserts);
             aTestSuite.addUnitTestCase(testCase);

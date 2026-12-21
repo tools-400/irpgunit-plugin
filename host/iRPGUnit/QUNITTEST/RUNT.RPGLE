@@ -42,7 +42,6 @@ ctl-opt NoMain Option(*SrcStmt);
 dcl-ds noSetUp likeds(Proc_t) inz;
 dcl-ds noTearDown likeds(Proc_t) inz;
 
-dcl-c NO_SEQ_NBR 0;
 dcl-c TEST_CASE_INDEX 1;
 
 //---------------------------------------------------------------------
@@ -741,7 +740,7 @@ dcl-proc test_runTest_successfulTest export;
 
   // Execution.
 
-  testResult = runTestCase(testSuite: TEST_CASE_INDEX: NO_SEQ_NBR);
+  testResult = runTestCase(testSuite: TEST_CASE_INDEX);
 
   // Controls.
 
@@ -784,7 +783,7 @@ dcl-proc test_runTest_failureInTest export;
 
   // Execution.
 
-  testResult = runTestCase(testSuite: TEST_CASE_INDEX: NO_SEQ_NBR);
+  testResult = runTestCase(testSuite: TEST_CASE_INDEX);
 
   // save test result before destroying it
   testResultControl = testResult;
@@ -841,7 +840,7 @@ dcl-proc test_runTest_withSetupAndTearDown export;
 
   // Execution.
 
-  testResult = runTestCase(testSuite: TEST_CASE_INDEX: NO_SEQ_NBR);
+  testResult = runTestCase(testSuite: TEST_CASE_INDEX);
 
   // save test result before destroying it
   testResultControl = testResult;
@@ -898,7 +897,7 @@ dcl-proc test_runTest_ignoreAssertFailure export;
   testCase(TEST_CASE_INDEX).procPtr = %paddr(test_ignore_assert_error);
 
 
-  testResult = runTestCase(testSuite: TEST_CASE_INDEX: NO_SEQ_NBR);
+  testResult = runTestCase(testSuite: TEST_CASE_INDEX);
 
   // save test result before destroying it
   testResultControl = testResult;

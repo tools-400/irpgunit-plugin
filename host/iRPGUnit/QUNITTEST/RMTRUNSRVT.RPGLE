@@ -65,7 +65,7 @@ end-ds;
 
 dcl-ds testCase_t len(38) qualified template;
   offsNextEntry          int(10);
-  seqNbr                 int(10);
+  reserved_2             int(10); // 'seqNbr' up to version 6, now always 0
   reserved_0             int(5); // 'lenEntry' up to version 6, now always 0
   outcome                char(1);
   reserved_1             char(1);

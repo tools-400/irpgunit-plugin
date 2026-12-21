@@ -32,7 +32,7 @@ end-pr;
 // execution context for test runner operations.
 //
 // @param testSuite - Test suite containing the desired test procedure
-// @param testIdx   - Zero-based index of the test procedure to retrieve
+// @param testIdx   - One-based index of the test procedure to retrieve
 //
 // @return Procedure structure containing test procedure details
 ///
@@ -66,7 +66,7 @@ end-pr;
 // test reporting, logging, and identification purposes during test execution.
 //
 // @param testSuite - Test suite containing the test case
-// @param testIdx   - Zero-based index of the test case to query
+// @param testIdx   - One-based index of the test case to query
 //
 // @return Name of the specified test case procedure
 ///

@@ -82,7 +82,7 @@ final class UserSpaceFields {
     private int readTestCase(int anIndex, int anEntry) {
 
         String prefix = "testCase[" + anIndex + "].";
-        add(prefix + "seqNbr", integer(anEntry + 4));
+        add(prefix + "reserved_2", integer(anEntry + 4));
         add(prefix + "reserved_0", shortInt(anEntry + 8));
         add(prefix + "outcome", text(anEntry + 10, 1));
         add(prefix + "reserved_1", text(anEntry + 11, 1));

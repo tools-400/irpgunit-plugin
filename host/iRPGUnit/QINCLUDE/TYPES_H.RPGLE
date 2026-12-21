@@ -218,7 +218,6 @@ end-ds;
 
 // Named callable procedure.
 dcl-ds proc_t qualified align template;
-  seqNbr  int(10);
   procNm  like(procNm_t);
   procPtr pointer(*proc);
 end-ds;
@@ -259,7 +258,7 @@ end-ds;
 
 dcl-ds testCaseResult_t qualified template;
   outcome          like(outcome_t);
-  seqNbr           int(10);
+  reserved_0       int(10);
   reserved_1       char(11);
   testName         like(procNm_t);
   execTimeMSecs    like(execTimeMSecs_t);

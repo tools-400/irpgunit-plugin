@@ -396,21 +396,21 @@ public class LibraryDumpTest {
         UserSpaceFile dump = UserSpaceFile.read(FOLDER, "TESTPGM28-CONTINUE_v7");
 
         byte[] built = UserSpaceBuilder.version(7).testSuite("MYLIB", "TESTPGM28").sourceMember("QTESTCASES", "RPGUNITDVP", "TESTPGM28")
-            .testCase(new TestCase("test_failureBeforeSkip", 'F').seqNbr(1).assertions(1)
+            .testCase(new TestCase("test_failureBeforeSkip", 'F').assertions(1)
                 .event(Event.logInfo("Before the failure").callStack(line("test_failureBeforeSkip", "6300")))
                 .event(Event.failure("assert", "Failure before skip").reserved2(NONE).callStack(line("test_failureBeforeSkip", "6400"))
                     .expected(noValue()).actual(noValue()))
                 .event(Event.skip("Skipped after a failure").callStack(line("test_failureBeforeSkip", "6500"))))
-            .testCase(new TestCase("test_skip", 'K').seqNbr(2).event(Event.logDebug("Debug message").callStack(line("test_skip", "3700")))
+            .testCase(new TestCase("test_skip", 'K').event(Event.logDebug("Debug message").callStack(line("test_skip", "3700")))
                 .event(Event.logInfo("Checking the precondition").callStack(line("test_skip", "3800")))
                 .event(Event.logWarning("Warning message").callStack(line("test_skip", "3900")))
                 .event(Event.skip("This test has been skipped on purpose").callStack(line("test_skip", "4000"))))
-            .testCase(new TestCase("test_skipInMonitor", 'K').seqNbr(3)
-                .event(Event.skip("Skipped inside monitor").callStack(line("test_skipInMonitor", "7700"))))
-            .testCase(new TestCase("test_skipNoMessage", 'K').seqNbr(4).event(Event.skip(null).callStack(line("test_skipNoMessage", "5200"))))
-            .testCase(new TestCase("test_successWithLogs", 'S').seqNbr(5).assertions(1)
-                .event(Event.logDebug("x = 1").callStack(line("test_successWithLogs", "9200"))).event(Event.success("assert").reserved2(NONE)
-                    .callStack(line("test_successWithLogs", "9300")).expected(noValue()).actual(noValue()))
+            .testCase(
+                new TestCase("test_skipInMonitor", 'K').event(Event.skip("Skipped inside monitor").callStack(line("test_skipInMonitor", "7700"))))
+            .testCase(new TestCase("test_skipNoMessage", 'K').event(Event.skip(null).callStack(line("test_skipNoMessage", "5200"))))
+            .testCase(new TestCase("test_successWithLogs", 'S').assertions(1)
+                .event(Event.logDebug("x = 1").callStack(line("test_successWithLogs", "9200")))
+                .event(Event.success("assert").reserved2(NONE).callStack(line("test_successWithLogs", "9300")).expected(noValue()).actual(noValue()))
                 .event(Event.logWarning("Test data incomplete, using defaults").callStack(line("test_successWithLogs", "9400"))))
             .build();
 
