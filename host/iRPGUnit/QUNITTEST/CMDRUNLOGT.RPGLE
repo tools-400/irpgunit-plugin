@@ -82,6 +82,10 @@ dcl-proc setUp export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
+  // Close a report that a previous test left open and clear the library
+  // list, as at the start of a run.
+  resetLogContext();
+
   clear g_logIdx;
   clear g_logLine;
   clear g_logWasOpened;
@@ -102,12 +106,7 @@ dcl-proc tearDown export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-ds noLibl likeds(liblData_t) inz;
-
   logCompMsg(*blank: 0: 0);    // Close log in all cases.
-
-  // The other tests expect the report without a library list.
-  updateLogContext(noLibl);
 
 end-proc;
 
