@@ -92,6 +92,7 @@ dcl-pr runTestSuite ind extproc('CMDRUNSRV_runTestSuite');
   xmlstmf       like(stmf_t) const;
   xmlType       like(xmlType_t) const;
   msg           varchar(256);
+  logLevel      like(logLevel_t) options(*nopass) const;
 end-pr;
 
 ///
@@ -297,6 +298,7 @@ dcl-pr fmtCompMsg varchar(256) extproc('CMDRUNSRV_fmtCompMsg');
   assertCnt   int(10) const;
   failureCnt  int(10) const;
   errorCnt    int(10) const;
+  skippedCnt  int(10) options(*nopass) const;
 end-pr;
 
 // Returns the last recorded failure event.
@@ -341,6 +343,44 @@ end-pr;
 dcl-pr addErrorTestEvent int(10) extproc('CMDRUNSRV_addErrorTestEvent');
   hTestEvents    pointer const;
   errorTestEvent likeds(runtimeErrorEvent_t);
+end-pr;
+
+
+///
+// Returns *on, if a log event of a given level (testLogEvent_t.level)
+// is written to the report, the XML output and the user space with a
+// given LOGLEVEL. Filters only when writing: all events are recorded.
+///
+dcl-pr isLogEventWritten ind extproc('CMDRUNSRV_isLogEventWritten');
+  level    char(1) const;
+  logLevel like(logLevel_t) const;
+end-pr;
+
+
+///
+// Formats a log event as a line of the report, the XML output and the
+// job log, e.g. '[INFO] text (line 6)'.
+///
+dcl-pr fmtLogEventLine varchar(1100) extproc('CMDRUNSRV_fmtLogEventLine');
+  logEvent likeds(testLogEvent_t) const;
+end-pr;
+
+
+///
+// Adds a "skip" test event.
+///
+dcl-pr addSkipTestEvent int(10) extproc('CMDRUNSRV_addSkipTestEvent');
+  hTestEvents   pointer const;
+  skipTestEvent likeds(testSkipEvent_t);
+end-pr;
+
+
+///
+// Adds a "log" test event.
+///
+dcl-pr addLogTestEvent int(10) extproc('CMDRUNSRV_addLogTestEvent');
+  hTestEvents  pointer const;
+  logTestEvent likeds(testLogEvent_t);
 end-pr;
 
 ///

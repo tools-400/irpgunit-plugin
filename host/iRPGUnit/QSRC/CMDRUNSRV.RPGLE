@@ -64,6 +64,15 @@ dcl-ds g_status qualified inz;
   numListsCreated int(10);
   isJUnitStyle    ind inz(*on);
   onFailure       like(onFailure_t);
+  // LOGLEVEL: log events written to the report, XML and user space.
+  logLevel        like(logLevel_t) inz(LOG_LEVEL_DEBUG);
+end-ds;
+
+// Events of setUpSuite(), kept by setupTestSuite() for the test cases:
+// a skip event for every test case, the log events for the first one.
+dcl-ds g_setupSuite qualified inz;
+  isSkipped   ind;
+  hTestEvents pointer; // *null, if there are no events to pass on
 end-ds;
 
 //----------------------------------------------------------------------
@@ -113,6 +122,7 @@ dcl-proc runTestSuite export;
     xmlStmf    like(stmf_t) const;
     xmlType    like(xmlType_t) const;
     msg        varchar(256); // Completion message.
+    logLevel   like(logLevel_t) options(*nopass) const; // Default: *DEBUG
   end-pi;
 
   dcl-ds testSuite likeds(testSuite_t);
@@ -134,6 +144,13 @@ dcl-proc runTestSuite export;
   dcl-s testSuiteLib char(10);
 
   g_status.onFailure = onFailure;
+
+  if (%parms() >= %parmnum(logLevel));
+    g_status.logLevel = logLevel;
+  else;
+    g_status.logLevel = LOG_LEVEL_DEBUG;
+  endif;
+
   if (g_status.onFailure = ON_FAILURE_CONTINUE);
     g_status.isJUnitStyle = *off;
   else;
@@ -205,7 +222,7 @@ dcl-proc runTestSuite export;
     monitor;
       writeXmlFile(xmlStmfInfo.path
                    : testSuite: qTestSuite: testSuiteResult: xmlStmfInfo.type
-                   : g_status.onFailure: g_status.isJUnitStyle);
+                   : g_status.onFailure: g_status.isJUnitStyle: g_status.logLevel);
       xmlStmfMsg = 'Created XML file (' + xmlStmfInfo.type + '): ' + xmlStmfInfo.path;
       sndInfoMsg(xmlStmfMsg);
       xmlStmfMsg = '';
@@ -216,7 +233,8 @@ dcl-proc runTestSuite export;
 
   // Return result to plug-in
   if (%parms() >= %parmnum(userSpace) and %addr(userSpace) <> *null);
-    fillUserSpace(userSpace : testSuite : qTestSuite : testSuiteResult: g_status.isJUnitStyle);
+    fillUserSpace(userSpace : testSuite : qTestSuite : testSuiteResult: g_status.isJUnitStyle
+                  : g_status.logLevel);
   endif;
 
   monitor;
@@ -231,7 +249,8 @@ dcl-proc runTestSuite export;
   msg = fmtCompMsg( testSuiteResult.runsCnt:
                     testSuiteResult.assertCnt:
                     testSuiteResult.failureCnt:
-                    testSuiteResult.errorCnt );
+                    testSuiteResult.errorCnt:
+                    testSuiteResult.skippedCnt );
 
   // Internal self-test
   if (sds.pgmLib = 'RPGUNITDVP');
@@ -295,6 +314,9 @@ dcl-proc writeTestReport export;
 
     isSuccessEvent = *off;
 
+    // The first block printed for the test case gets its log events.
+    setTestCaseLogEvents(testCaseResult.hTestEvents: g_status.logLevel);
+
     list_resetIteration(testCaseResult.hTestEvents);
     pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
     dow (pAbstractTestEvent <> *null);
@@ -344,6 +366,10 @@ dcl-proc writeTestReport export;
         runtimeErrorEvent = abstractTestEvent.error;
         logError(testCaseResult.testName: runtimeErrorEvent.msg);
 
+      when (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
+        logSkipped(testCaseResult.testName: abstractTestEvent.skip
+                   : testSuiteResult.failureCnt: testSuiteResult.errorCnt);
+
       endsl;
 
       pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
@@ -359,13 +385,16 @@ dcl-proc writeTestReport export;
     endif;
     // ----------------------------------------------------------
 
+    setTestCaseLogEvents(*null: g_status.logLevel);
+
     pTestCaseResult = list_getNext(testSuite.testResults);
   enddo;
 
   msg = fmtCompMsg( testSuiteResult.runsCnt:
                     testSuiteResult.assertCnt:
                     testSuiteResult.failureCnt:
-                    testSuiteResult.errorCnt );
+                    testSuiteResult.errorCnt:
+                    testSuiteResult.skippedCnt );
 
   // ignore any messages here
   monitor;
@@ -585,7 +614,9 @@ end-proc;
 // Outcome priority (high to low):
 //   Error   (highest)
 //   Failure
+//   Skipped
 //   Success (lowest)
+// Log events do not change the outcome.
 //----------------------------------------------------------------------
 dcl-proc updateTestCaseOutcome;
   dcl-pi *n extproc(*dclcase);
@@ -611,13 +642,22 @@ dcl-proc updateTestCaseOutcome;
       testCaseResult.lastSuccessEvent = abstractTestEvent.index;
 
     // 'Failure' has the second higest priority. Hence set 'Failure'
-    // only, if it is currently set to 'Success'. Never overwrite 'Error'!
+    // only, if it is currently set to 'Success' or 'Skipped'.
+    // Never overwrite 'Error'!
     when (abstractTestEvent.outcome = TEST_CASE_FAILURE);
       if (abstractTestEvent.failure.isConfirmed);
-        if (testCaseResult.outcome = TEST_CASE_SUCCESS);
+        if (testCaseResult.outcome = TEST_CASE_SUCCESS
+            or testCaseResult.outcome = TEST_CASE_SKIPPED);
           testCaseResult.outcome = TEST_CASE_FAILURE;
         endif;
         testCaseResult.lastFailureEvent = abstractTestEvent.index;
+      endif;
+
+    // 'Skipped' overwrites only 'Success'. Skip events are always
+    // confirmed.
+    when (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
+      if (testCaseResult.outcome = TEST_CASE_SUCCESS);
+        testCaseResult.outcome = TEST_CASE_SKIPPED;
       endif;
     endsl;
 
@@ -639,6 +679,7 @@ dcl-proc runProc export;
   dcl-s assertCnt int(10);
   dcl-s failureEventIdx int(10);
   dcl-ds excpMsg likeds(msg_t) inz;
+  dcl-ds misplacedSkipStmt likeds(qStatement_t) inz;
   dcl-ds runtimeErrorEvent likeds(runtimeErrorEvent_t) inz;
   dcl-ds abstractTestEventUpdated likeds(abstractTestEvent_t) based(pAbstractTestEventUpdated);
 
@@ -650,9 +691,29 @@ dcl-proc runProc export;
     setLowMessageKey(getHighestMsgKey());
     callProcByPtr(proc);
   on-error;
-    if (testCaseResult.outcome = TEST_CASE_SUCCESS);
+    if (getMisplacedSkip(misplacedSkipStmt));
+      // skip() in setUp(), tearDown() or tearDownSuite() is always an
+      // error, also after a failure and regardless of ONFAILURE. Sender
+      // and receiver are the statement that called skip(), although the
+      // escape message went to this procedure, so that it cannot be
+      // monitored: the plug-in shows the statement of the receiver.
+      excpMsg = rcvExcpMsgInfo();
+      clear runtimeErrorEvent;
+      runtimeErrorEvent.outcome = TEST_CASE_ERROR;
+      runtimeErrorEvent.msg = excpMsg;
+      runtimeErrorEvent.msg.qSndStmt = misplacedSkipStmt;
+      runtimeErrorEvent.msg.qRcvStmt = misplacedSkipStmt;
+      testCaseResult.outcome = TEST_CASE_ERROR;
+      testCaseResult.lastErrorEvent =
+        addErrorTestEvent(testCaseResult.hTestEvents: runtimeErrorEvent);
+    elseif (testCaseResult.outcome = TEST_CASE_SUCCESS
+            or testCaseResult.outcome = TEST_CASE_SKIPPED);
       excpMsg = rcvExcpMsgInfo();
       failureEventIdx = getAssertionFailureIdx(testCaseResult.hTestEvents: excpMsg.key);
+      if (failureEventIdx > 0);
+        pAbstractTestEventUpdated = list_get(testCaseResult.hTestEvents
+                                            : failureEventIdx - 1);
+      endif;
       if (failureEventIdx = 0);
         // Handle runtime error
         testCaseResult.outcome = TEST_CASE_ERROR;
@@ -664,6 +725,10 @@ dcl-proc runProc export;
 
         testCaseResult.lastErrorEvent =
           addErrorTestEvent(testCaseResult.hTestEvents: runtimeErrorEvent);
+      elseif (abstractTestEventUpdated.outcome = TEST_CASE_SKIPPED);
+        // Handle skip(). Skip events are always confirmed.
+        testCaseResult.outcome = TEST_CASE_SKIPPED;
+        resetAssertionError();
       else;
         // Handle failed assertion
         testCaseResult.lastFailureEvent = failureEventIdx;
@@ -692,8 +757,9 @@ end-proc;
 
 
 //----------------------------------------------------------------------
-// Returns the index of the failure event, whose escape message is the
-// exception message (see ASSERT.doFail()), or 0 for a runtime error.
+// Returns the index of the failure or skip event, whose escape message
+// is the exception message (see ASSERT.doFail() and ASSERT.doSkip()),
+// or 0 for a runtime error.
 // Only the escape message itself makes a failure: a failed assertion,
 // whose escape message has been monitored by the test, must not turn
 // a later runtime error into a failure, and a later successful
@@ -717,11 +783,16 @@ dcl-proc getAssertionFailureIdx;
 
   for i = list_size(hTestEvents) downto 1;
     pAbstractTestEvent = list_get(hTestEvents: i - 1);
-    if (abstractTestEvent.outcome = TEST_CASE_FAILURE);
+    select;
+    when (abstractTestEvent.outcome = TEST_CASE_FAILURE);
       if (abstractTestEvent.failure.escMsgKey = excpMsgKey);
         return i;
       endif;
-    endif;
+    when (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
+      if (abstractTestEvent.skip.escMsgKey = excpMsgKey);
+        return i;
+      endif;
+    endsl;
   endfor;
 
   return 0;
@@ -819,6 +890,10 @@ dcl-proc disposeTestEvent;
     disposeCallstack(abstractTestEvent.failure.pCallstk);
   when (abstractTestEvent.outcome = TEST_CASE_SUCCESS);
     disposeCallstack(abstractTestEvent.success.pCallstk);
+  when (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
+    disposeCallstack(abstractTestEvent.skip.pCallstk);
+  when (abstractTestEvent.outcome = TEST_EVENT_LOG);
+    disposeCallstack(abstractTestEvent.log.pCallstk);
   endsl;
 
   list_remove(hTestEvents: idx - 1);
@@ -892,6 +967,7 @@ dcl-proc fmtCompMsg export;
     assertCnt   int(10) const;
     failureCnt  int(10) const;
     errorCnt    int(10) const;
+    skippedCnt  int(10) options(*nopass) const;
   end-pi;
 
   dcl-s msg varchar(256);
@@ -910,7 +986,12 @@ dcl-proc fmtCompMsg export;
   msg += fmtWordWithCnt( testCaseCnt : 'test case' ) + ', ';
   msg += fmtWordWithCnt( assertCnt   : 'assertion' ) + ', ';
   msg += fmtWordWithCnt( failureCnt  : 'failure'   ) + ', ';
-  msg += fmtWordWithCnt( errorCnt    : 'error'     ) + '.';
+  msg += fmtWordWithCnt( errorCnt    : 'error'     );
+  // Skipped test cases only if there are any, without plural 's'.
+  if (%parms() >= %parmnum(skippedCnt) and skippedCnt > 0);
+    msg += ', ' + %char(skippedCnt) + ' skipped';
+  endif;
+  msg += '.';
 
   return msg;
 
@@ -973,14 +1054,19 @@ dcl-proc setupTestSuite;
 
   dcl-ds testCaseResult likeds(testCaseResult_t);
 
+  clear g_setupSuite;
+
   testCaseResult = initTestResult(TEST_CASE_SUCCESS: testSuite.setupSuite.procNm);
   testCaseResult.seqNbr = 0;
 
   testCaseResult = runProc(testSuite.setupSuite.procptr: testCaseResult: 'SETUPSUITE');
 
-  if (testCaseResult.outcome = TEST_CASE_SUCCESS);
-    disposeTestResult(testCaseResult);
-    return TEST_CASE_SUCCESS;
+  // Keep the skip and log events for the test cases. See runTests().
+  if (testCaseResult.outcome = TEST_CASE_SUCCESS
+      or testCaseResult.outcome = TEST_CASE_SKIPPED);
+    g_setupSuite.isSkipped = (testCaseResult.outcome = TEST_CASE_SKIPPED);
+    g_setupSuite.hTestEvents = testCaseResult.hTestEvents;
+    return testCaseResult.outcome;
   endif;
 
   list_add(testSuite.testResults: %addr(testCaseResult): %size(testCaseResult));
@@ -1014,6 +1100,7 @@ dcl-proc tearDownTestSuite;
   testCaseResult = runProc(testSuite.tearDownSuite.procPtr: testCaseResult: 'TEARDOWNSUITE');
 
   if (testCaseResult.outcome = TEST_CASE_SUCCESS);
+    moveTearDownSuiteLogEvents(testSuite: testCaseResult.hTestEvents);
     disposeTestResult(testCaseResult);
     return TEST_CASE_SUCCESS;
   endif;
@@ -1028,6 +1115,301 @@ dcl-proc tearDownTestSuite;
     handleError(testSuiteResult);
     return TEST_CASE_ERROR;
   endsl;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Adds the result of a test case, that is skipped by skip() in
+// setUpSuite(): outcome 'Skipped' with a copy of the skip event, with
+// a callstack of its own. setUp(), the test and tearDown() do not run.
+//----------------------------------------------------------------------
+dcl-proc skipTestCase;
+  dcl-pi *N likeds(testCaseResult_t) extproc(*dclcase);
+    testSuite  likeds(testSuite_t) const;
+    testProcNm like(procNm_t) const;
+    seqNbr     int(10) const;
+  end-pi;
+
+  dcl-ds testCaseResult likeds(testCaseResult_t);
+  dcl-ds skipEvent likeds(testSkipEvent_t);
+  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
+  dcl-s i int(10);
+
+  testCaseResult = initTestResult(TEST_CASE_SKIPPED: testProcNm);
+  testCaseResult.seqNbr = seqNbr;
+
+  for i = 1 to list_size(g_setupSuite.hTestEvents);
+    pAbstractTestEvent = list_get(g_setupSuite.hTestEvents: i - 1);
+    if (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
+      skipEvent = abstractTestEvent.skip;
+      skipEvent.pCallstk = copyCallstack(abstractTestEvent.skip.pCallstk);
+      skipEvent.escMsgKey = *blanks;
+      addSkipTestEvent(testCaseResult.hTestEvents: skipEvent);
+    endif;
+  endfor;
+
+  list_add(testSuite.testResults : %addr(testCaseResult) : %size(testCaseResult));
+
+  return testCaseResult;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Returns a copy of a callstack.
+//----------------------------------------------------------------------
+dcl-proc copyCallstack;
+  dcl-pi *N pointer extproc(*dclcase);
+    pCallstk pointer const;
+  end-pi;
+
+  dcl-s pCopy pointer;
+  dcl-ds callstkEnt likeds(callStkEnt_t);
+
+  pCopy = Callstack_alloc(Callstack_getNumE(pCallstk));
+
+  Callstack_resetIteration(pCallstk);
+  dow (Callstack_getNext(pCallstk: callstkEnt));
+    Callstack_addEntry(pCopy: callstkEnt);
+  enddo;
+
+  return pCopy;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Moves the log events of setUpSuite() to the front of the events of
+// the latest test case result, which is the first one of the run.
+//----------------------------------------------------------------------
+dcl-proc moveSetupSuiteLogEvents;
+  dcl-pi *N extproc(*dclcase);
+    testSuite likeds(testSuite_t) const;
+  end-pi;
+
+  dcl-ds testCaseResult likeds(testCaseResult_t) based(pTestCaseResult);
+  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
+  dcl-s i int(10);
+  dcl-s numMoved int(10);
+
+  if (g_setupSuite.hTestEvents = *null);
+    return;
+  endif;
+
+  pTestCaseResult = list_getLast(testSuite.testResults);
+
+  // Backwards, so that list_addFirst() keeps the order of the events.
+  for i = list_size(g_setupSuite.hTestEvents) downto 1;
+    pAbstractTestEvent = list_get(g_setupSuite.hTestEvents: i - 1);
+    if (abstractTestEvent.outcome = TEST_EVENT_LOG);
+      list_addFirst(testCaseResult.hTestEvents
+                    : pAbstractTestEvent: %size(abstractTestEvent.log));
+      // The callstack moves with the event.
+      list_remove(g_setupSuite.hTestEvents: i - 1);
+      numMoved += 1;
+    endif;
+  endfor;
+
+  if (numMoved > 0);
+    renumberTestEvents(testCaseResult.hTestEvents);
+    if (testCaseResult.lastErrorEvent > 0);
+      testCaseResult.lastErrorEvent += numMoved;
+    endif;
+    if (testCaseResult.lastFailureEvent > 0);
+      testCaseResult.lastFailureEvent += numMoved;
+    endif;
+    if (testCaseResult.lastSuccessEvent > 0);
+      testCaseResult.lastSuccessEvent += numMoved;
+    endif;
+  endif;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Moves the log events of tearDownSuite() to the end of the events of
+// the last test case result. Without a test case result, the log
+// events go to the job log.
+//----------------------------------------------------------------------
+dcl-proc moveTearDownSuiteLogEvents;
+  dcl-pi *N extproc(*dclcase);
+    testSuite   likeds(testSuite_t) const;
+    hTestEvents pointer const;
+  end-pi;
+
+  dcl-ds testCaseResult likeds(testCaseResult_t) based(pTestCaseResult);
+  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
+  dcl-s i int(10);
+
+  if (list_size(testSuite.testResults) = 0);
+    sndLogEventsToJobLog(hTestEvents);
+    return;
+  endif;
+
+  pTestCaseResult = list_getLast(testSuite.testResults);
+
+  for i = 1 to list_size(hTestEvents);
+    pAbstractTestEvent = list_get(hTestEvents: i - 1);
+    if (abstractTestEvent.outcome = TEST_EVENT_LOG);
+      list_add(testCaseResult.hTestEvents
+               : pAbstractTestEvent: %size(abstractTestEvent.log));
+    endif;
+  endfor;
+
+  // The callstacks have moved with the events.
+  for i = list_size(hTestEvents) downto 1;
+    pAbstractTestEvent = list_get(hTestEvents: i - 1);
+    if (abstractTestEvent.outcome = TEST_EVENT_LOG);
+      list_remove(hTestEvents: i - 1);
+    endif;
+  endfor;
+
+  renumberTestEvents(testCaseResult.hTestEvents);
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Disposes the events of setUpSuite(). Log events, that no test case
+// has taken over, go to the job log.
+//----------------------------------------------------------------------
+dcl-proc disposeSetupSuiteEvents;
+  dcl-pi *N extproc(*dclcase);
+  end-pi;
+
+  if (g_setupSuite.hTestEvents <> *null);
+    sndLogEventsToJobLog(g_setupSuite.hTestEvents);
+    disposeTestEvents(g_setupSuite.hTestEvents);
+  endif;
+
+  clear g_setupSuite;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Sends the log events of a list of test events to the job log.
+//----------------------------------------------------------------------
+dcl-proc sndLogEventsToJobLog;
+  dcl-pi *N extproc(*dclcase);
+    hTestEvents pointer const;
+  end-pi;
+
+  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
+  dcl-s i int(10);
+
+  for i = 1 to list_size(hTestEvents);
+    pAbstractTestEvent = list_get(hTestEvents: i - 1);
+    if (abstractTestEvent.outcome = TEST_EVENT_LOG);
+      sndInfoMsg(fmtLogEventLine(abstractTestEvent.log));
+    endif;
+  endfor;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Sets the index of every test event to its position in the list.
+//----------------------------------------------------------------------
+dcl-proc renumberTestEvents;
+  dcl-pi *N extproc(*dclcase);
+    hTestEvents pointer const;
+  end-pi;
+
+  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
+  dcl-s i int(10);
+
+  for i = 1 to list_size(hTestEvents);
+    pAbstractTestEvent = list_get(hTestEvents: i - 1);
+    abstractTestEvent.index = i;
+  endfor;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Returns the number of log events with an index lower than a given
+// index. Does not change the iteration of the list.
+//----------------------------------------------------------------------
+dcl-proc countLogEventsBefore;
+  dcl-pi *N int(10) extproc(*dclcase);
+    hTestEvents pointer const;
+    index       int(10) const;
+  end-pi;
+
+  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
+  dcl-s count int(10);
+  dcl-s i int(10);
+
+  count = 0;
+  for i = 1 to list_size(hTestEvents);
+    pAbstractTestEvent = list_get(hTestEvents: i - 1);
+    if (abstractTestEvent.outcome = TEST_EVENT_LOG and abstractTestEvent.index < index);
+      count += 1;
+    endif;
+  endfor;
+
+  return count;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Returns *on, if a log event of a given level is written with a given
+// LOGLEVEL. See prototype.
+//----------------------------------------------------------------------
+dcl-proc isLogEventWritten export;
+  dcl-pi *N ind;
+    level    char(1) const;
+    logLevel like(logLevel_t) const;
+  end-pi;
+
+  select;
+  when (logLevel = LOG_LEVEL_DEBUG);
+    return *on;
+  when (logLevel = LOG_LEVEL_INFO);
+    return (level = LOG_EVENT_INFO or level = LOG_EVENT_WARNING);
+  when (logLevel = LOG_LEVEL_WARNING);
+    return (level = LOG_EVENT_WARNING);
+  other;
+    return *off;
+  endsl;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Formats a log event as a line of the report. See prototype.
+//----------------------------------------------------------------------
+dcl-proc fmtLogEventLine export;
+  dcl-pi *N varchar(1100);
+    logEvent likeds(testLogEvent_t) const;
+  end-pi;
+
+  dcl-s levelTxt varchar(10);
+  dcl-s line varchar(1100);
+  dcl-ds callstkEnt likeds(callStkEnt_t);
+
+  select;
+  when (logEvent.level = LOG_EVENT_DEBUG);
+    levelTxt = 'DEBUG';
+  when (logEvent.level = LOG_EVENT_WARNING);
+    levelTxt = 'WARNING';
+  other;
+    levelTxt = 'INFO';
+  endsl;
+
+  line = '[' + levelTxt + '] ' + logEvent.msg;
+
+  if (logEvent.pCallstk <> *null);
+    if (Callstack_getNumE(logEvent.pCallstk) > 0);
+      callstkEnt = Callstack_getFirst(logEvent.pCallstk);
+      line += ' (line ' + %trim(callstkEnt.qStmt.specNb) + ')';
+    endif;
+  endif;
+
+  return line;
 
 end-proc;
 
@@ -1072,8 +1454,16 @@ dcl-proc runTests export;
       assertionCntBeforeRun = getAssertCalled();
       status( testSuite.qName.nm : testProcNm );
 
-      // Run test case
-      testCaseResult = runTestCase(testSuite: testIdx: seqNbr);
+      // Run test case, or skip it after skip() in setUpSuite().
+      if (g_setupSuite.isSkipped);
+        testCaseResult = skipTestCase(testSuite: testProcNm: seqNbr);
+      else;
+        testCaseResult = runTestCase(testSuite: testIdx: seqNbr);
+      endif;
+
+      if (seqNbr = 1);
+        moveSetupSuiteLogEvents(testSuite);
+      endif;
 
       if (rclrsc = RCLRSC_ALWAYS);
         qcmdexc(CMD_RCLRSC: %len(CMD_RCLRSC));
@@ -1090,12 +1480,16 @@ dcl-proc runTests export;
         handleFailure(testSuiteResult);
       when (testCaseResult.outcome = TEST_CASE_ERROR);
         handleError(testSuiteResult);
+      when (testCaseResult.outcome = TEST_CASE_SKIPPED);
+        testSuiteResult.skippedCnt += 1;
       endsl;
 
     endif;
 
     testIdx += step;
   enddo;
+
+  disposeSetupSuiteEvents();
 
   assertHasRunAtLeastOneTestCase(testSuite: testProcsToRun.name(1) :testSuiteResult);
 
@@ -1278,7 +1672,9 @@ dcl-proc checkEventType;
 
   if (outcome <> TEST_CASE_ERROR
       and outcome <> TEST_CASE_FAILURE
-      and outcome <> TEST_CASE_SUCCESS);
+      and outcome <> TEST_CASE_SUCCESS
+      and outcome <> TEST_CASE_SKIPPED
+      and outcome <> TEST_EVENT_LOG);
     sndEscapeMsgAboveCtlBdy('Unknown event type: ''' + outcome + '''');
   endif;
 
@@ -1359,6 +1755,56 @@ dcl-proc addErrorTestEvent export;
 
 end-proc;
 
+
+//----------------------------------------------------------------------
+// Adds a "skip" test event.
+//----------------------------------------------------------------------
+dcl-proc addSkipTestEvent export;
+  dcl-pi *n int(10);
+    hTestEvents   pointer const;
+    skipTestEvent likeds(testSkipEvent_t);
+  end-pi;
+
+  dcl-ds skipTestEventUpdated likeds(skipTestEvent) based(pSkipTestEventUpdated);
+
+  list_add(hTestEvents: %addr(skipTestEvent): %size(skipTestEvent));
+
+  pSkipTestEventUpdated = list_getLast(hTestEvents);
+  skipTestEventUpdated.index = list_size(hTestEvents);
+  list_replace(hTestEvents
+               : %addr(skipTestEventUpdated)
+               : %size(skipTestEventUpdated)
+               : skipTestEventUpdated.index - 1);
+
+  return skipTestEventUpdated.index;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Adds a "log" test event.
+//----------------------------------------------------------------------
+dcl-proc addLogTestEvent export;
+  dcl-pi *n int(10);
+    hTestEvents  pointer const;
+    logTestEvent likeds(testLogEvent_t);
+  end-pi;
+
+  dcl-ds logTestEventUpdated likeds(logTestEvent) based(pLogTestEventUpdated);
+
+  list_add(hTestEvents: %addr(logTestEvent): %size(logTestEvent));
+
+  pLogTestEventUpdated = list_getLast(hTestEvents);
+  logTestEventUpdated.index = list_size(hTestEvents);
+  list_replace(hTestEvents
+               : %addr(logTestEventUpdated)
+               : %size(logTestEventUpdated)
+               : logTestEventUpdated.index - 1);
+
+  return logTestEventUpdated.index;
+
+end-proc;
+
 //----------------------------------------------------------------------
 // Builds the name of the test case as it is displayed in the XML.
 // Uses the test case name for assertion mode *ABORT, otherwise
@@ -1387,6 +1833,8 @@ dcl-proc buildReportTestCaseName export;
   if (g_status.isJUnitStyle or assertProcName = '');
     return %trimr(testCaseResult.testName);
   else;
+    // The counter does not count log events.
+    index -= countLogEventsBefore(testCaseResult.hTestEvents: index);
     return %trimr(testCaseResult.testName) + '.' + assertProcName
                                            + '_' + %char(index);
   endif;
@@ -1426,11 +1874,35 @@ dcl-proc getReportExecTimeSecs export;
 
   dcl-s execTimeSecs like(execTimeSecs_t);
   dcl-s numTestCaseEvents int(10);
+  dcl-s isErrorCounted ind;
+  dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
 
   dcl-c DIGITS %len(execTimeSecs);
   dcl-c DECPOS %decpos(execTimeSecs);
 
-  numTestCaseEvents = list_size(testCaseResult.hTestEvents);
+  // Count the events like Jenkins_writeTestCases() writes them: no log
+  // events, all errors in one <testcase>, a skip event only in a skipped
+  // test case. Not like Jenkins: every success event is counted, although
+  // a successful test case gets only one <testcase>.
+  numTestCaseEvents = 0;
+  isErrorCounted = *off;
+  list_resetIteration(testCaseResult.hTestEvents);
+  pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
+  dow (pAbstractTestEvent <> *null);
+    select;
+    when (abstractTestEvent.outcome = TEST_EVENT_LOG);
+    when (abstractTestEvent.outcome = TEST_CASE_ERROR);
+      if (not isErrorCounted);
+        numTestCaseEvents += 1;
+        isErrorCounted = *on;
+      endif;
+    when (abstractTestEvent.outcome = TEST_CASE_SKIPPED
+          and testCaseResult.outcome <> TEST_CASE_SKIPPED);
+    other;
+      numTestCaseEvents += 1;
+    endsl;
+    pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
+  enddo;
 
   // A test case without test events is reported as one test case,
   // e.g. a successful test case that did not call an assertion.

@@ -556,6 +556,12 @@
                           TEXT('VS Code Schema.')
              MONMSG     MSGID(CPF3288)
 
+             CHGPFM     FILE(&TARGETLIB/QMISC) +
+                          MBR(VSCODE2) +
+                          SRCTYPE(XSD) +
+                          TEXT('VS Code Schema, version 2.')
+             MONMSG     MSGID(CPF3288)
+
              CHGPFM     FILE(&TARGETLIB/QPNLGRP) +
                           MBR(RUCALLTST) +
                           SRCTYPE(PNLGRP) +

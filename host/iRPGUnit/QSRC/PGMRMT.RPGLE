@@ -56,6 +56,7 @@ dcl-proc pgmrmt;
     gi_xmlStmf    like(stmf_fl_t) options(*nopass) const;
     gi_xmlType    like(xmlType_t) options(*nopass) const;
     gi_onFailure  like(onFailure_t) options(*nopass) const;
+    gi_logLevel   like(logLevel_t) options(*nopass) const;
   end-pi;
 
   dcl-c SUCCESS 0;
@@ -67,6 +68,7 @@ dcl-proc pgmrmt;
   dcl-s xmlStmf like(stmf_t);
   dcl-s xmlType like(xmlType_t);
   dcl-s onFailure like(gi_onFailure);
+  dcl-s logLevel like(logLevel_t);
 
   dcl-s isSuccess ind;
   dcl-s msg varchar(256);
@@ -89,10 +91,22 @@ dcl-proc pgmrmt;
     onFailure = ON_FAILURE_ABORT;
   endif;
 
+  if (%parms() >= %parmnum(gi_logLevel) and %addr(gi_logLevel) <> *null);
+    logLevel = gi_logLevel;
+  else;
+    logLevel = LOG_LEVEL_DEBUG;
+  endif;
+
+  if (logLevel <> LOG_LEVEL_DEBUG and logLevel <> LOG_LEVEL_INFO
+      and logLevel <> LOG_LEVEL_WARNING and logLevel <> LOG_LEVEL_NONE);
+    go_returnCode = FAILURE;
+    sndEscapeMsgAboveCtlBdy('Invalid log level: ' + %trim(logLevel));
+  endif;
+
   isSuccess = runTestSuite(gi_qUserSpace: gi_qTestSuite: gi_testProcs:
                            gi_order: gi_detail: onFailure: gi_output:
                            gi_libL: gi_qJobD: gi_rclRsc: xmlStmf:
-                           xmlType: msg);
+                           xmlType: msg: logLevel);
 
   if (isSuccess);
     go_returnCode = SUCCESS;

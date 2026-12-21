@@ -30,5 +30,6 @@ dcl-pr fillUserSpace extproc('RMTRUNSRV_fillUserSpace');
   testSuiteName   likeds(object_t) const;
   testSuiteResult likeds(testSuiteResult_t) const;
   isJUnitStyle    ind const;
+  logLevel        like(logLevel_t) options(*nopass) const;
 end-pr;
 

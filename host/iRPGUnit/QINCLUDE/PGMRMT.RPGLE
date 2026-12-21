@@ -37,6 +37,8 @@
 //                                    the stack trace as well as the 'expected' and
 //                                    'actual' test values.
 // @param gi_onFailure  - Mode of how assertions are processed (*ABORT, *CONTINUE)
+// @param gi_logLevel   - Lowest level of the log events written to the user space
+//                        (*DEBUG, *INFO, *WARNING, *NONE). Omitted: *DEBUG.
 ///
 dcl-pr pgmrmt extpgm('PGMRMT');
   go_returnCode int(10);
@@ -52,5 +54,6 @@ dcl-pr pgmrmt extpgm('PGMRMT');
   gi_xmlStmf    like(stmf_fl_t) options(*nopass) const;
   gi_xmlType    like(xmlType_t) options(*nopass) const;
   gi_onFailure  like(onFailure_t) options(*nopass) const;
+  gi_logLevel   like(logLevel_t) options(*nopass) const;
 end-pr;
 

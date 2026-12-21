@@ -32,6 +32,7 @@ ctl-opt NoMain Option(*SrcStmt);
 /copy qinclude,ASSERT
 /copy qinclude,CALLSTACK
 /copy qinclude,CMDRUNLOG
+/copy qinclude,CMDRUNSRV
 /copy qinclude,LIBL
 /copy qinclude,MEMMGR
 /copy qinclude,TYPES_H
@@ -571,6 +572,121 @@ end-proc;
 
 
 //----------------------------------------------------------------------
+// A skipped test case is logged like a failure: name, message and call
+// stack.
+//----------------------------------------------------------------------
+dcl-proc testLogSkipped export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-ds skipEvent likeds(testSkipEvent_t) inz(*likeds);
+  dcl-s r int(10);
+
+  // Setup.
+
+  skipEvent.msg = 'Skipped on purpose';
+  skipEvent.pCallstk = newCallstack('4000');
+
+  // Execution.
+
+  logSkipped('test_skip': skipEvent: 0: 0);
+
+  // Controls.
+
+  assert(g_logWasOpened: 'Log was not opened');
+
+  r = findRow('test_skip - SKIPPED');
+  assert(r > 0: 'Row starting with ''test_skip - SKIPPED'' not found');
+  aEqual(MARGIN + 'Skipped on purpose': %trimr(g_logLine(r+1)));
+  aEqual(MARGIN + '  test_skip (PGM->MOD:4000)': %trimr(g_logLine(r+2)));
+  aEqual(MARGIN + '-----------------------': %trimr(g_logLine(r+3)));
+
+on-exit;
+  MemMgr_dealloc(skipEvent.pCallstk: 'pCallstk');
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// The log messages of the test case are logged in the block of the
+// test case, after the call stack.
+//----------------------------------------------------------------------
+dcl-proc testLogSkippedWithLogMessages export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-ds skipEvent likeds(testSkipEvent_t) inz(*likeds);
+  dcl-ds logEvent likeds(testLogEvent_t) inz(*likeds);
+  dcl-ds testCaseResult likeds(testCaseResult_t) inz;
+  dcl-s r int(10);
+
+  // Setup.
+
+  testCaseResult = initTestResult(TEST_CASE_SKIPPED: 'test_skip');
+
+  logEvent.level = LOG_EVENT_DEBUG;
+  logEvent.assertProc = 'logDebug';
+  logEvent.msg = 'Debug message';
+  logEvent.pCallstk = newCallstack('3700');
+  addLogTestEvent(testCaseResult.hTestEvents: logEvent);
+
+  logEvent.level = LOG_EVENT_INFO;
+  logEvent.assertProc = 'logInfo';
+  logEvent.msg = 'Log message';
+  logEvent.pCallstk = newCallstack('3800');
+  addLogTestEvent(testCaseResult.hTestEvents: logEvent);
+
+  skipEvent.msg = 'Skipped on purpose';
+  skipEvent.pCallstk = newCallstack('4000');
+
+  // Execution: debug messages are below log level *INFO.
+
+  setTestCaseLogEvents(testCaseResult.hTestEvents: LOG_LEVEL_INFO);
+  logSkipped('test_skip': skipEvent: 0: 0);
+
+  // Controls.
+
+  r = findRow('test_skip - SKIPPED');
+  assert(r > 0: 'Row starting with ''test_skip - SKIPPED'' not found');
+  aEqual(MARGIN + '  test_skip (PGM->MOD:4000)': %trimr(g_logLine(r+2)));
+  aEqual(MARGIN + '[INFO] Log message (line 3800)': %trimr(g_logLine(r+3)));
+  aEqual(MARGIN + '-----------------------': %trimr(g_logLine(r+4)));
+
+on-exit;
+  MemMgr_dealloc(skipEvent.pCallstk: 'pCallstk');
+  disposeTestResult(testCaseResult);
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// With OUTPUT(*ERROR) a skipped test case is logged only, if there are
+// failures or errors.
+//----------------------------------------------------------------------
+dcl-proc testLogSkippedOutputError export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-ds skipEvent likeds(testSkipEvent_t) inz(*likeds);
+
+  // Setup.
+
+  setLogContext(g_testSrvPgm: DETAIL_BASIC: OUTPUT_ERROR: g_xmlStmfInfo);
+  skipEvent.msg = 'Skipped on purpose';
+
+  // Execution and controls.
+
+  logSkipped('test_skip': skipEvent: 0: 0);
+  assert(not g_logWasOpened: 'Log must not be opened without failures and errors');
+
+  logSkipped('test_skip': skipEvent: 1: 0);
+  assert(g_logWasOpened: 'Log was not opened');
+  assert(findRow('test_skip - SKIPPED') > 0: 'Row ''test_skip - SKIPPED'' not found');
+
+end-proc;
+
+
+//----------------------------------------------------------------------
 // Callstack_get() returns an empty entry for an index below 1, like
 // for an index above the number of entries.
 //----------------------------------------------------------------------
@@ -672,6 +788,30 @@ dcl-proc prtLine export;
   g_logLine(g_logIdx) = line;
 
   sndPlainDbgMsg(%char(g_logIdx) + ': ' + g_logLine(g_logIdx));
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Returns a new call stack with one entry of program PGM and module MOD.
+//----------------------------------------------------------------------
+dcl-proc newCallstack;
+  dcl-pi *n pointer extproc(*dclcase);
+    specNb char(10) const;
+  end-pi;
+
+  dcl-s pCallstk pointer;
+  dcl-ds callstkEnt likeds(callStkEnt_t) inz;
+
+  pCallstk = Callstack_alloc(1: 'pCallstk');
+
+  callstkEnt.qStmt.qPgm.nm = 'PGM';
+  callstkEnt.qStmt.qMod.nm = 'MOD';
+  callstkEnt.qStmt.procNm = 'test_skip';
+  callstkEnt.qStmt.specNb = specNb;
+  Callstack_addEntry(pCallstk: callstkEnt);
+
+  return pCallstk;
 
 end-proc;
 

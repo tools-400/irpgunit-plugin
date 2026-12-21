@@ -1,0 +1,74 @@
+      *=====================================================================*
+      *  iRPGUnit Fixture - skip() and log messages in a Cobol test suite. *
+      *=====================================================================*
+      *  Copyright (c) 2026 iRPGUnit Project Team                           *
+      *  All rights reserved. This program and the accompanying materials   *
+      *  are made available under the terms of the Common Public License    *
+      *  v1.0 which accompanies this distribution, and is available at      *
+      *  http://www.eclipse.org/legal/cpl-v10.html                          *
+      *=====================================================================*
+      *  Tools/400 STRPREPRC instructions:                                  *
+      *   >>PRE-COMPILER<<                                                  *
+      *     >>CRTCMD<<  RUCRTCBL    TSTPGM(&LI/&OB) +                       *
+      *                             SRCFILE(&SL/&SF) SRCMBR(&SM);           *
+      *     >>IMPORTANT<<                                                   *
+      *       >>PARM<< COPTION(*EVENTF);                                    *
+      *       >>PARM<< DBGVIEW(*LIST);                                      *
+      *     >>END-IMPORTANT<<                                               *
+      *     >>EXECUTE<<                                                     *
+      *   >>END-PRE-COMPILER<<                                              *
+      *=====================================================================*
+
+      *=====================================================================*
+      *  Skipped test with a log message.
+      *=====================================================================*
+       PROCESS  NOMONOPRC.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TEST_SKIP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+         Special-Names.
+       Copy CBLLINKAGE Of QINCLUDE.
+      * Terminate Special-Names section , because CBLLINKAGE
+      * does not do that.
+         .
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       TEST_SKIP.
+
+           Call "logInfo" Using By Content "Checking the precondition".
+
+           Call "skip" Using By Content "Skipped in Cobol".
+
+           GOBACK.
+
+       END PROGRAM TEST_SKIP.
+
+      *=====================================================================*
+      *  Successful test with log messages.
+      *=====================================================================*
+       PROCESS  NOMONOPRC.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TEST_LOG.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+         Special-Names.
+       Copy CBLLINKAGE Of QINCLUDE.
+      * Terminate Special-Names section , because CBLLINKAGE
+      * does not do that.
+         .
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       TEST_LOG.
+
+           Call "logDebug" Using By Content "Debug message".
+
+           Call "assert" Using By Content B"1".
+
+           Call "logWarning" Using By Content "Warning message".
+
+           GOBACK.
+
+       END PROGRAM TEST_LOG.

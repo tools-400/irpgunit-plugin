@@ -54,6 +54,15 @@ dcl-pr isRuntimeError ind extproc('ASSERT_isRuntimeError');
 end-pr;
 
 ///
+// Returns *on, if the latest procedure called skip() where it is not
+// allowed (setUp, tearDown, tearDownSuite), and the statement of that
+// call. Reset by clrAssertFailEvt().
+///
+dcl-pr getMisplacedSkip ind extproc('ASSERT_getMisplacedSkip');
+  qSndStmt likeds(qStatement_t);
+end-pr;
+
+///
 // Get the internal assertion event. The actual instance can be one of:
 //   - testSuccessEvent_t
 //   - testFailureEvent_t

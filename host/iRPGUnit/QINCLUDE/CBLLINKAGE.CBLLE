@@ -4,3 +4,11 @@
                        Using All Described
           Linkage Type Is Procedure For "fail"
                        Using All Described
+          Linkage Type Is Procedure For "skip"
+                       Using All Described
+          Linkage Type Is Procedure For "logDebug"
+                       Using All Described
+          Linkage Type Is Procedure For "logInfo"
+                       Using All Described
+          Linkage Type Is Procedure For "logWarning"
+                       Using All Described

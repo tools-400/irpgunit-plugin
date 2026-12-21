@@ -58,6 +58,37 @@ dcl-pr logFailure extproc('CMDRUNLOG_logFailure');
 end-pr;
 
 ///
+// Logs a skipped test case like a failure, also with DETAIL(*BASIC).
+// With OUTPUT(*ERROR) only, if the report is created anyway, because
+// the test suite has failures or errors.
+//
+// @param testnm   - Name of the skipped test procedure
+// @param skip     - Skip event with the message and the call stack
+// @param failures - Number of failures of the test suite
+// @param errors   - Number of errors of the test suite
+///
+dcl-pr logSkipped extproc('CMDRUNLOG_logSkipped');
+  testnm      like(procNm_t) const;
+  skip        likeds(testSkipEvent_t) const;
+  failures    int(10) const;
+  errors      int(10) const;
+end-pr;
+
+///
+// Sets the events of the test case that is logged next. The first
+// block logged for the test case (success, failure, error or skipped)
+// prints its log events before its separator line, one line per event:
+// [INFO] message (line 6). *null: no log events.
+//
+// @param hTestEvents - List of the test case events or *null
+// @param logLevel    - Lowest level of the printed log events
+///
+dcl-pr setTestCaseLogEvents extproc('CMDRUNLOG_setTestCaseLogEvents');
+  hTestEvents pointer const;
+  logLevel    like(logLevel_t) const;
+end-pr;
+
+///
 // Logs a successful test completion with assertion count summary.
 // Records when a test procedure completes successfully with all
 // assertions passing as expected.

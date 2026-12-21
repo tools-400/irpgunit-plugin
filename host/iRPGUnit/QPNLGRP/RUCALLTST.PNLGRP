@@ -77,6 +77,26 @@ is :HP2.Failure:EHP2., if an assertion fails, otherwise :HP2.Success:EHP2..
 :eparml.
 :ehelp.
 .*
+:help name='RUCALLTST/LOGLEVEL' WIDTH=64.
+Log level (LOGLEVEL) - Help
+:xh3.Log level (LOGLEVEL)
+:p.
+Specifies the lowest level of the log messages that are written
+to the report and the XML output file. The log messages are added
+by :HP2.logDebug():EHP2., :HP2.logInfo():EHP2. and :HP2.logWarning():EHP2..
+They have no effect on the outcome of a test case.
+:parml.
+:pt.:pk def.*DEBUG:epk.
+:pd.All log messages are written.
+:pt.*INFO
+:pd.Log messages of the levels info and warning are written.
+:pt.*WARNING
+:pd.Only log messages of the level warning are written.
+:pt.*NONE
+:pd.No log messages are written.
+:eparml.
+:ehelp.
+.*
 :help name='RUCALLTST/DETAIL' WIDTH=64.
 Report detail (DETAIL) - Help
 :xh3.Report detail (DETAIL)
@@ -259,6 +279,10 @@ This option was added for VS Code.
 extension.
 :p.
 This option was added for VS Code.
+:pt.*VSCODE2
+:pd.Like *VSCODE1, plus skipped test cases and log messages. This type
+is for versions of the VS Code :HP2.IBM i Testing:EHP2. extension
+that support them.
 :eparml.
 :ehelp.
 .*

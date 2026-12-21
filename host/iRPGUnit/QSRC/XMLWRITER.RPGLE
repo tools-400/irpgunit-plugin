@@ -52,6 +52,7 @@ dcl-c UTF8_END_CDATA u'005D005D003E';
 dcl-c XML_OUTCOME_SUCCESS 'Success';
 dcl-c XML_OUTCOME_FAILURE 'Failure';
 dcl-c XML_OUTCOME_ERROR 'Error';
+dcl-c XML_OUTCOME_SKIPPED 'Skipped';
 
 dcl-c TAB '  ';
 
@@ -72,6 +73,7 @@ dcl-proc writeXmlFile export;
     xmlType         like(xmlType_t) const;
     onFailure       like(onFailure_t) const;
     isJUnitStyle    ind const;
+    logLevel        like(logLevel_t) options(*nopass) const;
   end-pi;
 
   dcl-s rc int(10);
@@ -83,6 +85,11 @@ dcl-proc writeXmlFile export;
   g_xmlWriter.xmlType = xmlType;
   g_xmlWriter.onFailure = onFailure;
   g_xmlWriter.isJUnitStyle = isJUnitStyle;
+  if (%parms() >= %parmnum(logLevel));
+    g_xmlWriter.logLevel = logLevel;
+  else;
+    g_xmlWriter.logLevel = LOG_LEVEL_DEBUG;
+  endif;
   g_xmlWriter.isPrettyPrint = *on;
   g_xmlWriter.indLvl = 0;
   g_hFile = -1;
@@ -97,7 +104,8 @@ dcl-proc writeXmlFile export;
     Jenkins_writeTestCases(testSuite: testSuiteName: testSuiteResult);
   when (g_xmlWriter.xmlType = XML_JENKINS_TYPE_2);
     Jenkins_writeTestCases(testSuite: testSuiteName: testSuiteResult);
-  when (g_xmlWriter.xmlType = XML_TYPE_VSCODE_1);
+  when (g_xmlWriter.xmlType = XML_TYPE_VSCODE_1
+        or g_xmlWriter.xmlType = XML_TYPE_VSCODE_2);
     VSCode_writeTestCases(testSuite: testSuiteName: testSuiteResult);
   other;
     sndEscapeMsgAboveCtlBdy('Invalid XML type: ' + %trim(xmlType));
@@ -188,8 +196,14 @@ dcl-proc writeHeader;
 
   text = '<?xml version="1.0" encoding="UTF-8" ?>' + newLine() +
          '<testsuite errors="' + %char(result.errorCnt) + '"' +
-         ' failures="' + %char(result.failureCnt) + '"' +
-         ' hostname="' + getServerName() + '"' +
+         ' failures="' + %char(result.failureCnt) + '"';
+
+  // *VSCODE1 stays unchanged for old versions of the VS Code extension.
+  if (g_xmlWriter.xmlType <> XML_TYPE_VSCODE_1);
+    text += ' skipped="' + %char(result.skippedCnt) + '"';
+  endif;
+
+  text += ' hostname="' + getServerName() + '"' +
          ' id="0"' +
          ' name="' + %trimr(resolvedObject.lib) + '/' + %trimr(resolvedObject.nm) + '"' +
          ' tests="' + %char(testSuite.testCasesCnt) + '">' + newLine();
@@ -235,6 +249,9 @@ dcl-proc writeProperties;
   writeProperty('irpgunit.version': RPGUNIT_VERSION);
   writeProperty('output.type': %trim(g_xmlWriter.xmlType));
   writeProperty('onFailure': %trim(g_xmlWriter.onFailure));
+  if (g_xmlWriter.xmlType = XML_TYPE_VSCODE_2);
+    writeProperty('logLevel': %trim(g_xmlWriter.logLevel));
+  endif;
 
   text = indent() + '</properties>' + newLine();
   appendToXmlFile(text);
@@ -320,6 +337,12 @@ dcl-proc writeTestCaseEventXml export;
     text = '</failure>' + newLine();
     appendToXmlFile(text);
 
+  when (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
+
+    text += indent() + '<skipped message="'
+            + escapeXml(%trimr(abstractTestEvent.skip.msg)) + '"/>' + newLine();
+    appendToXmlFile(text);
+
   endsl;
 
 on-exit;
@@ -358,6 +381,10 @@ dcl-proc getAssertProcName export;
     assertProcName = abstractTestEvent.success.assertProc;
   when (abstractTestEvent.outcome = TEST_CASE_FAILURE);
     assertProcName = abstractTestEvent.failure.assertProc;
+  when (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
+    assertProcName = abstractTestEvent.skip.assertProc;
+  when (abstractTestEvent.outcome = TEST_EVENT_LOG);
+    assertProcName = abstractTestEvent.log.assertProc;
   other;
     assertProcName = '';
   endsl;
@@ -383,6 +410,8 @@ dcl-proc outcomeToXml export;
     xmlOutcome = XML_OUTCOME_FAILURE;
   when (outcome = TEST_CASE_ERROR);
     xmlOutcome = XML_OUTCOME_ERROR;
+  when (outcome = TEST_CASE_SKIPPED);
+    xmlOutcome = XML_OUTCOME_SKIPPED;
   other;
     sndEscapeMsgAboveCtlBdy('Unexpected ''outcome'': ' + outcome);
   endsl;

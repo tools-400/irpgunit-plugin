@@ -39,12 +39,17 @@
 //                            *JENKINS1 - Legacy type.
 //                            *JENKINS2 - Extended type with 'expected' and 'actual' values.
 //                            *VSCODE1  - Output type for VS Code.
+//                            *VSCODE2  - *VSCODE1 plus skipped test cases
+//                                        and log events.
 // @param onFailure       - Specifies the behavior on failed assertions. The possible values are:
 //                            *ABORT    - Aborts on a failed assertion.
 //                            *CONTINUE - Continues after a failed assertion.
 // @param isJUnitStyle    - Specifies whether the test case fails on the first
 //                          failed assertion. Fails on the first failed assertion
 //                          if set to *on, otherwise continues.
+// @param logLevel        - Optional. Lowest level of the log events that are
+//                          written (*DEBUG, *INFO, *WARNING, *NONE).
+//                          Default: *DEBUG.
 ///
 
 dcl-pr writeXmlFile extproc('XMLWRITER_writeXmlFile');
@@ -55,6 +60,7 @@ dcl-pr writeXmlFile extproc('XMLWRITER_writeXmlFile');
   xmlType         like(xmlType_t) const;
   onFailure       like(onFailure_t) const;
   isJUnitStyle    ind const;
+  logLevel        like(logLevel_t) options(*nopass) const;
 end-pr;
 
 // ==========================================================================
@@ -74,6 +80,7 @@ dcl-ds xmlWriter_t qualified template;
   xmlType       like(xmlType_t);
   onFailure     like(onFailure_t);
   isJUnitStyle  ind;
+  logLevel      like(logLevel_t);
   isPrettyPrint ind;
   indLvl        int(10);
 end-ds;

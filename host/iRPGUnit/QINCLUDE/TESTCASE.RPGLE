@@ -163,6 +163,93 @@ dcl-pr fail extproc('fail') opdesc;
 end-pr;
 
 ///
+// Skip
+//
+// Cobol enabled.
+//
+// Skips the current test and appends the specified 'message' to the
+// test report. The test procedure ends at once, like with fail(). The
+// escape message cannot be caught by the test procedure.
+//
+// Allowed in test procedures and in setUpSuite(). In setUpSuite() it
+// skips all tests of the test suite. In setUp(), tearDown() and
+// tearDownSuite() it is an error.
+//
+// Example:
+//   if (not isFeatureAvailable());
+//     skip( 'Feature is not available on this system' );
+//   endif;
+//
+// @param msg - Message
+//
+// @throws CPF9897 {msg}, e.g. 'Feature is not available on this system'
+///
+dcl-pr skip extproc('skip') opdesc;
+ /if defined(RPGUNIT_INTERNAL)
+  msg        like(OldMsg_t) options(*nopass) const;
+ /else
+  msg        varchar(16384) options(*varsize: *nopass) const;
+ /endif
+end-pr;
+
+///
+// Log Debug
+//
+// Cobol enabled.
+//
+// Adds a log message of level 'debug' to the test report. Has no
+// effect on the outcome of the test. Allowed in all procedures of a
+// test suite.
+//
+// @param msg - Message
+///
+dcl-pr logDebug extproc('logDebug') opdesc;
+ /if defined(RPGUNIT_INTERNAL)
+  msg        like(OldMsg_t) const;
+ /else
+  msg        varchar(16384) options(*varsize) const;
+ /endif
+end-pr;
+
+///
+// Log Info
+//
+// Cobol enabled.
+//
+// Adds a log message of level 'info' to the test report. Has no
+// effect on the outcome of the test. Allowed in all procedures of a
+// test suite.
+//
+// @param msg - Message
+///
+dcl-pr logInfo extproc('logInfo') opdesc;
+ /if defined(RPGUNIT_INTERNAL)
+  msg        like(OldMsg_t) const;
+ /else
+  msg        varchar(16384) options(*varsize) const;
+ /endif
+end-pr;
+
+///
+// Log Warning
+//
+// Cobol enabled.
+//
+// Adds a log message of level 'warning' to the test report. Has no
+// effect on the outcome of the test. Allowed in all procedures of a
+// test suite.
+//
+// @param msg - Message
+///
+dcl-pr logWarning extproc('logWarning') opdesc;
+ /if defined(RPGUNIT_INTERNAL)
+  msg        like(OldMsg_t) const;
+ /else
+  msg        varchar(16384) options(*varsize) const;
+ /endif
+end-pr;
+
+///
 // Get Monitored Message
 //
 // Retrieves the latest *ESCAPE message from the job log. Usually

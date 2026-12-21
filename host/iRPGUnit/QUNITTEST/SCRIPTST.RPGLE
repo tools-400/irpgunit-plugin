@@ -390,6 +390,27 @@ dcl-proc testMKPGMMSGT export;
 end-proc;
 
 
+dcl-proc testMKRMTRUNST export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-c TEST_SUITE 'RMTRUNSRVT';
+
+  // Setup.
+
+  deleteTestSuite(TEST_SUITE);
+
+  // Run.
+
+  executeScript('MKRMTRUNST');
+
+  // Check.
+
+  assert(checkTestSuite(TEST_SUITE): 'Service program ' + TEST_SUITE + ' not found.');
+
+end-proc;
+
+
 dcl-proc testMKRUNT export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
@@ -403,6 +424,27 @@ dcl-proc testMKRUNT export;
   // Run.
 
   executeScript('MKRUNT');
+
+  // Check.
+
+  assert(checkTestSuite(TEST_SUITE): 'Service program ' + TEST_SUITE + ' not found.');
+
+end-proc;
+
+
+dcl-proc testMKSKIPLOGT export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-c TEST_SUITE 'SKIPLOGT';
+
+  // Setup.
+
+  deleteTestSuite(TEST_SUITE);
+
+  // Run.
+
+  executeScript('MKSKIPLOGT');
 
   // Check.
 
@@ -487,6 +529,27 @@ dcl-proc testMKUTILST export;
   // Run.
 
   executeScript('MKUTILST');
+
+  // Check.
+
+  assert(checkTestSuite(TEST_SUITE): 'Service program ' + TEST_SUITE + ' not found.');
+
+end-proc;
+
+
+dcl-proc testMKXMLSTMFT export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-c TEST_SUITE 'XMLSTMFT';
+
+  // Setup.
+
+  deleteTestSuite(TEST_SUITE);
+
+  // Run.
+
+  executeScript('MKXMLSTMFT');
 
   // Check.
 

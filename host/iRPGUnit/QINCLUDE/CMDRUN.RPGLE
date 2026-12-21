@@ -33,6 +33,8 @@
 //                                    the stack trace as well as the 'expected' and
 //                                    'actual' test values.
 // @param gi_onFailure  - Mode of how assertions are processed (*ABORT, *CONTINUE)
+// @param gi_logLevel   - Lowest level of the log events that are written
+//                        (*DEBUG, *INFO, *WARNING, *NONE)
 ///
 dcl-pr cmdrun extpgm('RUCALLTST');
   gi_qTestSuite likeds(object_t) const;
@@ -46,6 +48,7 @@ dcl-pr cmdrun extpgm('RUCALLTST');
   gi_xmlStmf    like(stmf_fl_t) const;
   gi_xmlType    like(xmlType_t) const;
   gi_onFailure  like(onFailure_t) const;
+  gi_logLevel   like(logLevel_t) const;
 end-pr;
 
 /include qinclude,TYPES_H

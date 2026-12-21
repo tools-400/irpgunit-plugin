@@ -93,6 +93,9 @@ dcl-ds g_status qualified;
   hTestEvents         pointer inz;
   procNamePrefix      like(assertProcNm_t) inz;
   isJUnitStyle        ind inz(*on);
+  // skip() called in setUp(), tearDown() or tearDownSuite().
+  isMisplacedSkip     ind inz(*off);
+  misplacedSkipStmt   likeds(qStatement_t) inz;
   // Latest assertion failure event information. Can be blank if no
   // assertion failure event since last assertion.
   abstractTestEvent   likeds(abstractTestEvent_t) inz(*likeds);
@@ -367,6 +370,218 @@ dcl-proc fail export;
 end-proc;
 
 
+//----------------------------------------------------------------------
+// Cobol enabled.
+// Skips the current test and stops it. See prototype.
+//----------------------------------------------------------------------
+dcl-proc skip export;
+  dcl-pi *N opdesc;
+    msg   like(oldMsg_t) options(*nopass) const;
+  end-pi;
+
+  dcl-c p_msg 1;
+
+  dcl-s tMsg varchar(16384);
+  dcl-ds descInf likeds(ceedod_inf_t) inz;
+  dcl-ds strInf likeds(ceegsi_inf_t) inz;
+  dcl-ds fc likeds(fc_t) inz;
+
+  if (%parms() >= p_msg);
+    ceedod(p_msg: descInf.descType: descInf.dataType
+           : descInf.descInf1: descInf.descInf2: descInf.dataLen: fc);
+    ceegsi(p_msg: strInf.dataType
+           : strInf.curLen: strInf.maxLen: fc);
+    tMsg = getValueFromDesc(descInf: strInf: fc: msg: %len(msg));
+  else;
+    tMsg = '';
+  endif;
+
+  doSkip(tMsg: %proc());
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Cobol enabled.
+// Adds a log message of level 'debug'. See prototype.
+//----------------------------------------------------------------------
+dcl-proc logDebug export;
+  dcl-pi *N opdesc;
+    msg   like(oldMsg_t) const;
+  end-pi;
+
+  dcl-c p_msg 1;
+
+  dcl-ds descInf likeds(ceedod_inf_t) inz;
+  dcl-ds strInf likeds(ceegsi_inf_t) inz;
+  dcl-ds fc likeds(fc_t) inz;
+
+  ceedod(p_msg: descInf.descType: descInf.dataType
+         : descInf.descInf1: descInf.descInf2: descInf.dataLen: fc);
+  ceegsi(p_msg: strInf.dataType
+         : strInf.curLen: strInf.maxLen: fc);
+  doLog(LOG_EVENT_DEBUG
+        : getValueFromDesc(descInf: strInf: fc: msg: %len(msg))
+        : %proc());
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Cobol enabled.
+// Adds a log message of level 'info'. See prototype.
+//----------------------------------------------------------------------
+dcl-proc logInfo export;
+  dcl-pi *N opdesc;
+    msg   like(oldMsg_t) const;
+  end-pi;
+
+  dcl-c p_msg 1;
+
+  dcl-ds descInf likeds(ceedod_inf_t) inz;
+  dcl-ds strInf likeds(ceegsi_inf_t) inz;
+  dcl-ds fc likeds(fc_t) inz;
+
+  ceedod(p_msg: descInf.descType: descInf.dataType
+         : descInf.descInf1: descInf.descInf2: descInf.dataLen: fc);
+  ceegsi(p_msg: strInf.dataType
+         : strInf.curLen: strInf.maxLen: fc);
+  doLog(LOG_EVENT_INFO
+        : getValueFromDesc(descInf: strInf: fc: msg: %len(msg))
+        : %proc());
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Cobol enabled.
+// Adds a log message of level 'warning'. See prototype.
+//----------------------------------------------------------------------
+dcl-proc logWarning export;
+  dcl-pi *N opdesc;
+    msg   like(oldMsg_t) const;
+  end-pi;
+
+  dcl-c p_msg 1;
+
+  dcl-ds descInf likeds(ceedod_inf_t) inz;
+  dcl-ds strInf likeds(ceegsi_inf_t) inz;
+  dcl-ds fc likeds(fc_t) inz;
+
+  ceedod(p_msg: descInf.descType: descInf.dataType
+         : descInf.descInf1: descInf.descInf2: descInf.dataLen: fc);
+  ceegsi(p_msg: strInf.dataType
+         : strInf.curLen: strInf.maxLen: fc);
+  doLog(LOG_EVENT_WARNING
+        : getValueFromDesc(descInf: strInf: fc: msg: %len(msg))
+        : %proc());
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Adds a skip event and ends the procedure with an escape message to
+// CMDRUNSRV.runProc(), so that the procedure cannot catch it.
+// A skip() in a procedure, where it is not allowed, adds no event:
+// it is remembered for CMDRUNSRV.runProc(), which reports it as an
+// error with the statement of the call of skip().
+//----------------------------------------------------------------------
+dcl-proc doSkip;
+  dcl-pi *N extproc(*dclcase);
+    msg        varchar(16384) options(*varsize) const;
+    startProc  varchar(256) options(*varsize) const;
+  end-pi;
+
+  dcl-c SKIP_NOT_ALLOWED 'skip() is only allowed in test procedures and setUpSuite';
+
+  dcl-s pCallstk pointer;
+  dcl-s eventIdx int(10);
+  dcl-ds callstkEnt likeds(callStkEnt_t);
+  dcl-ds skipEvent likeds(testSkipEvent_t) inz(*likeds);
+  // Skip event in the list of test events. The escape message
+  // stores its key there, so that CMDRUNSRV.runProc() recognizes it.
+  dcl-ds addedEvent likeds(testSkipEvent_t) based(pAddedEvent);
+
+  pCallstk = getCallStk(startProc);
+
+  if (not isSkipAllowed());
+    callstkEnt = Callstack_getFirst(pCallstk);
+    Callstack_dealloc(pCallstk);
+    g_status.isMisplacedSkip = *on;
+    g_status.misplacedSkipStmt = callstkEnt.qStmt;
+    sndEscapeMsgToProcedure(SKIP_NOT_ALLOWED: TEST_CASE_EXECUTOR);
+    return;
+  endif;
+
+  // No prefix like 'SETUPSUITE.': the event is always named 'skip'.
+  skipEvent.assertProc = startProc;
+  skipEvent.msg = %trimr(msg);
+  skipEvent.pCallstk = pCallstk;
+
+  eventIdx = addSkipTestEvent(g_status.hTestEvents: skipEvent);
+  pAddedEvent = list_get(g_status.hTestEvents: eventIdx - 1);
+
+  g_status.isAssertionError = *on;
+  sndEscapeMsgToProcedure(msg: TEST_CASE_EXECUTOR: addedEvent.escMsgKey);
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Returns *on, if skip() is allowed in the procedure that is running:
+// a test procedure or setUpSuite().
+//----------------------------------------------------------------------
+dcl-proc isSkipAllowed;
+  dcl-pi *N ind extproc(*dclcase);
+  end-pi;
+
+  return (g_status.procNamePrefix = ''
+          or g_status.procNamePrefix = 'SETUPSUITE');
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Adds a log event to the list of test events of the procedure that
+// is running. Has no effect on the outcome of the test.
+//----------------------------------------------------------------------
+dcl-proc doLog;
+  dcl-pi *N extproc(*dclcase);
+    level      char(1) const;
+    msg        varchar(16384) options(*varsize) const;
+    startProc  varchar(256) options(*varsize) const;
+  end-pi;
+
+  dcl-ds logEvent likeds(testLogEvent_t) inz(*likeds);
+
+  // No prefix like 'SETUP.': the event is named like the procedure.
+  logEvent.level = level;
+  logEvent.assertProc = startProc;
+  logEvent.msg = %trimr(msg);
+  logEvent.pCallstk = getCallStk(startProc);
+
+  addLogTestEvent(g_status.hTestEvents: logEvent);
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Returns *on, if the latest procedure called skip() where it is not
+// allowed, and the statement of that call. See prototype.
+// *** internal API, called by CMDRUNSRV.runProc() ***
+//----------------------------------------------------------------------
+dcl-proc getMisplacedSkip export;
+  dcl-pi *N ind;
+    qSndStmt likeds(qStatement_t);
+  end-pi;
+
+  qSndStmt = g_status.misplacedSkipStmt;
+
+  return g_status.isMisplacedSkip;
+
+end-proc;
+
+
 dcl-proc doAssert export;
   dcl-pi *N;
     condition      ind const;
@@ -528,6 +743,8 @@ dcl-proc clrAssertFailEvt export;
 
   g_status.hTestEvents = pAssertEvents;
   g_status.procNamePrefix = procNamePrefix;
+  g_status.isMisplacedSkip = *off;
+  clear g_status.misplacedSkipStmt;
 
   clear g_status.abstractTestEvent;
   g_status.abstractTestEvent.outcome = TEST_CASE_NULL;

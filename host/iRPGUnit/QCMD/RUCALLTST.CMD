@@ -54,7 +54,7 @@
                         DFT(*BASIC)                          +
                         VALUES(*BASIC                        +
                                *ALL)                         +
-                        PROMPT('Report detail' 5)
+                        PROMPT('Report detail' 6)
 
              PARM       KWD(OUTPUT)                          +
                         TYPE(*CHAR)                          +
@@ -64,7 +64,7 @@
                         VALUES(*ALLWAYS                      +
                                *ERROR                        +
                                *NONE)                        +
-                        PROMPT('Create report' 6)
+                        PROMPT('Create report' 7)
 
              PARM       KWD(LIBL)                            +
                         TYPE(*NAME)                          +
@@ -73,7 +73,7 @@
                         DFT(*CURRENT)                        +
                         SNGVAL((*CURRENT)                    +
                                (*JOBD   ))                   +
-                        PROMPT('Libraries for unit test' 7)
+                        PROMPT('Libraries for unit test' 8)
 
              PARM       KWD(JOBD)                            +
                         TYPE(JOBD)                           +
@@ -81,7 +81,7 @@
                         PMTCTL(P_JOBD)                       +
                         SNGVAL(*DFT)                         +
                         DFT(*DFT)                            +
-                        PROMPT('Job description' 8)
+                        PROMPT('Job description' 9)
 
              PARM       KWD(RCLRSC)                          +
                         TYPE(*CHAR)                          +
@@ -91,7 +91,7 @@
                         VALUES(*NO                           +
                                *ALWAYS                       +
                                *ONCE   )                     +
-                        PROMPT('Reclaim resources' 9)
+                        PROMPT('Reclaim resources' 10)
 
              PARM       KWD(XMLSTMF)                         +
                         TYPE(*CHAR)                          +
@@ -99,7 +99,7 @@
                         CASE(*MIXED)                         +
                         DFT(*NONE)                           +
                         SPCVAL((*NONE ''))                   +
-                        PROMPT('XML stream file' 10)
+                        PROMPT('XML stream file' 11)
 
              PARM       KWD(XMLTYPE)                         +
                         TYPE(*CHAR)                          +
@@ -108,8 +108,9 @@
                         DFT(*JENKINS2)                       +
                         VALUES(*JENKINS1                     +
                                *JENKINS2                     +
-                               *VSCODE1)                     +
-                        PROMPT('XML output type' 11)
+                               *VSCODE1                      +
+                               *VSCODE2)                     +
+                        PROMPT('XML output type' 12)
 
              PARM       KWD(ONFAILURE)                       +
                         TYPE(*CHAR)                          +
@@ -119,6 +120,17 @@
                         VALUES(*ABORT                        +
                                *CONTINUE)                    +
                         PROMPT('On failed assertion' 4)
+
+             PARM       KWD(LOGLEVEL)                        +
+                        TYPE(*CHAR)                          +
+                        LEN(10)                              +
+                        RSTD(*YES)                           +
+                        DFT(*DEBUG)                          +
+                        VALUES(*DEBUG                        +
+                               *INFO                         +
+                               *WARNING                      +
+                               *NONE)                        +
+                        PROMPT('Log level' 5)
 
  OBJ:        QUAL       TYPE(*NAME) LEN(10)
              QUAL       TYPE(*NAME) LEN(10) DFT(*LIBL)       +

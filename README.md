@@ -41,7 +41,11 @@ The SQL Precompile PTFs are required for compiling test suites from UTF-8 (Ccsid
 * Displays Unit Test results in a view.
 * Displays Unit Test reports in an editor.
 * Opens failed test programs with a simple mouse click.
-* Test reports as XML files for Jenkins or VS Code.
+* Skipping tests with `skip()`, also all tests of a suite from `setUpSuite`, and log messages with
+  `logDebug()`, `logInfo()` and `logWarning()`, filtered by parameter `LOGLEVEL`.
+* Test reports as XML files for Jenkins or VS Code. In Jenkins reports, `<skipped>` carries the message
+  of `skip()` in the attribute `message`, which `QMISC/JUNIT.XSD`, a copy of the JUnit schema of
+  Jenkins, does not declare.
 
 ## Installation
 

@@ -110,6 +110,7 @@
  executeUnitTest('MKSRCMBRT', 'SRCMBRT')
  executeUnitTest('MKSTMFT', 'STMFT')
  executeUnitTest('MKSTRINGT', 'STRINGT')
+ executeUnitTest('MKSKIPLOGT', 'SKIPLOGT')
  executeUnitTest('MKUTILST', 'TESTUTILST')
  executeUnitTest('MKXMLSTMFT', 'XMLSTMFT')
 

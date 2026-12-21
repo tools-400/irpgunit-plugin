@@ -74,6 +74,8 @@ dcl-proc cmdrunv;
     gi_xmlStmf   like(stmf_fl_t) options(*nopass) const;
     gi_xmlType   like(xmlType_t) options(*nopass) const;
     gi_onFailure like(onFailure_t) options(*nopass) const;
+    // Checked by RSTD(*YES) of the command.
+    gi_logLevel  like(logLevel_t) options(*nopass) const;
   end-pi;
 
   dcl-s xmlStmf like(stmf_t);

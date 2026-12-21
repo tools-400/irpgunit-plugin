@@ -29,6 +29,7 @@
 // @param gi_xmlStmf   - XML stream file path validation
 // @param gi_xmlType   - Specifies the type of the generated XML stream file.
 // @param gi_onFailure - Mode of how assertions are processed (*ABORT, *CONTINUE)
+// @param gi_logLevel  - Lowest level of the written log events (not checked)
 ///
 dcl-pr cmdrunv extpgm('CMDRUNV');
   gi_testSuite likeds(object_t) const;
@@ -42,6 +43,7 @@ dcl-pr cmdrunv extpgm('CMDRUNV');
   gi_xmlStmf   like(stmf_fl_t) options(*nopass) const;
   gi_xmlType   like(xmlType_t) options(*nopass) const;
   gi_onFailure like(onFailure_t) options(*nopass) const;
+  gi_logLevel  like(logLevel_t) options(*nopass) const;
 end-pr;
 
 ///

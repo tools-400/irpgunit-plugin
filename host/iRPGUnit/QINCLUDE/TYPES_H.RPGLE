@@ -105,6 +105,8 @@ dcl-c TIME_UNIT_MILLISECOND 'ms';
 dcl-c XML_JENKINS_TYPE_1 '*JENKINS1';
 dcl-c XML_JENKINS_TYPE_2 '*JENKINS2';
 dcl-c XML_TYPE_VSCODE_1 '*VSCODE1';
+// *VSCODE1 plus skipped test cases and log events (issue 25).
+dcl-c XML_TYPE_VSCODE_2 '*VSCODE2';
 
 dcl-c LABEL_EXPECTED 'expected';
 dcl-c LABEL_ACTUAL 'actual';
@@ -275,6 +277,8 @@ dcl-ds abstractTestEvent_t qualified template;
   failure likeds(testFailureEvent_t) pos(1) inz(*likeds);
   success likeds(testSuccessEvent_t) pos(1) inz(*likeds);
   error   likeds(runtimeErrorEvent_t) pos(1) inz(*likeds);
+  skip    likeds(testSkipEvent_t) pos(1) inz(*likeds);
+  log     likeds(testLogEvent_t) pos(1) inz(*likeds);
 end-ds;
 
 // Assertion Success Event.
@@ -309,12 +313,47 @@ dcl-ds runtimeErrorEvent_t qualified template;
   msg     likeds(msg_t) inz;
 end-ds;
 
+// Skip Event, added by skip(). Always confirmed, because the escape
+// message of skip() cannot be caught by the test procedure.
+dcl-ds testSkipEvent_t qualified template;
+  outcome    like(outcome_t) inz(TEST_CASE_SKIPPED);
+  index      int(10);
+  assertProc like(assertProcNm_t) inz;
+  pCallstk   pointer inz;
+  msg        like(msgText_t) inz;
+  // Key of the escape message of skip().
+  escMsgKey  char(4) inz;
+end-ds;
+
+// Log Event, added by logDebug(), logInfo() and logWarning().
+dcl-ds testLogEvent_t qualified template;
+  outcome    like(outcome_t) inz(TEST_EVENT_LOG);
+  index      int(10);
+  level      char(1) inz; // one of LOG_EVENT_DEBUG | _INFO | _WARNING
+  assertProc like(assertProcNm_t) inz;
+  pCallstk   pointer inz;
+  msg        like(msgText_t) inz;
+end-ds;
+
 dcl-ds testSuiteResult_t qualified;
   assertCnt  int(10);
   errorCnt   int(10);
   failureCnt int(10);
   runsCnt    int(10);
+  skippedCnt int(10);
 end-ds;
+
+// Log level of parameter LOGLEVEL of RUCALLTST and of RUPGMRMT.
+dcl-s logLevel_t char(10) template;
+dcl-c LOG_LEVEL_DEBUG '*DEBUG';
+dcl-c LOG_LEVEL_INFO '*INFO';
+dcl-c LOG_LEVEL_WARNING '*WARNING';
+dcl-c LOG_LEVEL_NONE '*NONE';
+
+// testLogEvent_t.level can have three values.
+dcl-c LOG_EVENT_DEBUG 'D';
+dcl-c LOG_EVENT_INFO 'I';
+dcl-c LOG_EVENT_WARNING 'W';
 
 // User profile name.
 dcl-s usrNm_t char(10) template;
@@ -347,11 +386,15 @@ end-ds;
 
 dcl-c CALL_STACK_INCOMPLETE '*INCOMPLETE';
 
-// testCaseResult_t.outcome can have three values.
+// testCaseResult_t.outcome can have these values.
 dcl-c TEST_CASE_NULL '*';
 dcl-c TEST_CASE_SUCCESS 'S';
 dcl-c TEST_CASE_FAILURE 'F';
 dcl-c TEST_CASE_ERROR 'E';
+dcl-c TEST_CASE_SKIPPED 'K';
+
+// Outcome of a log event; never the outcome of a test case.
+dcl-c TEST_EVENT_LOG 'L';
 
 dcl-c QUOTE '''';
 

@@ -54,6 +54,10 @@ dcl-proc Jenkins_writeTestCases export;
   dcl-ds abstractTestEvent likeds(abstractTestEvent_t) based(pAbstractTestEvent);
 
   dcl-s isSuccessEvent ind;
+  // *on, until the first <testcase> of a test case is written. It gets
+  // the log events of the test case.
+  dcl-s isFirstTestCase ind;
+  dcl-s isErrorWritten ind;
 
   g_xmlWriter.indLvl += 1;
 
@@ -65,6 +69,8 @@ dcl-proc Jenkins_writeTestCases export;
     execTimeSecs = getReportExecTimeSecs(testCaseResult);
 
     isSuccessEvent = *off;
+    isFirstTestCase = *on;
+    isErrorWritten = *off;
 
     list_resetIteration(testCaseResult.hTestEvents);
     pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
@@ -77,8 +83,29 @@ dcl-proc Jenkins_writeTestCases export;
         leave;
       endif;
 
+      // Log events go into <system-out>, see Jenkins_writeTestCase().
+      if (abstractTestEvent.outcome = TEST_EVENT_LOG);
+        pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
+        iter;
+      endif;
+
+      // All error events of a test case are written to the first
+      // <testcase> with an error, also with ONFAILURE(*CONTINUE).
+      if (abstractTestEvent.outcome = TEST_CASE_ERROR and isErrorWritten);
+        pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
+        iter;
+      endif;
+
       if (abstractTestEvent.outcome = TEST_CASE_FAILURE
           and not abstractTestEvent.failure.isConfirmed);
+        pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
+        iter;
+      endif;
+
+      // A skip event is a <testcase> of its own only in a skipped test
+      // case, not after a failure or with an error, e.g. in tearDown.
+      if (abstractTestEvent.outcome = TEST_CASE_SKIPPED
+          and testCaseResult.outcome <> TEST_CASE_SKIPPED);
         pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
         iter;
       endif;
@@ -95,10 +122,17 @@ dcl-proc Jenkins_writeTestCases export;
                             : getReportNumAsserts(testCaseResult)
                             : testSuiteName
                             : execTimeSecs
-                            : abstractTestEvent);
+                            : abstractTestEvent
+                            : testCaseResult
+                            : isFirstTestCase);
+      isFirstTestCase = *off;
 
       if (abstractTestEvent.outcome = TEST_CASE_SUCCESS);
         isSuccessEvent = *on;
+      endif;
+
+      if (abstractTestEvent.outcome = TEST_CASE_ERROR);
+        isErrorWritten = *on;
       endif;
 
       pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
@@ -116,7 +150,9 @@ dcl-proc Jenkins_writeTestCases export;
                             : testCaseResult.assertCnt
                             : testSuiteName
                             : execTimeSecs
-                            : *omit);
+                            : *omit
+                            : testCaseResult
+                            : isFirstTestCase);
     endif;
     // ----------------------------------------------------------
 
@@ -130,7 +166,10 @@ end-proc;
 
 //----------------------------------------------------------------------
 // Writes a <testcase> element. The element has no child element,
-// if no test case event is passed.
+// if no test case event is passed. An error event brings all error
+// events of the test case. With isWriteLog = *on the element gets the
+// log events of the test case in <system-out>.
+// Uses list_get(), because the caller iterates the test case events.
 //----------------------------------------------------------------------
 dcl-proc Jenkins_writeTestCase;
   dcl-pi *n extproc(*dclcase);
@@ -139,9 +178,13 @@ dcl-proc Jenkins_writeTestCase;
     testSuiteName     likeds(Object_t) const;
     execTimeSecs      like(execTimeSecs_t) const;
     abstractTestEvent likeds(abstractTestEvent_t) const options(*omit);
+    testCaseResult    likeds(testCaseResult_t) const;
+    isWriteLog        ind const;
   end-pi;
 
   dcl-s text like(xmlBufferLarge_t);
+  dcl-ds testEvent likeds(abstractTestEvent_t) based(pTestEvent);
+  dcl-s i int(10);
 
   text = indent() + '<testcase name="' + testCaseName + '"';
   text += ' assertions="' + %char(numAsserts) + '"';
@@ -152,12 +195,68 @@ dcl-proc Jenkins_writeTestCase;
   appendToXmlFile(text);
 
   if (%addr(abstractTestEvent) <> *null);
-    writeTestCaseEventXml(abstractTestEvent);
+    if (abstractTestEvent.outcome = TEST_CASE_ERROR);
+      for i = 1 to list_size(testCaseResult.hTestEvents);
+        pTestEvent = list_get(testCaseResult.hTestEvents: i - 1);
+        if (testEvent.outcome = TEST_CASE_ERROR);
+          writeTestCaseEventXml(testEvent);
+        endif;
+      endfor;
+    else;
+      writeTestCaseEventXml(abstractTestEvent);
+    endif;
+  endif;
+
+  if (isWriteLog);
+    Jenkins_writeSystemOut(testCaseResult);
   endif;
 
   // close <testcase> element
   text = indent() + '</testcase>' + newLine();
   appendToXmlFile(text);
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Writes the log events of a test case into a <system-out> element,
+// one line per event: [INFO] message (line 6). Writes nothing, if no
+// log event is written with the LOGLEVEL.
+//----------------------------------------------------------------------
+dcl-proc Jenkins_writeSystemOut;
+  dcl-pi *n extproc(*dclcase);
+    testCaseResult likeds(testCaseResult_t) const;
+  end-pi;
+
+  dcl-ds testEvent likeds(abstractTestEvent_t) based(pTestEvent);
+  dcl-s text like(xmlBufferLarge_t);
+  dcl-s numLines int(10);
+  dcl-s i int(10);
+
+  g_xmlWriter.indLvl += 1;
+
+  numLines = 0;
+  for i = 1 to list_size(testCaseResult.hTestEvents);
+    pTestEvent = list_get(testCaseResult.hTestEvents: i - 1);
+    if (testEvent.outcome = TEST_EVENT_LOG
+        and isLogEventWritten(testEvent.log.level: g_xmlWriter.logLevel));
+      if (numLines = 0);
+        text = indent() + '<system-out>';
+      else;
+        text = CRLF;
+      endif;
+      text += escapeXml(fmtLogEventLine(testEvent.log));
+      appendToXmlFile(text);
+      numLines += 1;
+    endif;
+  endfor;
+
+  if (numLines > 0);
+    text = '</system-out>' + newLine();
+    appendToXmlFile(text);
+  endif;
+
+on-exit;
+  g_xmlWriter.indLvl -= 1;
 
 end-proc;
 

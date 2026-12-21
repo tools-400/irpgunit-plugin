@@ -27,6 +27,7 @@ ctl-opt decedit('0.') nomain;
 
 /include qinclude,ERRORCODE
 /include qinclude,CALLSTACK
+/include qinclude,CMDRUNSRV
 /include qinclude,IFSIO_H
 /include qinclude,JENKINS
 /include qinclude,TYPES_H
@@ -53,6 +54,7 @@ dcl-proc VSCode_writeTestCases export;
   dcl-s text like(xmlBuffer_t);
   dcl-s execTime like(execTimeMSecs_t);
   dcl-s execTimeUnit like(execTimeUnit_t);
+  dcl-s outcome like(outcome_t);
 
   g_xmlWriter.indLvl += 1;
 
@@ -64,9 +66,15 @@ dcl-proc VSCode_writeTestCases export;
     execTime = testCaseResult.execTimeMSecs;
     execTimeUnit = TIME_UNIT_MILLISECOND;
 
+    // *VSCODE1 does not know 'Skipped'.
+    outcome = testCaseResult.outcome;
+    if (outcome = TEST_CASE_SKIPPED and g_xmlWriter.xmlType = XML_TYPE_VSCODE_1);
+      outcome = TEST_CASE_SUCCESS;
+    endif;
+
     // open <testcase> element
     text = indent() + '<testcase';
-    text += ' outcome="' + outcomeToXml(testCaseResult.outcome) + '"';
+    text += ' outcome="' + outcomeToXml(outcome) + '"';
     text += ' classname="' + %trimr(testSuiteName.nm) + '"'; // TODO: should look which module
                                                              // exports this testcase
     text += ' name="' + getTestCaseName(testCaseResult) + '"';
@@ -129,6 +137,20 @@ dcl-proc VSCode_writeTestCaseEvent;
   when (abstractTestEvent.outcome = TEST_CASE_FAILURE);
     VSCode_appendTestCaseFailure(abstractTestEvent.failure);
 
+  when (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
+    if (g_xmlWriter.xmlType = XML_TYPE_VSCODE_1);
+      VSCode_appendSkipAsSuccess(abstractTestEvent.skip);
+    else;
+      VSCode_appendTestCaseSkipped(abstractTestEvent.skip);
+    endif;
+
+  when (abstractTestEvent.outcome = TEST_EVENT_LOG);
+    // Not in *VSCODE1. Otherwise as LOGLEVEL says.
+    if (g_xmlWriter.xmlType <> XML_TYPE_VSCODE_1
+        and isLogEventWritten(abstractTestEvent.log.level: g_xmlWriter.logLevel));
+      VSCode_appendLogMessage(abstractTestEvent.log);
+    endif;
+
   endsl;
 
 on-exit;
@@ -159,6 +181,90 @@ dcl-proc VSCode_appendTestCaseSuccess;
   VSCode_writeLogValue(LABEL_EXPECTED: testSuccessEvent.logExpected);
 
   text = indent() + endXmlElement('success') + newLine();
+  appendToXmlFile(text);
+
+end-proc;
+
+// --------------------------------------------------------
+// Writes a skip event of *VSCODE1 as 'success' element with an
+// empty 'expected' value, as for assert().
+// --------------------------------------------------------
+dcl-proc VSCode_appendSkipAsSuccess;
+  dcl-pi *n extproc(*dclcase);
+    testSkipEvent likeds(testSkipEvent_t) const;
+  end-pi;
+
+  dcl-ds callstkEnt likeds(callstkEnt_t) inz;
+  dcl-ds emptyLogValue likeds(logValue_t) inz(*likeds);
+  dcl-s text like(xmlBuffer_t);
+
+  callstkEnt = Callstack_getFirst(testSkipEvent.pCallstk);
+  emptyLogValue.type = DT_UNDEFINED;
+
+  text = indent() + '<success';
+  text += ' line="' + %trim(callstkEnt.qStmt.specNb) + '"';
+  text += ' name="' + testSkipEvent.assertProc + '"';
+  text += '>' + newLine();
+  appendToXmlFile(text);
+
+  VSCode_writeLogValue(LABEL_EXPECTED: emptyLogValue);
+
+  text = indent() + endXmlElement('success') + newLine();
+  appendToXmlFile(text);
+
+end-proc;
+
+// --------------------------------------------------------
+// Writes a test case 'skipped' element (*VSCODE2).
+// --------------------------------------------------------
+dcl-proc VSCode_appendTestCaseSkipped;
+  dcl-pi *n extproc(*dclcase);
+    testSkipEvent likeds(testSkipEvent_t) const;
+  end-pi;
+
+  dcl-ds callstkEnt likeds(callstkEnt_t) inz;
+  dcl-s text like(xmlBuffer_t);
+
+  callstkEnt = Callstack_getFirst(testSkipEvent.pCallstk);
+
+  text = indent() + '<skipped';
+  text += ' line="' + %trim(callstkEnt.qStmt.specNb) + '"';
+  text += ' name="' + testSkipEvent.assertProc + '"';
+  text += ' message="' + escapeXml(%trimr(testSkipEvent.msg)) + '"';
+  text += '/>' + newLine();
+  appendToXmlFile(text);
+
+end-proc;
+
+// --------------------------------------------------------
+// Writes a test case 'logMessage' element (*VSCODE2).
+// --------------------------------------------------------
+dcl-proc VSCode_appendLogMessage;
+  dcl-pi *n extproc(*dclcase);
+    testLogEvent likeds(testLogEvent_t) const;
+  end-pi;
+
+  dcl-ds callstkEnt likeds(callstkEnt_t) inz;
+  dcl-s text like(xmlBuffer_t);
+  dcl-s level varchar(10);
+
+  callstkEnt = Callstack_getFirst(testLogEvent.pCallstk);
+
+  select;
+  when (testLogEvent.level = LOG_EVENT_DEBUG);
+    level = 'debug';
+  when (testLogEvent.level = LOG_EVENT_WARNING);
+    level = 'warning';
+  other;
+    level = 'info';
+  endsl;
+
+  text = indent() + '<logMessage';
+  text += ' line="' + %trim(callstkEnt.qStmt.specNb) + '"';
+  text += ' level="' + level + '"';
+  text += ' name="' + testLogEvent.assertProc + '"';
+  text += ' message="' + escapeXml(%trimr(testLogEvent.msg)) + '"';
+  text += '/>' + newLine();
   appendToXmlFile(text);
 
 end-proc;

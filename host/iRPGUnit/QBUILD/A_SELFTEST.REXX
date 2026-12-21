@@ -118,6 +118,7 @@
  createUnitTest(prdLib, bndDir, 'STMFT', dbgView)
  createUnitTest(prdLib, bndDir, 'STRINGT', dbgView)
  createHelperPgm(prdLib, bndDir, 'STRINGTFMT', dbgView)
+ createUnitTest(prdLib, bndDir, 'SKIPLOGT', dbgView)
  createUnitTest(prdLib, bndDir, 'TESTUTILST', dbgView)
  createUnitTest(prdLib, bndDir, 'XMLSTMFT', dbgView)
 
@@ -145,6 +146,7 @@
  runUnitTest(prdLib, 'SRCMBRT')
  runUnitTest(prdLib, 'STMFT')
  runUnitTest(prdLib, 'STRINGT')
+ runUnitTest(prdLib, 'SKIPLOGT')
  runUnitTest(prdLib, 'TESTUTILST')
  runUnitTest(prdLib, 'XMLSTMFT')
 

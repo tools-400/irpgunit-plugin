@@ -34,10 +34,12 @@ ctl-opt nomain;
 
 /include qinclude,CALLSTACK
 /include qinclude,CMDRUNPRT
+/include qinclude,CMDRUNSRV
 /include qinclude,TYPES_H
 /include qinclude,STRING
 /include qinclude,VERSION
 /include qinclude,OSVERSION
+/include qllist,llist_h
 
 //----------------------------------------------------------------------
 //   Constants
@@ -71,6 +73,9 @@ dcl-ds g_liblData likeds(liblData_t) inz;
 // Append 'truncated' information message.
 dcl-s g_isLogTruncatedMessage ind inz(*off);
 dcl-s g_truncatedMessageLength int(10);
+// Events of the test case logged next, see setTestCaseLogEvents().
+dcl-s g_hLogEvents pointer inz(*null);
+dcl-s g_logLevel like(logLevel_t) inz(LOG_LEVEL_DEBUG);
 
 //---------------------------------------------------------------------
 //   Program Status Data Structure
@@ -153,6 +158,8 @@ dcl-proc logError export;
     logStackEntry( excpMsgInfo.qSndStmt );
   endif;
 
+  logTestCaseLogEvents();
+
   prtLine( getLeftMargin() + LINE_SEPARATOR );
   lineFeed();
 
@@ -198,8 +205,98 @@ dcl-proc logFailure export;
   logValue(LABEL_ACTUAL: testFailureEvent.logActual);
   logTruncated(testFailureEvent.logExpected: testFailureEvent.logActual);
 
+  logTestCaseLogEvents();
+
   prtLine(getLeftMargin() + LINE_SEPARATOR);
   lineFeed();
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Log a skipped test case. See prototype.
+//----------------------------------------------------------------------
+dcl-proc logSkipped export;
+  dcl-pi *N;
+    testNm        like(procNm_t) const;
+    testSkipEvent likeds(testSkipEvent_t) const;
+    failures      int(10) const;
+    errors        int(10) const;
+  end-pi;
+
+  dcl-ds callstkEnt likeds(callStkEnt_t) inz;
+
+  if (g_output = OUTPUT_NONE);
+    return;
+  endif;
+
+  // Like logCompMsg(): no report without failures and errors.
+  if (g_output = OUTPUT_ERROR and (failures + errors = 0));
+    return;
+  endif;
+
+  initPrinter();
+  logHeader(g_srvPgm);
+
+  logRawLine(%trimr(testNm) + SEPARATOR + 'SKIPPED');
+
+  logRawLine(testSkipEvent.msg);
+
+  if (testSkipEvent.pCallstk <> *null);
+    Callstack_resetIteration(testSkipEvent.pCallstk);
+    dow (Callstack_getNext(testSkipEvent.pCallstk: callstkEnt));
+      logStackEntry(callStkEnt.qStmt);
+    enddo;
+  endif;
+
+  logTestCaseLogEvents();
+
+  prtLine(getLeftMargin() + LINE_SEPARATOR);
+  lineFeed();
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Set the events of the test case logged next. See prototype.
+//----------------------------------------------------------------------
+dcl-proc setTestCaseLogEvents export;
+  dcl-pi *N;
+    hTestEvents pointer const;
+    logLevel    like(logLevel_t) const;
+  end-pi;
+
+  g_hLogEvents = hTestEvents;
+  g_logLevel = logLevel;
+
+end-proc;
+
+
+//----------------------------------------------------------------------
+// Prints the log events set by setTestCaseLogEvents() and forgets them,
+// so that only the first block of a test case prints them. Uses
+// list_get(), because the caller iterates the test case events.
+//----------------------------------------------------------------------
+dcl-proc logTestCaseLogEvents;
+  dcl-pi *N extproc(*dclcase);
+  end-pi;
+
+  dcl-ds testEvent likeds(abstractTestEvent_t) based(pTestEvent);
+  dcl-s i int(10);
+
+  if (g_hLogEvents = *null);
+    return;
+  endif;
+
+  for i = 1 to list_size(g_hLogEvents);
+    pTestEvent = list_get(g_hLogEvents: i - 1);
+    if (testEvent.outcome = TEST_EVENT_LOG
+        and isLogEventWritten(testEvent.log.level: g_logLevel));
+      logRawLine(fmtLogEventLine(testEvent.log));
+    endif;
+  endfor;
+
+  g_hLogEvents = *null;
 
 end-proc;
 
@@ -469,6 +566,7 @@ dcl-proc logSuccess export;
   endif;
 
   logRawLine( INDENT + %char(assertionCnt) + ' assertions' );
+  logTestCaseLogEvents();
   logRawLine( LINE_SEPARATOR );
   lineFeed();
 

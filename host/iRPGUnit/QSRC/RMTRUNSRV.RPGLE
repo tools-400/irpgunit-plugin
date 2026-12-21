@@ -51,7 +51,18 @@ dcl-c version_5 5;
 // User space version number 6. Introduced 13.12.2025.
 // Added option for processing all assertions. Added
 // assertion events as children of test cases.
+// @ignore-unused
 dcl-c version_6 6;
+
+// Version 7 (issue 25):
+//  - header: numSkipped
+//  - a skipped test case has the outcome TEST_CASE_SKIPPED
+//  - the event of skip() has the outcome TEST_CASE_SKIPPED, the events of
+//    logDebug(), logInfo() and logWarning() have the outcome TEST_EVENT_LOG
+//    and their level in 'logLevel'
+//  - 'lenEntry' of test case and test case event renamed 'reserved_0',
+//    always 0: the int(5) field overflowed above 32767 bytes (MCH1210)
+dcl-c version_7 7;
 
 //-------------------------------------------------------------------------
 // Prototypes
@@ -101,13 +112,15 @@ dcl-ds tmpl_testSuite len(256) qualified template;
   typeOfSrc         char(10);
   offsSrcStmf       int(10);
   lenSrcStmf        int(10);
-  reserved_1        char(102);
+  // added for version 7 (issue 25); blank in version 6
+  numSkipped        int(10);
+  reserved_1        char(98);
 end-ds;
 
 dcl-ds tmpl_testCase_v6 len(38) qualified template;
   offsNextEntry          int(10);
   seqNbr                 int(10);
-  lenEntry               int(5);
+  reserved_0             int(5); // 'lenEntry' up to version 6, now always 0
   outcome                char(1);
   reserved_1             char(1);
   numAsserts             int(10);
@@ -120,8 +133,8 @@ end-ds;
 
 dcl-ds tmpl_testCaseEvent_v6 len(46) qualified template;
   outcome          char(1);
-  reserved_2       char(1);
-  lenEntry         int(5);
+  logLevel         char(1); // version 7: 'D', 'I', 'W' of a log event
+  reserved_0       int(5);  // 'lenEntry' up to version 6, now always 0
   offsNextEntry    int(10);
   offsAssertProcNm int(10);
   lenAssertProcNm  int(5);
@@ -185,9 +198,18 @@ dcl-ds tmpl_receiver_v5 likeds(tmpl_sender_v5) template;
 // Module Status
 //-------------------------------------------------------------------------
 dcl-ds g_status qualified;
-  version      int(10) inz(version_6);
+  version      int(10) inz(version_7);
   isJUnitStyle Ind;
+  logLevel     like(logLevel_t) inz(LOG_LEVEL_DEBUG);
 end-ds;
+
+// Change User Space Attributes
+dcl-pr QUSCUSAT extpgm('QUSCUSAT');
+  rtnLib    char(10);
+  qUsrSpc   likeds(object_t) const;
+  attr      char(16) const;
+  errorCode likeds(errorCode_t);
+end-pr;
 
 // ==========================================================================
 //  Fill user space, all versions.
@@ -199,6 +221,7 @@ dcl-proc fillUserSpace export;
     testSuiteName   likeds(object_t) const;
     testSuiteResult likeds(testSuiteResult_t) const;
     isJUnitStyle    ind const;
+    logLevel        like(logLevel_t) options(*nopass) const; // Default: *DEBUG
   end-pi;
 
   dcl-s usPtr pointer;
@@ -213,6 +236,14 @@ dcl-proc fillUserSpace export;
   dcl-s lenTestCaseEntry int(10);
 
   g_status.isJUnitStyle = isJUnitStyle;
+
+  if (%parms() >= %parmnum(logLevel));
+    g_status.logLevel = logLevel;
+  else;
+    g_status.logLevel = LOG_LEVEL_DEBUG;
+  endif;
+
+  setAutoExtendible(userSpace);
 
   clear errorCode;
   errorCode.bytPrv = 0;
@@ -270,6 +301,7 @@ dcl-proc fillUserSpace export;
 
   header.numTestCasesRtn = 0;
   header.reserved_1 = *blank;
+  header.numSkipped = testSuiteResult.skippedCnt;
 
   offsCurrentTestCase = header.offsFirstTestCase;
 
@@ -290,6 +322,29 @@ dcl-proc fillUserSpace export;
 end-proc;
 
 // ==========================================================================
+//  Makes the user space automatically extendible, because the caller may
+//  have created it too small, e.g. the plug-in with 512 KB. Errors are
+//  ignored: then the user space keeps its attributes.
+// ==========================================================================
+dcl-proc setAutoExtendible;
+  dcl-pi *N extproc(*dclcase);
+    userSpace likeds(object_t) const;
+  end-pi;
+
+  dcl-ds attr len(16) qualified;
+    numRec int(10) inz(1);
+    key    int(10) inz(3); // automatic extendibility
+    len    int(10) inz(1);
+    data   char(1) inz('1');
+  end-ds;
+  dcl-s rtnLib char(10);
+  dcl-ds errorCode likeds(errorCode_t) inz(*likeds);
+
+  QUSCUSAT(rtnLib: userSpace: attr: errorCode);
+
+end-proc;
+
+// ==========================================================================
 //  Create user space with version 6 layout.
 // ==========================================================================
 dcl-proc createV6TestCase;
@@ -300,6 +355,7 @@ dcl-proc createV6TestCase;
   end-pi;
 
   dcl-ds testCase likeds(tmpl_testCase_v6) based(pTestCase);
+  dcl-s lenEntry int(10); // length of the test case with its text and events
   dcl-s offsTestCaseEvent int(10);
   dcl-ds testCaseEvent likeds(tmpl_testCaseEvent_v6) based(pTestCaseEvent);
 
@@ -308,7 +364,8 @@ dcl-proc createV6TestCase;
   pTestCase = usPtr + offsTestCase;
 
   clear testCase;
-  testCase.lenEntry = %size(testCase);
+  testCase.reserved_0 = 0;
+  lenEntry = %size(testCase);
   testCase.seqNbr = testCaseResult.seqNbr;
 
   testCase.outcome = testCaseResult.outcome;
@@ -324,12 +381,12 @@ dcl-proc createV6TestCase;
          : %addr(testCaseResult.testName: *data)
          : testCase.lenTestCaseText);
 
-  testCase.lenEntry += testCase.lenTestCaseText;
+  lenEntry += testCase.lenTestCaseText;
 
   // Iterate the test case events and append them
   // to the test case.
   testCase.numTestCaseEvents = 0;
-  testCase.offsFirstTestCaseEvent = offsTestCase + testCase.lenEntry;
+  testCase.offsFirstTestCaseEvent = offsTestCase + lenEntry;
 
   offsTestCaseEvent = testCase.offsFirstTestCaseEvent;
 
@@ -344,26 +401,33 @@ dcl-proc createV6TestCase;
       iter;
     endif;
 
+    // Log events: as LOGLEVEL says.
+    if (abstractTestEvent.outcome = TEST_EVENT_LOG);
+      if (not isLogEventWritten(abstractTestEvent.log.level: g_status.logLevel));
+        pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
+        iter;
+      endif;
+    endif;
+
     testCase.numTestCaseEvents += 1;
     pTestCaseEvent = usPtr + offsTestCaseEvent;
 
-    appendTestCaseEvent(usPtr: offsTestCaseEvent: abstractTestEvent);
-
-    testCase.lenEntry += testCaseEvent.lenEntry;
+    lenEntry += appendTestCaseEvent(usPtr: offsTestCaseEvent: abstractTestEvent);
     offsTestCaseEvent = testCaseEvent.offsNextEntry;
 
     pAbstractTestEvent = list_getNext(testCaseResult.hTestEvents);
   enddo;
 
 
-  testCase.offsNextEntry = offsTestCase + testCase.lenEntry;
+  testCase.offsNextEntry = offsTestCase + lenEntry;
 
-  return testCase.lenEntry;
+  return lenEntry;
 
 end-proc;
 
 // ==========================================================================
 //  Creates a test case event with version 6 layout.
+//  Returns the length of the event with its variable parts.
 // ==========================================================================
 dcl-proc appendTestCaseEvent;
   dcl-pi *n int(10) extproc(*dclcase);
@@ -372,6 +436,7 @@ dcl-proc appendTestCaseEvent;
     abstractTestEvent likeds(abstractTestEvent_t) const;
   end-pi;
 
+  dcl-s lenEntry int(10); // length of the event with its variable parts
   dcl-ds testCaseEvent likeds(tmpl_testCaseEvent_v6) based(pTestCaseEvent);
   dcl-ds sender likeds(tmpl_sender_v5) based(pSender);
   dcl-ds receiver likeds(tmpl_receiver_v5) based(pReceiver);
@@ -380,15 +445,18 @@ dcl-proc appendTestCaseEvent;
   dcl-ds testFailureEvent likeds(testFailureEvent_t) inz;
   dcl-ds runtimeErrorEvent likeds(runtimeErrorEvent_t) inz;
   dcl-ds testSuccessEvent likeds(testSuccessEvent_t) inz;
+  dcl-ds testSkipEvent likeds(testSkipEvent_t) inz;
+  dcl-ds testLogEvent likeds(testLogEvent_t) inz;
 
   pTestCaseEvent = usPtr + offsTestCaseEvent;
+  testCaseEvent.reserved_0 = 0;
 
   select;
   when (abstractTestEvent.outcome = TEST_CASE_ERROR);
 
     runtimeErrorEvent = abstractTestEvent.error;
 
-    testCaseEvent.lenEntry = %size(testCaseEvent);
+    lenEntry = %size(testCaseEvent);
 
     testCaseEvent.outcome = abstractTestEvent.outcome;
 
@@ -397,16 +465,16 @@ dcl-proc appendTestCaseEvent;
     testCaseEvent.lenAssertProcNm = 0;
 
     // Exception message:
-    testCaseEvent.offsExcpMsg = offsTestCaseEvent + testCaseEvent.lenEntry;
+    testCaseEvent.offsExcpMsg = offsTestCaseEvent + lenEntry;
     testCaseEvent.lenExcpMsg = %len(runtimeErrorEvent.msg.txt);
     memcpy(usPtr + testCaseEvent.offsExcpMsg
            : %addr(runtimeErrorEvent.msg.txt: *data)
            : testCaseEvent.lenExcpMsg);
 
-    testCaseEvent.lenEntry += testCaseEvent.lenExcpMsg;
+    lenEntry += testCaseEvent.lenExcpMsg;
 
     // Sender information:
-    testCaseEvent.offsSndInf = offsTestCaseEvent + testCaseEvent.lenEntry;
+    testCaseEvent.offsSndInf = offsTestCaseEvent + lenEntry;
     testCaseEvent.lenSndInf = %size(sender);
 
     pSender = usPtr + testCaseEvent.offsSndInf;
@@ -424,10 +492,10 @@ dcl-proc appendTestCaseEvent;
     sender.lenEntry += sender.lenProcNm;
 
     testCaseEvent.lenSndInf += sender.lenProcNm;
-    testCaseEvent.lenEntry += sender.lenEntry;
+    lenEntry += sender.lenEntry;
 
     // Receiver information:
-    testCaseEvent.offsRcvInf = offsTestCaseEvent + testCaseEvent.lenEntry;
+    testCaseEvent.offsRcvInf = offsTestCaseEvent + lenEntry;
     testCaseEvent.lenRcvInf = %size(receiver);
 
     pReceiver = usPtr + testCaseEvent.offsRcvInf;
@@ -445,7 +513,7 @@ dcl-proc appendTestCaseEvent;
     receiver.lenEntry += receiver.lenProcNm;
 
     testCaseEvent.lenRcvInf += receiver.lenProcNm;
-    testCaseEvent.lenEntry += receiver.lenEntry;
+    lenEntry += receiver.lenEntry;
 
     // Call stack entries:
     testCaseEvent.offsCallStkE = 0;
@@ -459,27 +527,27 @@ dcl-proc appendTestCaseEvent;
 
     testFailureEvent = abstractTestEvent.failure;
 
-    testCaseEvent.lenEntry = %size(testCaseEvent);
+    lenEntry = %size(testCaseEvent);
 
     testCaseEvent.outcome = abstractTestEvent.outcome;
 
     // Assert procedure name:
-    testCaseEvent.offsAssertProcNm = offsTestCaseEvent + testCaseEvent.lenEntry;
+    testCaseEvent.offsAssertProcNm = offsTestCaseEvent + lenEntry;
     testCaseEvent.lenAssertProcNm = %len(testFailureEvent.assertProc);
     memcpy(usPtr + testCaseEvent.offsAssertProcNm
            : %addr(testFailureEvent.assertProc: *data)
            : testCaseEvent.lenAssertProcNm);
 
-    testCaseEvent.lenEntry += testCaseEvent.lenAssertProcNm;
+    lenEntry += testCaseEvent.lenAssertProcNm;
 
     // Failure message:
-    testCaseEvent.offsExcpMsg = offsTestCaseEvent + testCaseEvent.lenEntry;
+    testCaseEvent.offsExcpMsg = offsTestCaseEvent + lenEntry;
     testCaseEvent.lenExcpMsg = %len(testFailureEvent.msg);
     memcpy(usPtr + testCaseEvent.offsExcpMsg
            : %addr(testFailureEvent.msg: *data)
            : testCaseEvent.lenExcpMsg);
 
-    testCaseEvent.lenEntry += testCaseEvent.lenExcpMsg;
+    lenEntry += testCaseEvent.lenExcpMsg;
 
     // Sender information:
     testCaseEvent.offsSndInf = 0;
@@ -490,34 +558,119 @@ dcl-proc appendTestCaseEvent;
     testCaseEvent.lenRcvInf = 0;
 
     // Call stack entries:
-    addCallstack(usPtr: testCaseEvent: testFailureEvent.pCallstk);
+    addCallstack(usPtr: testCaseEvent: testFailureEvent.pCallstk: lenEntry);
 
     // add 'expected' value
-    testCaseEvent.offsExpected = addLogValue(usPtr: testCaseEvent: testFailureEvent.logExpected);
-    pLogValueExpected = usPtr + testCaseEvent.offsExpected;
-    testCaseEvent.lenEntry += logValueExpected.lenEntry;
+    testCaseEvent.offsExpected = addLogValue(usPtr: testCaseEvent: testFailureEvent.logExpected
+                                             : lenEntry);
+    if (testCaseEvent.offsExpected > 0);
+      pLogValueExpected = usPtr + testCaseEvent.offsExpected;
+      lenEntry += logValueExpected.lenEntry;
+    endif;
 
     // add 'actual' value
-    testCaseEvent.offsActual = addLogValue(usPtr: testCaseEvent: testFailureEvent.logActual);
-    pLogValueActual = usPtr + testCaseEvent.offsActual;
-    testCaseEvent.lenEntry += logValueActual.lenEntry;
+    testCaseEvent.offsActual = addLogValue(usPtr: testCaseEvent: testFailureEvent.logActual
+                                           : lenEntry);
+    if (testCaseEvent.offsActual > 0);
+      pLogValueActual = usPtr + testCaseEvent.offsActual;
+      lenEntry += logValueActual.lenEntry;
+    endif;
+
+  when (abstractTestEvent.outcome = TEST_CASE_SKIPPED);
+
+    testSkipEvent = abstractTestEvent.skip;
+
+    lenEntry = %size(testCaseEvent);
+
+    testCaseEvent.outcome = TEST_CASE_SKIPPED;
+    testCaseEvent.logLevel = ' ';
+
+    // Assert procedure name:
+    testCaseEvent.offsAssertProcNm = offsTestCaseEvent + lenEntry;
+    testCaseEvent.lenAssertProcNm = %len(testSkipEvent.assertProc);
+    memcpy(usPtr + testCaseEvent.offsAssertProcNm
+           : %addr(testSkipEvent.assertProc: *data)
+           : testCaseEvent.lenAssertProcNm);
+
+    lenEntry += testCaseEvent.lenAssertProcNm;
+
+    // Skip message:
+    testCaseEvent.offsExcpMsg = offsTestCaseEvent + lenEntry;
+    testCaseEvent.lenExcpMsg = %len(testSkipEvent.msg);
+    memcpy(usPtr + testCaseEvent.offsExcpMsg
+           : %addr(testSkipEvent.msg: *data)
+           : testCaseEvent.lenExcpMsg);
+
+    lenEntry += testCaseEvent.lenExcpMsg;
+
+    // Sender and receiver information:
+    testCaseEvent.offsSndInf = 0;
+    testCaseEvent.lenSndInf = 0;
+    testCaseEvent.offsRcvInf = 0;
+    testCaseEvent.lenRcvInf = 0;
+
+    // Call stack entries:
+    addCallstack(usPtr: testCaseEvent: testSkipEvent.pCallstk: lenEntry);
+
+    testCaseEvent.offsExpected = 0;
+    testCaseEvent.offsActual = 0;
+
+  when (abstractTestEvent.outcome = TEST_EVENT_LOG);
+
+    // Since version 7.
+    testLogEvent = abstractTestEvent.log;
+
+    lenEntry = %size(testCaseEvent);
+
+    testCaseEvent.outcome = TEST_EVENT_LOG;
+    testCaseEvent.logLevel = testLogEvent.level;
+
+    // Assert procedure name:
+    testCaseEvent.offsAssertProcNm = offsTestCaseEvent + lenEntry;
+    testCaseEvent.lenAssertProcNm = %len(testLogEvent.assertProc);
+    memcpy(usPtr + testCaseEvent.offsAssertProcNm
+           : %addr(testLogEvent.assertProc: *data)
+           : testCaseEvent.lenAssertProcNm);
+
+    lenEntry += testCaseEvent.lenAssertProcNm;
+
+    // Log message:
+    testCaseEvent.offsExcpMsg = offsTestCaseEvent + lenEntry;
+    testCaseEvent.lenExcpMsg = %len(testLogEvent.msg);
+    memcpy(usPtr + testCaseEvent.offsExcpMsg
+           : %addr(testLogEvent.msg: *data)
+           : testCaseEvent.lenExcpMsg);
+
+    lenEntry += testCaseEvent.lenExcpMsg;
+
+    // Sender and receiver information:
+    testCaseEvent.offsSndInf = 0;
+    testCaseEvent.lenSndInf = 0;
+    testCaseEvent.offsRcvInf = 0;
+    testCaseEvent.lenRcvInf = 0;
+
+    // Call stack entries:
+    addCallstack(usPtr: testCaseEvent: testLogEvent.pCallstk: lenEntry);
+
+    testCaseEvent.offsExpected = 0;
+    testCaseEvent.offsActual = 0;
 
   other; // including:  TEST_CASE_SUCCESS
 
     testSuccessEvent = abstractTestEvent.success;
 
-    testCaseEvent.lenEntry = %size(testCaseEvent);
+    lenEntry = %size(testCaseEvent);
 
     testCaseEvent.outcome = abstractTestEvent.outcome;
 
     // Assert procedure name:
-    testCaseEvent.offsAssertProcNm = offsTestCaseEvent + testCaseEvent.lenEntry;
+    testCaseEvent.offsAssertProcNm = offsTestCaseEvent + lenEntry;
     testCaseEvent.lenAssertProcNm = %len(testSuccessEvent.assertProc);
     memcpy(usPtr + testCaseEvent.offsAssertProcNm
            : %addr(testSuccessEvent.assertProc: *data)
            : testCaseEvent.lenAssertProcNm);
 
-    testCaseEvent.lenEntry += testCaseEvent.lenAssertProcNm;
+    lenEntry += testCaseEvent.lenAssertProcNm;
 
     testCaseEvent.offsExcpMsg = 0;
     testCaseEvent.lenExcpMsg = 0;
@@ -532,36 +685,44 @@ dcl-proc appendTestCaseEvent;
       testCaseEvent.offsCallStkE = 0;
       testCaseEvent.numCallStkE = 0;
     else;
-      addCallstack(usPtr: testCaseEvent: testSuccessEvent.pCallstk);
+      addCallstack(usPtr: testCaseEvent: testSuccessEvent.pCallstk: lenEntry);
     endif;
 
     // add 'expected' value
-    testCaseEvent.offsExpected = addLogValue(usPtr: testCaseEvent: testSuccessEvent.logExpected);
-    pLogValueExpected = usPtr + testCaseEvent.offsExpected;
-    testCaseEvent.lenEntry += logValueExpected.lenEntry;
+    testCaseEvent.offsExpected = addLogValue(usPtr: testCaseEvent: testSuccessEvent.logExpected
+                                             : lenEntry);
+    if (testCaseEvent.offsExpected > 0);
+      pLogValueExpected = usPtr + testCaseEvent.offsExpected;
+      lenEntry += logValueExpected.lenEntry;
+    endif;
 
     // add 'actual' value
-    testCaseEvent.offsActual = addLogValue(usPtr: testCaseEvent: testSuccessEvent.logActual);
-    pLogValueActual = usPtr + testCaseEvent.offsActual;
-    testCaseEvent.lenEntry += logValueActual.lenEntry;
+    testCaseEvent.offsActual = addLogValue(usPtr: testCaseEvent: testSuccessEvent.logActual
+                                           : lenEntry);
+    if (testCaseEvent.offsActual > 0);
+      pLogValueActual = usPtr + testCaseEvent.offsActual;
+      lenEntry += logValueActual.lenEntry;
+    endif;
 
   endsl;
 
-  testCaseEvent.offsNextEntry = offsTestCaseEvent + testCaseEvent.lenEntry;
+  testCaseEvent.offsNextEntry = offsTestCaseEvent + lenEntry;
 //  offsTestCaseEvent = testCaseEvent.offsNextEntry;
 
-  return testCaseEvent.lenEntry;
+  return lenEntry;
 
 end-proc;
 // ==========================================================================
-//  Adds a log value (actual or expected) to a user space
-//  with version 5 layout.
+//  Adds the call stack entries to a test case event, behind the
+//  'lenEntry' bytes of the event written so far. Increases 'lenEntry'
+//  by the length of the entries.
 // ==========================================================================
 dcl-proc addCallstack;
   dcl-pi *n int(10) extproc(*dclcase);
     usPtr         pointer const;
     testCaseEvent likeds(tmpl_testCaseEvent_v6);
     pCallstk      pointer const;
+    lenEntry      int(10); // length of the event so far
   end-pi;
 
   dcl-s offsTestCaseEvent int(10);
@@ -575,7 +736,7 @@ dcl-proc addCallstack;
 
   offsTestCaseEvent = %addr(testCaseEvent) - usPtr;
 
-  pStackEntry = usPtr + offsTestCaseEvent + testCaseEvent.lenEntry;
+  pStackEntry = usPtr + offsTestCaseEvent + lenEntry;
 
   testCaseEvent.offsCallStkE = pStackEntry - usPtr;
 
@@ -623,7 +784,7 @@ dcl-proc addCallstack;
     stackEntry.offsNextEntry += stackEntry.lenProcNm;
     stackEntry.lenEntry += stackEntry.lenProcNm;
 
-    testCaseEvent.lenEntry += stackEntry.lenEntry;
+    lenEntry += stackEntry.lenEntry;
 
     pStackEntry = usPtr + stackEntry.offsNextEntry;
     offsStackEntry = pStackEntry - usPtr;
@@ -636,13 +797,15 @@ end-proc;
 
 // ==========================================================================
 //  Adds a log value (actual or expected) to a user space
-//  with version 5 layout.
+//  with version 5 layout, behind the 'lenEntry' bytes of the
+//  test case event written so far.
 // ==========================================================================
 dcl-proc addLogValue;
   dcl-pi *n int(10) extproc(*dclcase);
     usPtr         pointer const;
     testCaseEvent likeds(tmpl_testCaseEvent_v6);
     logValue      likeds(logValue_t);
+    lenEntry      int(10) const; // length of the event so far
   end-pi;
 
   dcl-s offsTestCaseEvent int(10);
@@ -664,7 +827,7 @@ dcl-proc addLogValue;
 
   offsTestCaseEvent = %addr(testCaseEvent) - usPtr;
 
-  pEntryLogValue = usPtr + offsTestCaseEvent + testCaseEvent.lenEntry;
+  pEntryLogValue = usPtr + offsTestCaseEvent + lenEntry;
   offsEntryLogValue = pEntryLogValue - usPtr;
 
   entryLogValue.lenEntry = %size(entryLogValue);
