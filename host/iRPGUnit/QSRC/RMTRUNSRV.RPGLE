@@ -228,7 +228,6 @@ dcl-proc fillUserSpace export;
   dcl-ds splf likeds(splf_t);
   dcl-ds srcInf likeds(srcInf_t) inz;
   dcl-ds header likeds(tmpl_testSuite) based(usPtr);
-  dcl-s header_SrcStmf char(1024) based(pHeader_SrcStmf); // varying-length portion of 'header'
 
   dcl-s offsCurrentTestCase int(10);
   dcl-ds testCaseResult likeds(testCaseResult_t) based(pTestCaseResult);
@@ -258,8 +257,10 @@ dcl-proc fillUserSpace export;
      clear header.qSrcMbr;
      header.offsSrcStmf = %size(header);    // fix-length portion of the header
      header.lenSrcStmf = %len(srcInf.stmf); // varying-length portion of header
-     pHeader_SrcStmf = %addr(header) + %size(header);
-     header_SrcStmf = %subst(srcInf.stmf: 1: %len(srcInf.stmf));
+     // Only the path, not up to 1024 bytes: the test cases follow.
+     memcpy(%addr(header) + header.offsSrcStmf
+            : %addr(srcInf.stmf: *data)
+            : header.lenSrcStmf);
   else;
      header.qSrcMbr = srcInf.mbr;
      header.offsSrcStmf = 0;
@@ -281,21 +282,6 @@ dcl-proc fillUserSpace export;
   header.job_name = splf.job.name;
   header.job_user = splf.job.user;
   header.job_nbr = splf.job.nbr;
-
-  // TODO: add source stream file path to 'header'
-  header.typeOfSrc = srcInf.type;
-  if (header.typeOfSrc = TYPE_STMF);
-     clear header.qSrcMbr;
-     header.offsSrcStmf = %size(header);    // fix-length portion of the header
-     header.lenSrcStmf = %len(srcInf.stmf); // varying-length portion of header
-     pHeader_SrcStmf = %addr(header) + %size(header);
-     header_SrcStmf = %subst(srcInf.stmf: 1: %len(srcInf.stmf));
-     header.length += header.lenSrcStmf;
-  else;
-     header.qSrcMbr = srcInf.mbr;
-     header.offsSrcStmf = 0;
-     header.lenSrcStmf = 0;
-  endif;
 
   header.offsFirstTestCase = header.length;
 
@@ -732,13 +718,13 @@ dcl-proc addCallstack;
 
   dcl-ds callstkEnt likeds(callstkEnt_t) inz;
   dcl-ds srcInf likeds(srcInf_t) inz;
-  dcl-s stackEntry_SrcStmf char(1024) based(pStackEntry_SrcStmf);
 
   offsTestCaseEvent = %addr(testCaseEvent) - usPtr;
 
   pStackEntry = usPtr + offsTestCaseEvent + lenEntry;
 
   testCaseEvent.offsCallStkE = pStackEntry - usPtr;
+  testCaseEvent.numCallStkE = 0;
 
   offsStackEntry = testCaseEvent.offsCallStkE;
 
@@ -764,8 +750,10 @@ dcl-proc addCallstack;
        clear stackEntry.qSrcMbr;
        stackEntry.offsSrcStmf = offsStackEntry + stackEntry.lenEntry;
        stackEntry.lenSrcStmf = %len(srcInf.stmf);
-       pStackEntry_SrcStmf = %addr(stackEntry) + %size(stackEntry);
-       stackEntry_SrcStmf = %subst(srcInf.stmf: 1: %len(srcInf.stmf));
+       // Only the path, not up to 1024 bytes: the next entry follows.
+       memcpy(usPtr + stackEntry.offsSrcStmf
+              : %addr(srcInf.stmf: *data)
+              : stackEntry.lenSrcStmf);
 
        stackEntry.offsNextEntry += stackEntry.lenSrcStmf;
        stackEntry.lenEntry += stackEntry.lenSrcStmf;

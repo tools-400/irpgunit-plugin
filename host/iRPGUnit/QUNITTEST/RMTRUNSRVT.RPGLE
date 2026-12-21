@@ -427,6 +427,83 @@ dcl-proc test_testCaseAbove32KiB export;
 
 end-proc;
 
+
+//----------------------------------------------------------------------
+// 'numCallStkE' of an event is the number of its call stack entries,
+// also when the user space is not empty where the event is written,
+// e.g. blanks behind the path of a source stream file.
+//----------------------------------------------------------------------
+dcl-proc test_numCallStkEInDirtyUserSpace export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-c NUM_EVENTS 3;
+  dcl-c NUM_ENTRIES 2;
+
+  dcl-ds testCaseResult likeds(testCaseResult_t) inz;
+  dcl-ds successEvent likeds(testSuccessEvent_t) inz;
+  dcl-ds callstkEnt likeds(callStkEnt_t) inz;
+  dcl-ds header likeds(header_t) based(pHeader);
+  dcl-s pHeader pointer;
+  dcl-ds testCase likeds(testCase_t) based(pTestCase);
+  dcl-ds testCaseEvent likeds(testCaseEvent_t) based(pTestCaseEvent);
+  dcl-ds stackEntry qualified based(pStackEntry);
+    offsNextEntry int(10);
+  end-ds;
+  dcl-s usBytes char(16384) based(pUsBytes);
+  dcl-s i int(10);
+  dcl-s j int(10);
+  dcl-s offsNextStackEntry int(10);
+
+  // Setup: a user space full of blanks and a test case with events
+  // with two call stack entries each (no JUnit style).
+
+  pUsBytes = g_pUsrSpc;
+  usBytes = *blanks;
+
+  testCaseResult = initTestResult(TEST_CASE_SUCCESS: 'test_dirty');
+  for i = 1 to NUM_EVENTS;
+    clear successEvent;
+    successEvent.outcome = TEST_CASE_SUCCESS;
+    successEvent.assertProc = 'aEqual';
+    successEvent.pCallstk = Callstack_alloc(NUM_ENTRIES: 'successEvent.pCallstk');
+    for j = 1 to NUM_ENTRIES;
+      clear callstkEnt;
+      callstkEnt.qStmt.qPgm.nm = 'MY_SRVPGM';
+      callstkEnt.qStmt.qMod.nm = 'MY_SRVPGM';
+      callstkEnt.qStmt.procNm = 'myProc_' + %char(j);
+      callstkEnt.qStmt.specNb = %char(j * 100);
+      Callstack_addEntry(successEvent.pCallstk: callstkEnt);
+    endfor;
+    addSuccessTestEvent(testCaseResult.hTestEvents: successEvent);
+  endfor;
+  list_add(g_testSuite.testResults: %addr(testCaseResult): %size(testCaseResult));
+
+  // Run.
+
+  fillUserSpace(g_usrSpc: g_testSuite: g_testSuiteName: g_testSuiteResult: *off);
+
+  // Check: the number of call stack entries, and the chain of the
+  // entries ends at the next event.
+
+  pHeader = g_pUsrSpc;
+  pTestCase = g_pUsrSpc + header.offsFirstTestCase;
+  iEqual(NUM_EVENTS: testCase.numTestCaseEvents);
+
+  pTestCaseEvent = g_pUsrSpc + testCase.offsFirstTestCaseEvent;
+  for i = 1 to NUM_EVENTS;
+    iEqual(NUM_ENTRIES: testCaseEvent.numCallStkE);
+    offsNextStackEntry = testCaseEvent.offsCallStkE;
+    for j = 1 to NUM_ENTRIES;
+      pStackEntry = g_pUsrSpc + offsNextStackEntry;
+      offsNextStackEntry = stackEntry.offsNextEntry;
+    endfor;
+    iEqual(testCaseEvent.offsNextEntry: offsNextStackEntry);
+    pTestCaseEvent = g_pUsrSpc + testCaseEvent.offsNextEntry;
+  endfor;
+
+end-proc;
+
 //----------------------------------------------------------------------
 // Version 7 writes the event of skip() with the outcome TEST_CASE_SKIPPED,
 // the event of logInfo() with the outcome TEST_EVENT_LOG, and the number
