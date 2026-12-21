@@ -267,7 +267,8 @@ Anwendung beim Erreichen des Service Entry Points ein.<p>
 <h3>Editor auf fehlerhafte Zeile positionieren</h3>
 Gibt an, ob der LPEX Editor beim Laden einer Quellenteidatei auf die fehlerhafte Zeile positioniert wird. Damit 
 diese Einstellung korrekt funktioniert, müssen sie die Option <code>*SRCSTMT</code> in der RPG Quellenteildatei 
-gesetzt haben.
+gesetzt haben. Auch eine Quellen-Datenstromdatei wird auf die Zeile positioniert. ILE-COBOL-Quellen und
+SQL-Quellen-Datenstromdateien öffnen auf der ersten Zeile, weil ihre Anweisungsnummern keine Zeilen der Quelle sind.
 <p>
 
 <h3>Aufzeichnen Jobprotokoll</h3>

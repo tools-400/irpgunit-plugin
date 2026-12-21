@@ -193,6 +193,7 @@ public class Messages extends NLS {
 
     public static String UnitTestJob_Running;
     public static String UnitTestJob_Canceling;
+    public static String OpenSourceJob_Opening_source_A;
 
     public static String Label_Host_name_colon;
     public static String Tooltip_Host_name;

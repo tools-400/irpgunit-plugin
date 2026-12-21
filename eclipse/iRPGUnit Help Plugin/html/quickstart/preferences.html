@@ -276,7 +276,9 @@ the service entry point.<p>
 <h3>Position editor to line of assertion</h3>
 Specifies whether or not the LPEX editor positions the source member to the line of the assertion when the source 
 member is loaded into the editor from the iRPGUnit view. In order to make this option work properly, you need to add 
-option <code>*SRCSTMT</code> to the RPG source member.
+option <code>*SRCSTMT</code> to the RPG source member. A source stream file is positioned to the line of the
+assertion, too. ILE COBOL sources and SQL source stream files open at the first line, because their statement
+numbers are no lines of the source.
 <p>
 
 <h3>Capture job log</h3>

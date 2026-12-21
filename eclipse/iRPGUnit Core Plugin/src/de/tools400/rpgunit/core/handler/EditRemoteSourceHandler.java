@@ -17,10 +17,10 @@ import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.swt.widgets.Shell;
 
 import de.tools400.rpgunit.core.Messages;
+import de.tools400.rpgunit.core.jobs.local.OpenSourceJob;
 import de.tools400.rpgunit.core.model.local.IEditableSource;
 import de.tools400.rpgunit.core.model.local.IUnitTestItemWithSourceMember;
 import de.tools400.rpgunit.core.preferences.Preferences;
-import de.tools400.rpgunit.core.ui.warning.WarningMessage;
 
 public class EditRemoteSourceHandler extends AbstractUnitTestsHandler {
 
@@ -52,19 +52,8 @@ public class EditRemoteSourceHandler extends AbstractUnitTestsHandler {
 
                 if (tEditableSource != null) {
                     if (Preferences.getInstance().shallPositionToLine()) {
-                        int lineNumber;
-                        int tStatementNumber = tUnitTestItemWithSource.getStatementNumber();
-                        if (tStatementNumber > 0) {
-                            lineNumber = tEditableSource.getSequentialLineNumber(tStatementNumber);
-                        } else {
-                            lineNumber = 1;
-                        }
-                        tEditableSource.edit(lineNumber);
-
-                        if (lineNumber == -1) {
-                            WarningMessage.openWarning(shell, Preferences.WARN_MESSAGE_SRC_OPTION,
-                                Messages.Source_line_number_not_found_Did_you_compile_the_source_member_with_OPTION_SRCSTMT);
-                        }
+                        OpenSourceJob tJob = new OpenSourceJob(shell, tEditableSource, tUnitTestItemWithSource.getStatementNumber());
+                        tJob.schedule();
                     } else {
                         tEditableSource.edit(1);
                     }

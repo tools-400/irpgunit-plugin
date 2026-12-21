@@ -8,9 +8,27 @@
 
 package de.tools400.rpgunit.core.model.local;
 
+import org.eclipse.core.runtime.IProgressMonitor;
+
 public interface IEditableSource {
 
-    public int getSequentialLineNumber(int aSequenceNumber);
+    /**
+     * Returns whether the statement number of an event is a line of the source,
+     * so that the editor can be positioned to it.
+     * 
+     * @return <code>true</code>, if the editor can be positioned
+     */
+    public boolean canPositionToStatement();
+
+    /**
+     * Returns the line of the source of a statement number. Runs in a job,
+     * because it may download the source first.
+     *
+     * @param aSequenceNumber - statement number of an event
+     * @param aMonitor - progress monitor of the job
+     * @return line number, or -1, if the line is not found
+     */
+    public int getSequentialLineNumber(int aSequenceNumber, IProgressMonitor aMonitor);
 
     public void edit(int aLineNumber);
 
