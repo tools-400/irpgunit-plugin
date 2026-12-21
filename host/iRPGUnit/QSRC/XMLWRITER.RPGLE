@@ -205,7 +205,7 @@ dcl-proc writeHeader;
 
   text += ' hostname="' + getServerName() + '"' +
          ' id="0"' +
-         ' name="' + %trimr(resolvedObject.lib) + '/' + %trimr(resolvedObject.nm) + '"' +
+         ' name="' + escapeXml(%trimr(resolvedObject.lib) + '/' + %trimr(resolvedObject.nm)) + '"' +
          ' tests="' + %char(testSuite.testCasesCnt) + '">' + newLine();
 
   appendToXmlFile(text);
@@ -274,7 +274,7 @@ dcl-proc writeProperty;
 
   g_xmlWriter.indLvl += 1;
 
-  text = indent() + '<property name="' + name + '" value="' + value + '"/>' + newLine();
+  text = indent() + '<property name="' + name + '" value="' + escapeXml(value) + '"/>' + newLine();
   appendToXmlFile(text);
 
 on-exit;

@@ -186,10 +186,11 @@ dcl-proc Jenkins_writeTestCase;
   dcl-ds testEvent likeds(abstractTestEvent_t) based(pTestEvent);
   dcl-s i int(10);
 
-  text = indent() + '<testcase name="' + testCaseName + '"';
+  text = indent() + '<testcase name="' + escapeXml(testCaseName) + '"';
   text += ' assertions="' + %char(numAsserts) + '"';
-  text += ' classname="' + %trimr(testSuiteName.nm) + '"'; // TODO: should look which module
-  text += ' time="' + %char(execTimeSecs) + '"';           // exports this testcase
+  // TODO: should look which module exports this testcase
+  text += ' classname="' + escapeXml(%trimr(testSuiteName.nm)) + '"';
+  text += ' time="' + %char(execTimeSecs) + '"';
   text += ' timeUnit="' + TIME_UNIT_SECOND + '"';
   text += '>' + newLine();
   appendToXmlFile(text);

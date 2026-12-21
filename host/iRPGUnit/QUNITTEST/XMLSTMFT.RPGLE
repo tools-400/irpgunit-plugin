@@ -79,6 +79,10 @@ ctl-opt NoMain Option(*SrcStmt);
 dcl-c ERROR_EXPECTED *on;
 dcl-c NO_ERROR *off;
 
+// Exported name of a test procedure of fixture TESTPGM25 with characters,
+// that must be escaped in XML.
+dcl-c SPECIAL_TEST_CASE_NAME 'test_<&>"';
+
 //_C_IFS_tmpnam -- Produce Temporary File Name for the IFS file system
 dcl-c L_tmpnam 39;
 dcl-pr ifs_tmpnam pointer extproc('_C_IFS_tmpnam');
@@ -790,6 +794,78 @@ dcl-proc testVSCode1CallstackEscaped export;
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
   callstackEntry = getCallstackEntry(testCaseEvent.failure.callstack: 1);
   assertEqual(PROC_NAME: callstackEntry.attr_procedure);
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Tests the XML output of: *JENKINS1
+// Characters, that must be escaped, in the name of a test procedure.
+//----------------------------------------------------------------------
+dcl-proc testJenkins1TestCaseNameEscaped export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  assertTestCaseNameEscaped('*JENKINS1');
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Tests the XML output of: *JENKINS2
+// Characters, that must be escaped, in the name of a test procedure.
+//----------------------------------------------------------------------
+dcl-proc testJenkins2TestCaseNameEscaped export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  assertTestCaseNameEscaped('*JENKINS2');
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Tests the XML output of: *VSCODE1
+// Characters, that must be escaped, in the name of a test procedure.
+//----------------------------------------------------------------------
+dcl-proc testVSCode1TestCaseNameEscaped export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  assertTestCaseNameEscaped('*VSCODE1');
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Tests the XML output of: *VSCODE2
+// Characters, that must be escaped, in the name of a test procedure.
+//----------------------------------------------------------------------
+dcl-proc testVSCode2TestCaseNameEscaped export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  assertTestCaseNameEscaped('*VSCODE2');
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Runs the test procedure of fixture TESTPGM25, whose name has
+// characters, that must be escaped, and checks, that the XML file is
+// well-formed and has the name of the test procedure.
+//----------------------------------------------------------------------
+dcl-proc assertTestCaseNameEscaped;
+  dcl-pi *n extproc(*dclcase);
+    xmlType varchar(10) const;
+  end-pi;
+
+  dcl-ds testSuite likeds(saxTestSuite_t) inz(*likeds);
+  dcl-ds testCase likeds(saxTestCase_t) inz(*likeds);
+
+  // In quotes, because the name has special characters.
+  runTestPgm25('''' + SPECIAL_TEST_CASE_NAME + '''': xmlType: ERROR_EXPECTED);
+
+  assert(isWellFormed(g_status.tmpName): 'The XML file is not well-formed.');
+
+  testSuite = parseXml(g_status.tmpName);
+  testCase = getTestcase(testSuite.testcases: 1);
+  assertEqual(SPECIAL_TEST_CASE_NAME: testCase.attr_name);
 
 end-proc;
 

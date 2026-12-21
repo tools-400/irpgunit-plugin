@@ -75,9 +75,9 @@ dcl-proc VSCode_writeTestCases export;
     // open <testcase> element
     text = indent() + '<testcase';
     text += ' outcome="' + outcomeToXml(outcome) + '"';
-    text += ' classname="' + %trimr(testSuiteName.nm) + '"'; // TODO: should look which module
-                                                             // exports this testcase
-    text += ' name="' + getTestCaseName(testCaseResult) + '"';
+    // TODO: should look which module exports this testcase
+    text += ' classname="' + escapeXml(%trimr(testSuiteName.nm)) + '"';
+    text += ' name="' + escapeXml(getTestCaseName(testCaseResult)) + '"';
     text += ' assertions="' + %char(testCaseResult.assertCnt) + '"';
     text += ' time="' + %char(execTime) + '"';
     text += ' timeUnit="' + execTimeUnit + '"';

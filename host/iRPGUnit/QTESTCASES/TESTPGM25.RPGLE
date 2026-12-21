@@ -89,6 +89,18 @@ dcl-proc testQuotedMessage export;
 end-proc;
 
 //----------------------------------------------------------------------
+//   Test 'Failure': the exported name of the test procedure has
+//   characters, that must be escaped in XML.
+//----------------------------------------------------------------------
+dcl-proc testSpecialName export;
+  dcl-pi *n extproc('test_<&>"');
+  end-pi;
+
+  assert(*off: 'Test procedure with special characters in its name.');
+
+end-proc;
+
+//----------------------------------------------------------------------
 //   Returns a JSON string of about 'len' characters.
 //----------------------------------------------------------------------
 dcl-proc jsonOf;
