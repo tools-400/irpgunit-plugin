@@ -31,11 +31,13 @@ import de.tools400.rpgunit.junit.userspace.UserSpaceBuilder.LogValue;
 import de.tools400.rpgunit.junit.userspace.UserSpaceBuilder.TestCase;
 
 /**
- * Checks the plug-in against user spaces of version 7, that the library wrote
- * for the fixtures <code>TESTPGM28</code> to <code>TESTPGM33</code> (SPEC.md of
- * issue 25, section 8; CCSID 1141). The files are in
- * <code>testdata/userspace</code> of this project. They are not committed
- * (decision of the user, 2026-12-20): without them the tests are skipped.
+ * Checks the plug-in against user spaces, that the library wrote (SPEC.md of
+ * issue 25, section 8; CCSID 1141): version 7 for the fixtures
+ * <code>TESTPGM28</code> to <code>TESTPGM33</code> and <code>LOGMANY</code>,
+ * and version 6 of the library 6.0.15.r for <code>TESTPGM23</code>. The files
+ * are in <code>testdata/userspace</code> of this project. They are not
+ * committed (decision of the user, 2026-12-20): without them the tests are
+ * skipped.
  * <p>
  * Besides the parser, the builder of the other tests is compared with the
  * library field by field ({@link UserSpaceFields}), so that a misunderstanding
@@ -53,19 +55,19 @@ public class LibraryDumpTest {
     }
 
     /**
-     * Every dump can be read; the parser checks the number of assertions and of
-     * skipped test cases with assertions (the launch runs with
-     * <code>-ea</code>).
+     * Every dump has the version of its name and can be read; the parser checks
+     * the number of assertions and of skipped test cases with assertions (the
+     * launch runs with <code>-ea</code>).
      */
     @Test
     public void testAllDumps() throws Exception {
 
         String[] names = UserSpaceFile.listNames(FOLDER);
-        assertTrue("Dumps of version 7 in " + FOLDER.getAbsolutePath(), names.length >= 8);
+        assertTrue("Dumps in " + FOLDER.getAbsolutePath(), names.length >= 11);
 
         for (String name : names) {
             UserSpaceFile file = UserSpaceFile.read(FOLDER, name);
-            assertEquals(name, 7, file.getBytes()[7]);
+            assertEquals(name, name.substring(name.lastIndexOf("_v") + 2), String.valueOf(file.getBytes()[7]));
             UnitTestSuite suite = file.parse(file.createServiceProgram());
             assertTrue(name, suite.getUnitTestCases().length > 0);
         }
@@ -145,6 +147,20 @@ public class LibraryDumpTest {
     }
 
     /**
+     * <code>RUPGMRMT</code> called with 13 parameters, without the log level:
+     * version 7 with all log messages, as with <code>*DEBUG</code>.
+     */
+    @Test
+    public void testWithoutLogLevelParameter() throws Exception {
+
+        UserSpaceFile withoutLogLevel = UserSpaceFile.read(FOLDER, "TESTPGM28-P13_v7");
+        UserSpaceFile debug = UserSpaceFile.read(FOLDER, "TESTPGM28_v7");
+
+        assertSameFields(UserSpaceFields.of(debug.getBytes(), debug.getCcsid()),
+            UserSpaceFields.of(withoutLogLevel.getBytes(), withoutLogLevel.getCcsid()));
+    }
+
+    /**
      * <code>LOGLEVEL(*INFO)</code>: no debug messages.
      */
     @Test
@@ -204,7 +220,7 @@ public class LibraryDumpTest {
             assertEquals(procedure, Outcome.ERROR, testCase.getOutcome());
             UnitTestCaseEvent[] events = testCase.getUnitTestCaseEvents();
             assertEquals(procedure, 1, events.length);
-            assertMisplacedSkip(events[0], "setUp", "3700");
+            assertMisplacedSkip(events[0], "setUp", 3700);
         }
     }
 
@@ -222,7 +238,7 @@ public class LibraryDumpTest {
         assertEquals(Outcome.ERROR, testCase.getOutcome());
         UnitTestCaseEvent[] events = testCase.getUnitTestCaseEvents();
         assertEquals(1, events.length);
-        assertMisplacedSkip(events[0], "tearDown", "3800");
+        assertMisplacedSkip(events[0], "tearDown", 3800);
     }
 
     /**
@@ -240,20 +256,20 @@ public class LibraryDumpTest {
         assertEquals(2, events.length);
         assertEquals(Outcome.ERROR, events[0].getOutcome());
         assertEquals(8400, events[0].getStatementNumber());
-        assertMisplacedSkip(events[1], "tearDown", "3700");
+        assertMisplacedSkip(events[1], "tearDown", 3700);
 
         events = testCase(suite, "test_failure").getUnitTestCaseEvents();
         assertEquals(2, events.length);
         assertEvent(events[0], Outcome.FAILURE, "assert", "Failure", 7000);
-        assertMisplacedSkip(events[1], "tearDown", "3700");
+        assertMisplacedSkip(events[1], "tearDown", 3700);
 
         events = testCase(suite, "test_success").getUnitTestCaseEvents();
         assertEquals(1, events.length);
-        assertMisplacedSkip(events[0], "tearDown", "3700");
+        assertMisplacedSkip(events[0], "tearDown", 3700);
 
         events = testCase(suite, "tearDownSuite").getUnitTestCaseEvents();
         assertEquals(1, events.length);
-        assertMisplacedSkip(events[0], "tearDownSuite", "4800");
+        assertMisplacedSkip(events[0], "tearDownSuite", 4800);
     }
 
     @Test
@@ -274,9 +290,103 @@ public class LibraryDumpTest {
     }
 
     /**
-     * The builder writes the same fields as the library. Offsets,
-     * <code>reserved_0</code> and the execution times are not compared
-     * ({@link UserSpaceFields}).
+     * A test case with more than 64 KiB of log messages, followed by a second
+     * one.
+     */
+    @Test
+    public void testManyLogMessages() throws Exception {
+
+        UnitTestSuite suite = parse("LOGMANY_v7");
+        assertCounters(suite, 2, 0, 0, 0, 0);
+
+        UnitTestCase manyLogs = testCase(suite, "test_manyLogs");
+        assertEquals(Outcome.SUCCESS, manyLogs.getOutcome());
+        UnitTestCaseEvent[] events = manyLogs.getUnitTestCaseEvents();
+        assertEquals(700, events.length);
+        for (int i = 0; i < events.length; i++) {
+            assertLog(events[i], LogLevel.INFO, "logInfo", "Log message " + (i + 1) + " of test_manyLogs, written in a loop", 16);
+            assertCallStack(events[i], "test_manyLogs");
+        }
+
+        UnitTestCase nextTestCase = testCase(suite, "test_nextTestCase");
+        assertEquals(Outcome.SUCCESS, nextTestCase.getOutcome());
+        events = nextTestCase.getUnitTestCaseEvents();
+        assertEquals(1, events.length);
+        assertLog(events[0], LogLevel.INFO, "logInfo", "Log message of the next test case", 25);
+        assertCallStack(events[0], "test_nextTestCase");
+    }
+
+    /**
+     * A test suite compiled from a stream file: the library writes the path of
+     * the source behind the header and behind every call stack entry.
+     */
+    @Test
+    public void testSourceStreamFile() throws Exception {
+
+        String path = "/tmp/my_folder/logmany.rpgle";
+        UserSpaceFile file = UserSpaceFile.read(FOLDER, "LOGMANY_v7");
+
+        // the paths in the user space: the header and one entry per event
+        int numberPaths = 0;
+        for (String field : UserSpaceFields.of(file.getBytes(), file.getCcsid())) {
+            if (field.contains("srcStmf=")) {
+                assertTrue(field, field.endsWith("srcStmf=" + path));
+                numberPaths++;
+            }
+        }
+        assertEquals(702, numberPaths);
+
+        UnitTestSuite suite = file.parse(file.createServiceProgram());
+        assertEquals(path, suite.getServiceProgram().getSourceStreamFile());
+        for (UnitTestCase testCase : suite.getUnitTestCases()) {
+            for (UnitTestCaseEvent event : testCase.getUnitTestCaseEvents()) {
+                // null only for an entry with a stream file
+                assertNull(event.getCallStack().get(0).getSourceFile());
+            }
+        }
+    }
+
+    /**
+     * Version 6 of the library 6.0.15.r: <code>lenEntry</code> holds the length
+     * of the entries, and the later <code>numSkipped</code> of the header is
+     * blank.
+     */
+    @Test
+    public void testOldLibrary() throws Exception {
+
+        UnitTestSuite suite = parse("TESTPGM23-OLD_v6");
+        assertCounters(suite, 4, 6, 2, 0, 0);
+
+        UnitTestCase failure = testCase(suite, "testFailure");
+        assertEquals(Outcome.FAILURE, failure.getOutcome());
+        UnitTestCaseEvent[] events = failure.getUnitTestCaseEvents();
+        assertEquals(1, events.length);
+        assertEvent(events[0], Outcome.FAILURE, "assertEqual_string", "Expected 'Donald Duck', but was 'Dagobert Duck'.", 4400);
+        assertCallStack(events[0], "testFailure");
+        assertEquals("Donald Duck", events[0].getExpected().getValue());
+        assertEquals("Dagobert Duck", events[0].getActual().getValue());
+
+        UnitTestCase runtimeError = testCase(suite, "testRuntimeError");
+        assertEquals(Outcome.FAILURE, runtimeError.getOutcome());
+        events = runtimeError.getUnitTestCaseEvents();
+        assertEquals(1, events.length);
+        assertEvent(events[0], Outcome.FAILURE, "assertEqual_string", "Expected 'Daisy Duck', but was 'Gustav Gans'.", 6600);
+
+        // a failure, that the test case monitored
+        UnitTestCase success = testCase(suite, "testSuccess");
+        assertEquals(Outcome.SUCCESS, success.getOutcome());
+        events = success.getUnitTestCaseEvents();
+        assertEquals(1, events.length);
+        assertEvent(events[0], Outcome.FAILURE, "assert", "Expected a failed assertion.", 9600);
+
+        UnitTestCase withoutAssertion = testCase(suite, "testWithoutAssertion");
+        assertEquals(Outcome.SUCCESS, withoutAssertion.getOutcome());
+        assertEquals(0, withoutAssertion.getUnitTestCaseEvents().length);
+    }
+
+    /**
+     * The builder writes the same fields as the library. Offsets and the
+     * execution times are not compared ({@link UserSpaceFields}).
      */
     @Test
     public void testBuilderWritesTheLayoutOfTheLibrary() throws Exception {
@@ -308,11 +418,11 @@ public class LibraryDumpTest {
     /**
      * Compares field by field and names the first field that differs.
      */
-    private static void assertSameFields(List<String> aLibraryFields, List<String> aBuilderFields) {
-        for (int i = 0; i < Math.min(aLibraryFields.size(), aBuilderFields.size()); i++) {
-            assertEquals("Field " + i + " (library, builder)", aLibraryFields.get(i), aBuilderFields.get(i));
+    private static void assertSameFields(List<String> anExpectedFields, List<String> anActualFields) {
+        for (int i = 0; i < Math.min(anExpectedFields.size(), anActualFields.size()); i++) {
+            assertEquals("Field " + i, anExpectedFields.get(i), anActualFields.get(i));
         }
-        assertEquals("Number of fields (library, builder)", aLibraryFields.size(), aBuilderFields.size());
+        assertEquals("Number of fields", anExpectedFields.size(), anActualFields.size());
     }
 
     private static UnitTestSuite parse(String aName) throws Exception {
@@ -347,18 +457,14 @@ public class LibraryDumpTest {
 
     /**
      * Checks the error of a <code>skip()</code> outside of the test procedures
-     * and <code>setUpSuite</code>. Its sender is the procedure that called
-     * <code>skip()</code>. The statement of the receiver, that the result view
-     * shows, is not checked: the library still names its own procedure there
-     * (statement 70100 of <code>RUPGMRMT</code>), and NOTES-from-plugin.md asks
-     * it to name the caller of <code>skip()</code> instead.
+     * and <code>setUpSuite</code>. Its sender and its receiver, whose statement
+     * the result view shows, are the procedure that called <code>skip()</code>.
      */
-    private static void assertMisplacedSkip(UnitTestCaseEvent anEvent, String aProcedure, String aStatementNumber) {
-        assertEquals(Outcome.ERROR, anEvent.getOutcome());
-        assertEquals("skip() is only allowed in test procedures and setUpSuite", anEvent.getMessage());
+    private static void assertMisplacedSkip(UnitTestCaseEvent anEvent, String aProcedure, int aStatementNumber) {
+        assertEvent(anEvent, Outcome.ERROR, "", "skip() is only allowed in test procedures and setUpSuite", aStatementNumber);
+        assertEquals(aProcedure, anEvent.getMessageReceiver().getProcedure());
         assertEquals(aProcedure, anEvent.getMessageSender().getProcedure());
-        assertEquals(aStatementNumber, anEvent.getMessageSender().getStatementNumberText());
-        assertNull(anEvent.getLogLevel());
+        assertEquals(String.valueOf(aStatementNumber), anEvent.getMessageSender().getStatementNumberText());
     }
 
     private static void assertLog(UnitTestCaseEvent anEvent, LogLevel aLogLevel, String anAssertProcedure, String aMessage, int aStatementNumber) {
@@ -367,6 +473,15 @@ public class LibraryDumpTest {
         assertEquals(anAssertProcedure, anEvent.getAssertProcName());
         assertEquals(aMessage, anEvent.getMessage());
         assertEquals(aStatementNumber, anEvent.getStatementNumber());
+    }
+
+    /**
+     * The call stack ends at the test procedure, which the library wrote as the
+     * only entry.
+     */
+    private static void assertCallStack(UnitTestCaseEvent anEvent, String aProcedure) {
+        assertEquals(1, anEvent.getCallStack().size());
+        assertEquals(aProcedure, anEvent.getCallStack().get(0).getProcedure());
     }
 
     private static CallStackEntry line(String aProcedure, String aStatementNumber) {

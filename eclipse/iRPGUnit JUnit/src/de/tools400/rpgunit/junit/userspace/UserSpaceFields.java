@@ -21,11 +21,9 @@ import com.ibm.as400.access.CharConverter;
  * <code>RMTRUNSRV.RPGLE</code> - independent of the parser of the plug-in.
  * <p>
  * Offsets are left out, because they depend on the order in which the writer
- * puts the variable parts, and so are <code>reserved_0</code> (the former
- * <code>lenEntry</code>, which held the length in the dumps of 2026-12-18), the
- * total length and the execution time of a test case. Two user spaces with the
- * same content give the same lines, also when they were written in different
- * CCSIDs.
+ * puts the variable parts, and so are the total length and the execution time
+ * of a test case. Two user spaces with the same content give the same lines,
+ * also when they were written in different CCSIDs.
  */
 final class UserSpaceFields {
 
@@ -85,6 +83,7 @@ final class UserSpaceFields {
 
         String prefix = "testCase[" + anIndex + "].";
         add(prefix + "seqNbr", integer(anEntry + 4));
+        add(prefix + "reserved_0", shortInt(anEntry + 8));
         add(prefix + "outcome", text(anEntry + 10, 1));
         add(prefix + "reserved_1", text(anEntry + 11, 1));
         add(prefix + "numAsserts", integer(anEntry + 12));
@@ -104,6 +103,7 @@ final class UserSpaceFields {
 
         add(aPrefix + "outcome", text(anEntry, 1));
         add(aPrefix + "logLevel", hex(anEntry + 1, 1));
+        add(aPrefix + "reserved_0", shortInt(anEntry + 2));
         add(aPrefix + "assertProcNm", optionalText(integer(anEntry + 8), shortInt(anEntry + 12)));
         add(aPrefix + "excpMsg", optionalText(integer(anEntry + 14), shortInt(anEntry + 18)));
         add(aPrefix + "lenSndInf", shortInt(anEntry + 24));
