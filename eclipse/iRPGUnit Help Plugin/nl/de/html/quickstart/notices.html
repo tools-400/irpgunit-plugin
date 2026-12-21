@@ -41,6 +41,58 @@ endmon;
 callp(e) aEqual( 'HelloWorld' : 'Hello' );
 </pre></code> 
 <p>
+<h2>Benannte Aktivierungsgruppe</h2>
+Standardmäßig führen der Befehl <code>RUCALLTST</code> und das RDi-Plug-in eine
+Testsuite in einer neuen Aktivierungsgruppe aus, die mit dem Lauf endet. Die
+Testsuite und die an sie gebundenen Serviceprogramme werden in dieser
+Aktivierungsgruppe aktiviert, wenn sie mit <code>ACTGRP(*CALLER)</code> erstellt
+sind. So beginnt jeder Lauf mit den Anfangswerten aller globalen Variablen.
+<p>
+Stellen Sie iRPGUnit so um, dass die Testsuiten in einer benannten
+Aktivierungsgruppe laufen, zum Beispiel <code>QILE</code>, dann bleibt die
+Aktivierungsgruppe bestehen, bis der Job endet oder sie zurückgefordert wird.
+Ein Lauf beginnt dann mit dem Zustand, den der vorige Lauf im selben Job
+hinterlassen hat:
+<ul>
+<li>Die globalen Variablen der Testsuite und der an sie gebundenen
+Serviceprogramme behalten ihre Werte. Eine Testsuite sollte sie in
+<code>setUpSuite()</code> oder <code>setUp()</code> setzen, statt sich auf ihre
+Anfangswerte zu verlassen.</li>
+<li>Ein Serviceprogramm, das nach dem ersten Lauf neu umgewandelt wurde, wird
+nicht erneut aktiviert. Der nächste Lauf testet weiter die alte Version.</li>
+</ul>
+Fordern Sie die Aktivierungsgruppe mit <code>RCLACTGRP</code> zurück, bevor ein
+Lauf mit frischem Zustand beginnen muss, zum Beispiel nach dem Umwandeln eines
+getesteten Serviceprogramms.
+<p>
+Die Testsuite selbst mit <code>ACTGRP(QILE)</code> zu erstellen, funktioniert
+nicht: Der Lauf endet mit dem Fehler <i>Start program RUCALLTST or RUPGMRMT was
+not registered with service program ...</i>.
+<p>
+<b>iRPGUnit auf die Aktivierungsgruppe QILE umstellen</b>
+<p>
+Die Programme <code>RUCALLTST</code> (Befehl <code>RUCALLTST</code>) und
+<code>RUPGMRMT</code> (RDi-Plug-in) sind mit <code>ACTGRP(*NEW)</code> erstellt.
+Erstellen Sie sie neu mit <code>ACTGRP(QILE)</code>:
+<ol>
+<li>Ändern Sie in der Teildatei <code>QSRC(MKCALLTST)</code> der
+iRPGUnit-Bibliothek beim Befehl <code>CRTPGM</code> des Programms
+<code>RUCALLTST</code> den Wert <code>ACTGRP(*NEW)</code> in
+<code>ACTGRP(QILE)</code>. Das Programm <code>RUCALLTSTV</code> bleibt
+unverändert.</li>
+<li>Ändern Sie in der Teildatei <code>QSRC(MKRMTRUN)</code>
+<code>ACTGRP(*NEW)</code> des Programms <code>RUPGMRMT</code> ebenso.</li>
+<li>Fügen Sie die iRPGUnit-Bibliothek der Bibliotheksliste hinzu und führen
+Sie die beiden Skripte aus:
+<code><pre class="indent">
+STRREXPRC SRCMBR(MKCALLTST) SRCFILE(RPGUNIT/QSRC) PARM(RPGUNIT)
+STRREXPRC SRCMBR(MKRMTRUN) SRCFILE(RPGUNIT/QSRC) PARM(RPGUNIT)
+</pre></code>
+Ersetzen Sie <code>RPGUNIT</code> durch den Namen Ihrer iRPGUnit-Bibliothek.</li>
+</ol>
+Die Installation einer neuen Version von iRPGUnit erstellt die Programme
+wieder mit <code>ACTGRP(*NEW)</code>.
+<p>
 <iframe src="../copyright.html" width="100%" frameborder="0" marginheight="0" marginwidth="0"></iframe>
 </body>
 </html>

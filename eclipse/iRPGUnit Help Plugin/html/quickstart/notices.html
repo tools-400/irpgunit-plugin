@@ -41,6 +41,55 @@ endmon;
 callp(e) aEqual( 'HelloWorld' : 'Hello' );
 </pre></code> 
 <p>
+<h2>Named activation group</h2>
+By default the command <code>RUCALLTST</code> and the RDi plug-in run a test
+suite in a new activation group, which ends with the run. The test suite and
+the service programs bound to it are activated in that activation group, if
+they are created with <code>ACTGRP(*CALLER)</code>. That way every run starts
+with the initial values of all global variables.
+<p>
+If you change iRPGUnit to run the test suites in a named activation group,
+for example <code>QILE</code>, the activation group stays active until the job
+ends or until it is reclaimed. Then a run starts with the state that the
+previous run in the same job left behind:
+<ul>
+<li>The global variables of the test suite and of the service programs bound
+to it keep their values. A test suite should set them in
+<code>setUpSuite()</code> or <code>setUp()</code> instead of relying on their
+initial values.</li>
+<li>A service program that was compiled again after the first run is not
+activated again. The next run still tests the old version.</li>
+</ul>
+Reclaim the activation group with <code>RCLACTGRP</code> before a run that
+must start with a fresh state, for example after compiling a tested service
+program.
+<p>
+Creating the test suite with <code>ACTGRP(QILE)</code> does not work: the run
+ends with an error <i>Start program RUCALLTST or RUPGMRMT was not registered
+with service program ...</i>.
+<p>
+<b>Changing iRPGUnit to activation group QILE</b>
+<p>
+The programs <code>RUCALLTST</code> (command <code>RUCALLTST</code>) and
+<code>RUPGMRMT</code> (RDi plug-in) are created with <code>ACTGRP(*NEW)</code>.
+Create them again with <code>ACTGRP(QILE)</code>:
+<ol>
+<li>In source member <code>QSRC(MKCALLTST)</code> of the iRPGUnit library,
+change <code>ACTGRP(*NEW)</code> of the <code>CRTPGM</code> command of program
+<code>RUCALLTST</code> to <code>ACTGRP(QILE)</code>. Leave program
+<code>RUCALLTSTV</code> unchanged.</li>
+<li>In source member <code>QSRC(MKRMTRUN)</code>, change <code>ACTGRP(*NEW)</code>
+of program <code>RUPGMRMT</code> the same way.</li>
+<li>Add the iRPGUnit library to the library list and run the two scripts:
+<code><pre class="indent">
+STRREXPRC SRCMBR(MKCALLTST) SRCFILE(RPGUNIT/QSRC) PARM(RPGUNIT)
+STRREXPRC SRCMBR(MKRMTRUN) SRCFILE(RPGUNIT/QSRC) PARM(RPGUNIT)
+</pre></code>
+Replace <code>RPGUNIT</code> by the name of your iRPGUnit library.</li>
+</ol>
+Installing a new version of iRPGUnit creates the programs again with
+<code>ACTGRP(*NEW)</code>.
+<p>
 <iframe src="../copyright.html" width="100%" frameborder="0" marginheight="0" marginwidth="0"></iframe>
 </body>
 </html>
