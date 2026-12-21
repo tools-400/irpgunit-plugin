@@ -1491,6 +1491,7 @@ public class RPGUnitView extends ViewPart implements ICursorProvider, IInputProv
             try {
                 RPGUnitView.this.getSite().getWorkbenchWindow().getActivePage().showView("org.eclipse.ui.views.PropertySheet");
             } catch (PartInitException e) {
+                RPGUnitCorePlugin.logError("Could not open the properties view.", e); //$NON-NLS-1$
             }
         }
     }

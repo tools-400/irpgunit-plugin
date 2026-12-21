@@ -13,7 +13,6 @@ import org.eclipse.osgi.util.NLS;
 import org.eclipse.rse.core.RSECorePlugin;
 import org.eclipse.rse.core.subsystems.ISubSystem;
 import org.eclipse.rse.files.ui.resources.SystemEditableRemoteFile;
-import org.eclipse.rse.services.clientserver.messages.SystemMessageException;
 import org.eclipse.rse.subsystems.files.core.subsystems.IRemoteFile;
 import org.eclipse.ui.IEditorDescriptor;
 import org.eclipse.ui.PlatformUI;
@@ -103,8 +102,8 @@ public class EditableSourceStreamFile implements IEditableSource {
 
                     remoteFile = fileServiceSubSystem.getRemoteFileObject(sourceStreamFile, monitor);
 
-                } catch (SystemMessageException e) {
                 } catch (Exception e) {
+                    RPGUnitCorePlugin.logError("Could not get the remote stream file: " + sourceStreamFile, e); //$NON-NLS-1$
                 }
 
                 break;
