@@ -18,10 +18,12 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.osgi.util.NLS;
 import org.eclipse.rse.services.clientserver.messages.SystemMessageException;
+import org.eclipse.rse.subsystems.files.core.SystemIFileProperties;
 import org.eclipse.rse.ui.view.ISystemEditableRemoteObject;
 import org.eclipse.ui.PlatformUI;
 
 import com.ibm.etools.iseries.rse.ui.resources.QSYSEditableRemoteSourceFileMember;
+import com.ibm.etools.iseries.rse.ui.resources.QSYSEditorUtils;
 import com.ibm.etools.iseries.services.qsys.api.IQSYSMember;
 import com.ibm.etools.iseries.subsystems.qsys.api.IBMiConnection;
 
@@ -44,6 +46,12 @@ public class EditableSourceMember implements IEditableSource {
     private String sourceLibrary;
 
     private String sourceMember;
+
+    /**
+     * Member, whose editor the search for the line has opened, because the
+     * local copy has pending changes. <code>edit()</code> only positions it.
+     */
+    private QSYSEditableRemoteSourceFileMember openedMember;
 
     private EditableSourceMember(IBMiConnection aConnection, String aSourceFile, String aSourceLibrary, String aSourceMember) {
         connection = aConnection;
@@ -72,9 +80,21 @@ public class EditableSourceMember implements IEditableSource {
     public void edit(int aLineNumber) {
 
         try {
+            QSYSEditableRemoteSourceFileMember tOpenedMember = openedMember;
+            openedMember = null;
+            if (tOpenedMember != null && isEditorFound(tOpenedMember)) {
+                tOpenedMember.openEditor(aLineNumber);
+                return;
+            }
+
             QSYSEditableRemoteSourceFileMember tEditableMember = getEditableSourceMember();
             if (tEditableMember == null || !tEditableMember.exists()) {
                 UIUtils.displayError(NLS.bind(Messages.EditableSourceMember_0, toString()));
+                return;
+            }
+            if (hasPendingChanges(tEditableMember) && isEditorFound(tEditableMember)) {
+                // RDi would ask again, whether to keep the pending changes.
+                tEditableMember.openEditor(aLineNumber);
                 return;
             }
             // Open source in EDIT mode
@@ -139,7 +159,19 @@ public class EditableSourceMember implements IEditableSource {
             // The local copy gets its lines with the first download. A member,
             // that is open in an editor, has its local copy already.
             if (!isOpenInEditor(tEditableMember)) {
-                tEditableMember.download(aMonitor);
+                if (hasPendingChanges(tEditableMember)) {
+                    // RDi asks, whether to keep the pending changes, for the
+                    // download and again for the editor. Hence open the editor
+                    // at once and look for the line in the selected version.
+                    tEditableMember.open(false, 1, aMonitor);
+                    if (tEditableMember.getEditorPart() == null) {
+                        aMonitor.setCanceled(true);
+                        return tLineNumber;
+                    }
+                    openedMember = tEditableMember;
+                } else {
+                    tEditableMember.download(aMonitor);
+                }
             }
 
             IFile tLocalResource = tEditableMember.getAndCreateLocalResource();
@@ -175,6 +207,20 @@ public class EditableSourceMember implements IEditableSource {
     }
 
     /**
+     * Returns whether the local copy of a member has changes, that have not
+     * been saved to the remote member, e.g. because the upload failed.
+     *
+     * @param anEditableMember - member to check
+     * @return <code>true</code>, if the local copy has pending changes
+     */
+    private boolean hasPendingChanges(QSYSEditableRemoteSourceFileMember anEditableMember) {
+
+        IFile tLocalResource = anEditableMember.getLocalResource();
+
+        return tLocalResource != null && tLocalResource.exists() && new SystemIFileProperties(tLocalResource).getDirty();
+    }
+
+    /**
      * Returns whether a member is open in an editor. Asks in the UI thread,
      * because RDi looks for the editor in the active workbench window. If the
      * question fails, the member counts as open, so that it is not downloaded.
@@ -189,7 +235,7 @@ public class EditableSourceMember implements IEditableSource {
             @Override
             public void run() {
                 try {
-                    tIsOpen[0] = anEditableMember.checkOpenInEditor() != ISystemEditableRemoteObject.NOT_OPEN;
+                    tIsOpen[0] = isEditorFound(anEditableMember) || anEditableMember.checkOpenInEditor() != ISystemEditableRemoteObject.NOT_OPEN;
                 } catch (CoreException e) {
                     RPGUnitCorePlugin.logError("Failed to check, whether member is open in an editor: " + EditableSourceMember.this, e); //$NON-NLS-1$
                 }
@@ -197,6 +243,20 @@ public class EditableSourceMember implements IEditableSource {
         });
 
         return tIsOpen[0];
+    }
+
+    /**
+     * Returns whether the active page has an editor for a member, in edit or in
+     * browse mode. Unlike <code>checkOpenInEditor()</code> of RDi it does not
+     * ask, whether to save the changes of an editor in browse mode. Has to be
+     * called in the UI thread.
+     *
+     * @param anEditableMember - member to check
+     * @return <code>true</code>, if the active page has an editor for the
+     *         member
+     */
+    private boolean isEditorFound(QSYSEditableRemoteSourceFileMember anEditableMember) {
+        return QSYSEditorUtils.findEditor(anEditableMember.getLocalResource()) != null;
     }
 
     /**

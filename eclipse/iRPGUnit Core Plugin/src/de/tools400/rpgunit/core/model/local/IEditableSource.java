@@ -22,7 +22,9 @@ public interface IEditableSource {
 
     /**
      * Returns the line of the source of a statement number. Runs in a job,
-     * because it may download the source first.
+     * because it may download the source first, or open it, if the local copy
+     * has pending changes. If the source is not opened then, e.g. because the
+     * user cancels it, the monitor is canceled.
      *
      * @param aSequenceNumber - statement number of an event
      * @param aMonitor - progress monitor of the job
