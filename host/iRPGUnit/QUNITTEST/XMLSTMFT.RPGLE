@@ -550,7 +550,7 @@ dcl-proc testVSCode1Continue export;
 
   testCaseEvent = getTestCaseEvent(testCase.events: 3);
 //  assertEqual('Error': testCaseEvent.attr_outcome);
-  assertEqual('Errors occurred in command.': testCaseEvent.error.attr_message);
+  assertEqual(getMsgText('CPF0006'): testCaseEvent.error.attr_message);
   assertEqual('CPF0006': testCaseEvent.error.attr_type);
 
   assertEqual(3: testcase.events.size);
@@ -1069,13 +1069,13 @@ dcl-proc validateJenkinsContinue;
   assertEqual('': testcase.attr_outcome);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-  assertEqual('Errors occurred in command.': testCaseEvent.error.attr_message);
+  assertEqual(getMsgText('CPF0006'): testCaseEvent.error.attr_message);
   assertEqual('CPF0006': testCaseEvent.error.attr_type);
   assertTextOrder(testCaseEvent.error.elementText
                   : 'Expected ''Daisy Duck'', but was ''Gustav Gans''.'
-                  : 'Errors occurred in command. (CPF0006)');
+                  : getMsgText('CPF0006') + ' (CPF0006)');
   assertTextOrder(testCaseEvent.error.elementText
-                  : 'Errors occurred in command. (CPF0006)'
+                  : getMsgText('CPF0006') + ' (CPF0006)'
                   : '*N (QCMDEXC->*N:0277)');
 
   assertEqual(1: testcase.events.size);
@@ -1336,6 +1336,46 @@ dcl-proc run;
   if %parms >= 4;
     msgTxt = rcvMsgTxt( msgType );
   endif;
+
+end-proc;
+
+//----------------------------------------------------------------------
+// Returns the text of a message of QCPFMSG in the language of the
+// system, without message data.
+//----------------------------------------------------------------------
+dcl-proc getMsgText;
+  dcl-pi *n varchar(256) extproc(*dclcase);
+    msgId char(7) const;
+  end-pi;
+
+  dcl-pr qmhrtvm extpgm('QMHRTVM');
+    msgInfo         char(65535) options(*varsize);
+    lenMsgInfo      int(10) const;
+    format          char(8) const;
+    msgId           char(7) const;
+    qMsgF           char(20) const;
+    rplData         char(1) const;
+    lenRplData      int(10) const;
+    rplSubstValues  char(10) const;
+    rtnFmtCtl       char(10) const;
+    errCode         char(8) const;
+  end-pr;
+
+  dcl-ds rtvm0100 qualified inz;
+    bytesReturned   int(10);
+    bytesAvailable  int(10);
+    lenMsgReturned  int(10);
+    lenMsgAvailable int(10);
+    lenHlpReturned  int(10);
+    lenHlpAvailable int(10);
+    text            char(256);
+  end-ds;
+
+  // An error code of binary zeros returns errors as escape messages.
+  qmhrtvm(rtvm0100: %size(rtvm0100): 'RTVM0100': msgId
+          : 'QCPFMSG   *LIBL': '': 0: '*NO': '*NO': *loval);
+
+  return %subst(rtvm0100.text: 1: %min(rtvm0100.lenMsgReturned: %size(rtvm0100.text)));
 
 end-proc;
 
