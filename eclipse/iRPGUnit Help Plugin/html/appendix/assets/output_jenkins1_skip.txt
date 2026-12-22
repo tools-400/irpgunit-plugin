@@ -4,7 +4,7 @@
     <property name="currentlibrary" value="MYLIB"/>
     <property name="user.librarylist" value="RPGUNITDVP MYLIB QTEMP QGPL"/>
     <property name="os.version" value="V7R5M0"/>
-    <property name="irpgunit.version" value="v6.0.15.r"/>
+    <property name="irpgunit.version" value="v6.1.0.r"/>
     <property name="output.type" value="*JENKINS1"/>
     <property name="onFailure" value="*CONTINUE"/>
   </properties>
