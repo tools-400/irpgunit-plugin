@@ -683,6 +683,62 @@ on-exit;
 end-proc;
 
 
+//----------------------------------------------------------------------
+// A test case, that ends the run, e.g. by an abort, must not leave its
+// result allocated. In a named activation group it would stay there.
+//----------------------------------------------------------------------
+dcl-proc test_runTestProc_abortedTest export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  dcl-ds testResult likeds(testCaseResult_t);
+  dcl-s numListsBefore int(10);
+  dcl-s numAllocsBefore int(10);
+  dcl-s numListsAfter int(10);
+  dcl-s numAllocsAfter int(10);
+  dcl-s isException ind inz(*off);
+
+  // -----------------------------
+  // save current assertion status
+  // -----------------------------
+  saveAssertStatus();
+
+  // Execution.
+
+  numListsBefore = MemMgr_getNumLists();
+  numAllocsBefore = MemMgr_getNumAllocs();
+
+  g_testProc.procPtr = %paddr(test_abort_run);
+  g_testProc.procNm = 'test_abort_run';
+
+  monitor;
+    testResult = runTestProc(g_testProc: noSetUp: noTearDown);
+  on-error;
+    isException = *on;
+  endmon;
+
+  if (not isException);
+    disposeTestResult(testResult);
+  endif;
+
+  // --------------------------------
+  // restore current assertion status
+  // --------------------------------
+  restoreAssertStatus();
+
+  // Before the controls: each successful assertion allocates a call stack.
+  numListsAfter = MemMgr_getNumLists();
+  numAllocsAfter = MemMgr_getNumAllocs();
+
+  // Controls.
+
+  assert(isException: 'The escape message must end runTestProc()');
+  iEqual(numListsBefore: numListsAfter);
+  iEqual(numAllocsBefore: numAllocsAfter);
+
+end-proc;
+
+
 dcl-proc test_loadTestSuite export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
@@ -1160,6 +1216,19 @@ dcl-proc test_ignore_assert_error;
   traceCall('test_ignore_assert_error');
 
   callp(E) assert(*off : 'FAILURE: ignored');  // continue on error
+
+end-proc;
+
+
+dcl-proc test_abort_run;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  // A success event, whose call stack is allocated.
+  aEqual('a': 'a');
+
+  // Ends the run past the monitor of runProc(), like an abort.
+  sndEscapeMsgToProcedure('Run aborted': 'test_runTestProc_abortedTest');
 
 end-proc;
 

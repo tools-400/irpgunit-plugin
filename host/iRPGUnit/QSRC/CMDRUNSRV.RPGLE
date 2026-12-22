@@ -85,13 +85,29 @@ dcl-proc loadTestSuite export;
 
   dcl-ds testSuite likeds(testSuite_t);
   dcl-s actMark like(actMark_t);
+  dcl-s isCreated ind inz(*off);
+  dcl-s isLoaded ind inz(*off);
 
   testSuite = crtTestSuite(srvPgm);
+  isCreated = *on;
 
   actMark = activateSrvPgm( srvPgm );
   activateTestSuite( testSuite : actMark );
+  isLoaded = *on;
 
   return testSuite;
+
+on-exit;
+  // Free the test suite, if activating it failed. The end of the
+  // activation group frees it in ACTGRP(*NEW), but not in a named
+  // activation group, where it would stay allocated.
+  if (isCreated and not isLoaded);
+    monitor;
+      rclTestSuite( testSuite );
+    on-error;
+      // Ignore errors: loading has already failed.
+    endmon;
+  endif;
 
 end-proc;
 
@@ -274,6 +290,14 @@ dcl-proc runTestSuite export;
   endif;
 
 on-exit;
+  // Free the events of setUpSuite(), if the run ended during the tests.
+  // After the tests runTests() has freed them already.
+  monitor;
+    disposeSetupSuiteEvents();
+  on-error;
+    // Ignore errors: the run has already failed.
+  endmon;
+
   // Reclaim the test suite also after an exception. The end of the
   // activation group frees it in ACTGRP(*NEW), but not in a named
   // activation group, where it would stay allocated.
@@ -549,6 +573,8 @@ dcl-proc runTestProc export;
   dcl-s endTime timestamp;
 
   dcl-ds testSuccessEvent likeds(testSuccessEvent_t) inz;
+  // The result is returned; then the caller frees it.
+  dcl-s isReturned ind inz(*off);
 
   testCaseResult = initTestResult(TEST_CASE_SUCCESS: testCase.procnm);
 
@@ -579,7 +605,20 @@ dcl-proc runTestProc export;
 
   updateTestCaseOutcome(testCaseResult);
 
+  isReturned = *on;
   return testCaseResult;
+
+on-exit;
+  // Free the result, if the test case ended abnormally, e.g. when the
+  // run was aborted. Else it would stay allocated in a named activation
+  // group.
+  if (not isReturned);
+    monitor;
+      disposeTestResult(testCaseResult);
+    on-error;
+      // Ignore errors: the run has already failed.
+    endmon;
+  endif;
 
 end-proc;
 
@@ -1076,6 +1115,8 @@ dcl-proc setupTestSuite;
   end-pi;
 
   dcl-ds testCaseResult likeds(testCaseResult_t);
+  // The result has been passed on to g_setupSuite or to the test results.
+  dcl-s isPassedOn ind inz(*off);
 
   clear g_setupSuite;
 
@@ -1088,10 +1129,12 @@ dcl-proc setupTestSuite;
       or testCaseResult.outcome = TEST_CASE_SKIPPED);
     g_setupSuite.isSkipped = (testCaseResult.outcome = TEST_CASE_SKIPPED);
     g_setupSuite.hTestEvents = testCaseResult.hTestEvents;
+    isPassedOn = *on;
     return testCaseResult.outcome;
   endif;
 
   list_add(testSuite.testResults: %addr(testCaseResult): %size(testCaseResult));
+  isPassedOn = *on;
 
   select;
   when testCaseResult.outcome = TEST_CASE_FAILURE;
@@ -1101,6 +1144,17 @@ dcl-proc setupTestSuite;
     handleError(testSuiteResult);
     return TEST_CASE_ERROR;
   endsl;
+
+on-exit;
+  // Free the result, if setUpSuite() ended abnormally, e.g. when the run
+  // was aborted. Else it would stay allocated in a named activation group.
+  if (not isPassedOn);
+    monitor;
+      disposeTestResult(testCaseResult);
+    on-error;
+      // Ignore errors: the run has already failed.
+    endmon;
+  endif;
 
 end-proc;
 
@@ -1115,6 +1169,8 @@ dcl-proc tearDownTestSuite;
   end-pi;
 
   dcl-ds testCaseResult likeds(testCaseResult_t);
+  // The result has been freed or passed on to the test results.
+  dcl-s isPassedOn ind inz(*off);
 
   testCaseResult = initTestResult(TEST_CASE_SUCCESS: testSuite.tearDownSuite.procNm);
 
@@ -1123,10 +1179,12 @@ dcl-proc tearDownTestSuite;
   if (testCaseResult.outcome = TEST_CASE_SUCCESS);
     moveTearDownSuiteLogEvents(testSuite: testCaseResult.hTestEvents);
     disposeTestResult(testCaseResult);
+    isPassedOn = *on;
     return TEST_CASE_SUCCESS;
   endif;
 
   list_add(testSuite.testResults : %addr(testCaseResult) : %size(testCaseResult));
+  isPassedOn = *on;
 
   select;
   when testCaseResult.outcome = TEST_CASE_FAILURE;
@@ -1136,6 +1194,17 @@ dcl-proc tearDownTestSuite;
     handleError(testSuiteResult);
     return TEST_CASE_ERROR;
   endsl;
+
+on-exit;
+  // Free the result, if tearDownSuite() ended abnormally, e.g. when the run
+  // was aborted. Else it would stay allocated in a named activation group.
+  if (not isPassedOn);
+    monitor;
+      disposeTestResult(testCaseResult);
+    on-error;
+      // Ignore errors: the run has already failed.
+    endmon;
+  endif;
 
 end-proc;
 
