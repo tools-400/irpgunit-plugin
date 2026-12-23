@@ -138,11 +138,15 @@
              PARM       KWD(BNDSRVPGM)                       +
                           TYPE(BNDSRVPGM)                    +
                           MAX(50)                            +
+                          DFT(*NONE)                         +
+                          SNGVAL((*NONE))                    +
                           PROMPT('Bind service program')
 
              PARM       KWD(BNDDIR)                          +
                           TYPE(BNDDIR)                       +
                           MAX(10)                            +
+                          DFT(*NONE)                         +
+                          SNGVAL((*NONE))                    +
                           PROMPT('Binding directory')
 
              PARM       KWD(BOPTION)                         +
@@ -195,6 +199,8 @@
              PARM       KWD(MODULE)                          +
                           TYPE(MODULE)                       +
                           MAX(50)                            +
+                          DFT(*NONE)                         +
+                          SNGVAL((*NONE))                    +
                           PMTCTL(*PMTRQS)                    +
                           PROMPT('Module')
 
@@ -293,15 +299,15 @@
              QUAL       TYPE(*NAME) LEN(10) DFT(*LIBL) SPCVAL(*LIBL *CURLIB) +
                         PROMPT('Library')
 
- BNDSRVPGM:  QUAL       TYPE(*NAME) LEN(10) DFT(*NONE) SPCVAL(*NONE)
+ BNDSRVPGM:  QUAL       TYPE(*NAME) LEN(10)
              QUAL       TYPE(*NAME) LEN(10) DFT(*LIBL) SPCVAL(*LIBL)         +
                         PROMPT('Library')
 
- BNDDIR:     QUAL       TYPE(*NAME) LEN(10) DFT(*NONE) SPCVAL(*NONE)
+ BNDDIR:     QUAL       TYPE(*NAME) LEN(10)
              QUAL       TYPE(*NAME) LEN(10) DFT(*LIBL) SPCVAL(*LIBL *CURLIB *USRLIBL) +
                         PROMPT('Library')
 
- MODULE:     QUAL       TYPE(*NAME) LEN(10) DFT(*NONE) SPCVAL(*NONE)
+ MODULE:     QUAL       TYPE(*NAME) LEN(10)
              QUAL       TYPE(*NAME) LEN(10) DFT(*LIBL) SPCVAL(*LIBL *CURLIB *USRLIBL) +
                         PROMPT('Library')
 

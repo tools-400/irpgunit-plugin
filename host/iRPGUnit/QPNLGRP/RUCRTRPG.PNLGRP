@@ -22,8 +22,8 @@
 :help name=RUCRTRPG WIDTH=74.
 Create RPG Test Suite (RUCRTRPG) - Help
 :p.
-The :HP2.Create RPG Test Suite (RUCRTRPG):EHP2. (RUCRTRPG) command
-Compiles RPGLE and SQLRPGLE source members containing test procedures into a
+The :HP2.Create RPG Test Suite:EHP2. (RUCRTRPG) command
+compiles an RPGLE or SQLRPGLE source containing test procedures into an
 iRPGUnit test suite service program.
 :ehelp.
 .*
@@ -39,7 +39,7 @@ Source file (SRCFILE) - Help
 :xh3.Source file (SRCFILE)
 :p.
 Specifies the name of the source file containing a member with the same name as
-TSTPGM. This member must be a valid, nomain RPGLE  or SQLRPGLEsource member.
+TSTPGM. This member must be a valid, nomain RPGLE or SQLRPGLE source member.
 :ehelp.
 .*
 :help name='RUCRTRPG/SRCMBR' WIDTH=64.
@@ -101,7 +101,75 @@ suite service program' is set to '*TEXT' in the RDi plug-in.
 Compile options (COPTION) - Help
 :xh3.Compile options (COPTION)
 :p.
-Refer to the OPTION parameter in CRTRPGMOD command help.
+Specifies the options of the ILE RPG compiler. You can specify up to 10
+options. They are passed to parameter OPTION of command CRTRPGMOD, for
+SQL sources with parameter COMPILEOPT. Options that are specified in the
+source with ctl-opt override the options of this parameter.
+:p.
+The options belong to pairs, for example *XREF and *NOXREF. If you
+specify none of the options of a pair, the underlined option is used.
+:p.
+:HP2.Important::EHP2.*SRCSTMT is only the default if you do not specify
+this parameter at all. If you specify other options, add *SRCSTMT, for
+example COPTION(*SRCSTMT *EVENTF). Otherwise the test result does not
+contain the line numbers of the source, unless the source specifies
+*SRCSTMT with ctl-opt.
+:parml.
+:pt.:pk def.*XREF:epk.
+:pd.The listing contains a cross-reference.
+:pt.*NOXREF
+:pd.The listing contains no cross-reference.
+:pt.:pk def.*NOSECLVL:epk.
+:pd.The listing contains only the first-level text of the messages.
+:pt.*SECLVL
+:pd.The listing also contains the second-level text of the messages.
+:pt.:pk def.*SHOWCPY:epk.
+:pd.The listing shows the source of the copy members.
+:pt.*NOSHOWCPY
+:pd.The listing does not show the source of the copy members.
+:pt.:pk def.*EXPDDS:epk.
+:pd.The listing shows the fields and keys of externally described files.
+:pt.*NOEXPDDS
+:pd.The listing does not show the fields and keys of externally described
+files.
+:pt.:pk def.*EXT:epk.
+:pd.The listing contains a list of the external procedures and fields.
+:pt.*NOEXT
+:pd.The listing does not contain a list of the external procedures and
+fields.
+:pt.:pk def.*NOSHOWSKP:epk.
+:pd.The listing does not show statements that are skipped because of the
+directives /IF, /ELSEIF or /ELSE.
+:pt.*SHOWSKP
+:pd.The listing also shows skipped statements.
+:pt.:pk def.*SRCSTMT:epk.
+:pd.The statement numbers are the sequence numbers of the source member or
+the line numbers of the stream file. iRPGUnit needs them to report the
+line of a failed assertion and to open the source at that line in RDi.
+:pt.*NOSRCSTMT
+:pd.The compiler numbers the lines of the listing consecutively, including
+the lines of the copy members. These numbers do not match the lines of
+the source.
+:pt.:pk def.*DEBUGIO:epk.
+:pd.The debugger stops at the input and output specifications when you step
+through the source.
+:pt.*NODEBUGIO
+:pd.The debugger does not stop at the input and output specifications.
+:pt.:pk def.*UNREF:epk.
+:pd.The module contains all variables, also those that are not used.
+:pt.*NOUNREF
+:pd.The module does not contain variables that are not used. They are not
+available in the debugger.
+:pt.:pk def.*NOEVENTF:epk.
+:pd.No event file is created.
+:pt.*EVENTF
+:pd.The compile messages are written to file EVFEVENT in the library of the
+test suite. Development tools such as RDi need this file to show the
+errors in the source.
+:eparml.
+:p.
+:HP2.Note::EHP2.For SQL stream files, the line numbers of the test result
+are the lines of the source that the SQL precompiler generates.
 :p.
 :HP2.Hint::EHP2.You need to specify a named source member at
 parameter :HP2.SRCMBR:EHP2., if you want to use :HP2.*EVENTF:EHP2.
@@ -112,7 +180,26 @@ to load the result of your compile action into RDi.
 Debugging views (DBGVIEW) - Help
 :xh3.Debugging views (DBGVIEW)
 :p.
-Refer to the DBGVIEW parameter in CRTRPGMOD command help.
+Specifies the views of the source that the debugger can show for the
+test suite.
+:parml.
+:pt.*STMT
+:pd.No source is shown. Breakpoints are set with the statement numbers of
+the compile listing.
+:pt.*SOURCE
+:pd.The source member is shown. Do not change the member between compiling
+and debugging.
+:pt.:pk def.*LIST:epk.
+:pd.The compile listing is shown. It is stored in the module and therefore
+available even if the source has been changed or deleted.
+:pt.*COPY
+:pd.The source member and the copy members are shown. Do not change the
+members between compiling and debugging.
+:pt.*ALL
+:pd.All views are available.
+:pt.*NONE
+:pd.The test suite cannot be debugged.
+:eparml.
 :p.
 :HP2.Note::EHP2.For SQL sources, the debug view is passed to the
 DBGVIEW parameter of CRTSQLRPGI, which passes it on to the compiler. If
@@ -132,28 +219,102 @@ be used there. Specify *SOURCE for a source view of an SQL source.
 Bind service program (BNDSRVPGM) - Help
 :xh3.Bind service program (BNDSRVPGM)
 :p.
-Refer to the BNDSRVPGM parameter in CRTSRVPGM command help.
+Specifies up to 50 service programs with the procedures that the test
+suite calls, for example the service program to be tested. A service
+program is only bound if the test suite needs one of its exports.
+:p.
+Service program RUTESTCASE, which contains the assertions of iRPGUnit,
+is always added to the list. You do not need to specify it.
+:parml.
+:pt.:pk def.*NONE:epk.
+:pd.No other service program is bound.
+:pt.service-program-name
+:pd.Specify the name of the service program.
+:eparml.
+:p.
+The possible library values are:
+:parml.
+:pt.:pk def.*LIBL:epk.
+:pd.The library list is searched, both when the test suite is created and
+when it is run. The service program must therefore also be in the
+library list of the test run.
+:pt.library-name
+:pd.Specify the name of the library of the service program. The same library
+is used when the test suite is run. QTEMP is not allowed.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTRPG/BNDDIR' WIDTH=64.
 Binding directory (BNDDIR) - Help
 :xh3.Binding directory (BNDDIR)
 :p.
-Refer to the BNDDIR parameter in CRTSRVPGM command help.
+Specifies up to 10 binding directories. They are searched for the
+modules and service programs that export the procedures that the test
+suite calls.
+:parml.
+:pt.:pk def.*NONE:epk.
+:pd.No binding directory is used.
+:pt.binding-directory-name
+:pd.Specify the name of the binding directory.
+:eparml.
+:p.
+The possible library values are:
+:parml.
+:pt.:pk def.*LIBL:epk.
+:pd.The library list is searched until the first match is found.
+:pt.*CURLIB
+:pd.The current library is searched. If the job has no current library,
+QGPL is searched.
+:pt.*USRLIBL
+:pd.Only the user portion of the library list is searched.
+:pt.library-name
+:pd.Specify the name of the library to be searched.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTRPG/BOPTION' WIDTH=64.
 Binding options (BOPTION) - Help
 :xh3.Binding options (BOPTION)
 :p.
-Refer to the OPTION parameter in CRTSRVPGM command help.
+Specifies whether several modules and service programs may export the
+same name. By default, each exported name must be unique.
+:parml.
+:pt.*DUPPROC
+:pd.Procedure names may be exported more than once.
+:pt.*DUPVAR
+:pd.Variable names may be exported more than once.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTRPG/MODULE' WIDTH=64.
 Module (MODULE) - Help
 :xh3.Module (MODULE)
 :p.
-Refer to the MODULE parameter in CRTSRVPGM command help.
+Specifies up to 50 additional modules that are bound into the test
+suite, for example the module to be tested. The modules that are
+compiled from the source of the test suite are always bound. You do not
+need to specify them.
+:p.
+The modules specified here are not deleted by DLTMOD(*YES).
+:parml.
+:pt.:pk def.*NONE:epk.
+:pd.No additional modules are bound.
+:pt.module-name
+:pd.Specify the name of the module.
+:eparml.
+:p.
+The possible library values are:
+:parml.
+:pt.:pk def.*LIBL:epk.
+:pd.The library list is searched until the first match is found.
+:pt.*CURLIB
+:pd.The current library is searched. If the job has no current library,
+QGPL is searched.
+:pt.*USRLIBL
+:pd.Only the user portion of the library list is searched.
+:pt.library-name
+:pd.Specify the name of the library to be searched.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTRPG/DEFINE' WIDTH=64.
@@ -213,26 +374,42 @@ commands are deleted on success.
 Activation group (ACTGRP) - Help
 :xh3.Activation group (ACTGRP)
 :p.
-Refer to the ACTGRP parameter in CRTSRVPGM command help.
+Specifies the activation group in which the test suite runs.
+:parml.
+:pt.:pk def.*CALLER:epk.
+:pd.The test suite runs in the activation group of its caller. When it is
+run with RUCALLTST, that activation group normally ends with the run, so
+that every run starts with the initial values of all global variables.
+See the help of command RUCALLTST for details.
+:pt.activation-group-name
+:pd.Specify the name of the activation group. A named activation group stays
+active after the run. The next run in the same job starts with the state
+that the previous run left behind, until the activation group is
+reclaimed with RCLACTGRP.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTRPG/RPGPPOPT' WIDTH=64.
-'Pre-compiler RPGPPOPT (RPGPPOPT) - Help
-:xh3.'Pre-compiler RPGPPOPT (RPGPPOPT)
+Pre-compiler RPGPPOPT (RPGPPOPT) - Help
+:xh3.Pre-compiler RPGPPOPT (RPGPPOPT)
 :p.
-Refer to the RPGPPOPT parameter in CRTSRVPGM command help but
-notice special value :HP2.*DEFAULT:EHP2..
-:p.
-Values:
+Specifies whether the ILE RPG compiler preprocesses the source before
+the SQL precompiler reads it. The preprocessor includes copy members
+and processes the conditional compiler directives, such as /IF. It
+stores the resulting source in file QSQLPRE in library QTEMP. This
+parameter is only used for SQL sources.
 :parml.
 :pt.:pk def.*DEFAULT:epk.
-:pd.Use the current default of the CRTSQLRPGI command.
+:pd.The parameter is not passed to command CRTSQLRPGI. The default value of
+that command is used. IBM ships the command with default *NONE.
 :pt.*NONE
-:pd.Refer to the RPGPPOPT parameter in CRTSRVPGM command help.
+:pd.The source is not preprocessed.
 :pt.*LVL1
-:pd.Refer to the RPGPPOPT parameter in CRTSRVPGM command help.
+:pd.The conditional directives are processed and /COPY members are included,
+but not /INCLUDE members.
 :pt.*LVL2
-:pd.Refer to the RPGPPOPT parameter in CRTSRVPGM command help.
+:pd.The conditional directives are processed and both /COPY and /INCLUDE
+members are included.
 :eparml.
 :ehelp.
 .*
@@ -240,14 +417,84 @@ Values:
 Pre-compiler OPTIONS (POPTION) - Help
 :xh3.Pre-compiler OPTIONS (POPTION)
 :p.
-Refer to the OPTION parameter in CRTSQLRPGI command help.
+Specifies the options of the SQL precompiler. You can specify up to 9
+options. They are passed to parameter OPTION of command CRTSQLRPGI.
+This parameter is only used for SQL sources.
+:p.
+The options belong to groups, for example *XREF and *NOXREF. If you
+specify none of the options of a group, the underlined option is used.
+:p.
+:HP2.Note::EHP2.*SYSVAL is only the default if you do not specify this
+parameter at all. If you specify other options, but no decimal point,
+the precompiler uses *JOB.
+:parml.
+:pt.:pk def.*XREF:epk.
+:pd.The listing shows the SQL names and the statements that use them.
+:pt.*NOXREF
+:pd.The listing has no cross-reference.
+:pt.*JOB
+:pd.The decimal point is taken from the job.
+:pt.:pk def.*SYSVAL:epk.
+:pd.The decimal point is taken from system value QDECFMT.
+:pt.*PERIOD
+:pd.The decimal point is a period.
+:pt.*COMMA
+:pd.The decimal point is a comma. In lists the numbers must then be
+separated by a comma followed by a blank, for example VALUES(1, 2).
+:pt.:pk def.*NOSECLVL:epk.
+:pd.The listing contains only the first-level text of the messages.
+:pt.*SECLVL
+:pd.The listing also contains the second-level text of the messages.
+:pt.:pk def.*NOSEQSRC:epk.
+:pd.The source that the precompiler generates keeps the sequence numbers of
+the source member. The line numbers of the test result are the lines of
+the source member.
+:pt.*SEQSRC
+:pd.The source that the precompiler generates is renumbered. The line
+numbers of the test result do not match the source member, and RDi cannot
+open the source at the line of a failed assertion.
+:pt.:pk def.*NOCVTDT:epk.
+:pd.Date, time and timestamp columns of externally described files keep
+their data type.
+:pt.*CVTDT
+:pd.Date, time and timestamp columns of externally described files are
+processed as fixed-length character fields.
+:pt.:pk def.*SYS:epk.
+:pd.Objects are qualified in system naming, LIBRARY/FILE.
+:pt.*SQL
+:pd.Objects are qualified in SQL naming, SCHEMA.TABLE.
+:pt.:pk def.*OPTLOB:epk.
+:pd.The first FETCH of a cursor determines whether a LOB or XML column is
+read into a locator or into a variable. All other FETCH statements of
+the cursor must do the same.
+:pt.*NOOPTLOB
+:pd.Each FETCH can use either a locator or a variable. This can be slower.
+:pt.:pk def.*NOEXTIND:epk.
+:pd.Extended indicators are not supported.
+:pt.*EXTIND
+:pd.Extended indicators are supported. Indicator variables can then be used
+to leave a column unchanged or to set it to its default value.
+:pt.:pk def.*NOEVENTF:epk.
+:pd.No event file is created.
+:pt.*EVENTF
+:pd.The compile messages are written to file EVFEVENT in the library of the
+test suite. Development tools such as RDi need this file to show the
+errors in the source.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTRPG/COMPILEOPT' WIDTH=64.
 Pre-Compiler COMPILEOPT (COMPILEOPT) - Help
 :xh3.Pre-Compiler COMPILEOPT (COMPILEOPT)
 :p.
-Refer to the COMPILEOPT parameter in CRTSQLRPGI command help.
+Specifies additional parameters for command CRTRPGMOD, with which the SQL
+precompiler compiles the module, for example 'DBGVIEW(*LIST)'. Specify
+up to 5000 characters, enclosed in apostrophes. This parameter is only
+used for SQL sources.
+:p.
+The string is not checked. The compilation fails if it contains a wrong
+parameter or a parameter that the precompiler passes to the compiler
+itself.
 :p.
 :HP2.Note::EHP2.The values of the parameters DEFINE, TGTCCSID, INCDIR
 and COPTION (as OPTION) are added to COMPILEOPT, unless COMPILEOPT
@@ -277,7 +524,21 @@ command for linking the unit test service program.
 Target release (TGTRLS) - Help
 :xh3.Target release (TGTRLS)
 :p.
-Refer to the TGTRLS parameter in CRTSRVPGM command help.
+Specifies the earliest release of the operating system on which the test
+suite can be used. It is used for compiling the modules and for creating
+the service program.
+:parml.
+:pt.:pk def.*CURRENT:epk.
+:pd.The test suite can be used on the release of this system and on later
+releases.
+:pt.*PRV
+:pd.The test suite can be used on the previous release and on later
+releases.
+:pt.target-release
+:pd.Specify the release in the format VxRxMx, for example V7R4M0. The
+earliest release that you can specify depends on the release of this
+system.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTRPG/INCDIR' WIDTH=64.

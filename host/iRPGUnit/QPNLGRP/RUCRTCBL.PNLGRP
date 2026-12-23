@@ -23,7 +23,7 @@
 Create Cobol Test Suite (RUCRTCBL) - Help
 :p.
 The :HP2.Create Cobol Test Suite:EHP2. (RUCRTCBL) command
-Compiles CBLLE and SQLCBLLE source member containing test procedures into a
+compiles a CBLLE or SQLCBLLE source containing test procedures into an
 iRPGUnit test suite service program.
 :ehelp.
 .*
@@ -39,7 +39,7 @@ Source file (SRCFILE) - Help
 :xh3.Source file (SRCFILE)
 :p.
 Specifies the name of the source file containing a member with the same name as
-TSTPGM. This member must be a valid, CBLLE or SQLCBLLE source member.
+TSTPGM. This member must be a valid CBLLE or SQLCBLLE source member.
 :ehelp.
 .*
 :help name='RUCRTCBL/SRCMBR' WIDTH=64.
@@ -101,7 +101,148 @@ suite service program' is set to '*TEXT' in the RDi plug-in.
 Compile options (COPTION) - Help
 :xh3.Compile options (COPTION)
 :p.
-Refer to the OPTION parameter in CRTCBLMOD command help.
+Specifies the options of the ILE COBOL compiler. You can specify up to
+10 options. They are passed to parameter OPTION of command CRTCBLMOD,
+for SQL sources with parameter COMPILEOPT. Options of the PROCESS
+statement in the source override the options of this parameter.
+:p.
+The options belong to groups, for example *XREF and *NOXREF. If you
+specify none of the options of a group, the underlined option is used.
+:p.
+:HP2.Important::EHP2.*NOMONOPRC is only the default if you do not specify
+this parameter at all. If you specify other options, add *NOMONOPRC, for
+example COPTION(*NOMONOPRC *EVENTF), unless the source specifies
+NOMONOPRC with the PROCESS statement. Otherwise the assertions of
+iRPGUnit are not found and the test suite is not created.
+:parml.
+:pt.:pk def.*NOMONOPRC:epk.
+:pd.Program and procedure names keep their upper and lower case letters.
+iRPGUnit needs this option, because the names of its assertions contain
+lower case letters, for example 'assert'.
+:pt.*MONOPRC
+:pd.Program and procedure names are converted to upper case.
+:pt.:pk def.*SOURCE, *SRC:epk.
+:pd.The listing shows the source.
+:pt.*NOSOURCE, *NOSRC
+:pd.The listing does not show the source.
+:pt.:pk def.*NOXREF:epk.
+:pd.The listing contains no cross-reference.
+:pt.*XREF
+:pd.The listing contains a cross-reference.
+:pt.:pk def.*GEN:epk.
+:pd.The modules are created.
+:pt.*NOGEN
+:pd.The compiler only checks the source. The test suite is not created.
+:pt.:pk def.*NOSEQUENCE:epk.
+:pd.The order of the reference numbers is not checked.
+:pt.*SEQUENCE
+:pd.The order of the reference numbers is checked.
+:pt.:pk def.*NOVBSUM:epk.
+:pd.The listing does not count the verbs.
+:pt.*VBSUM
+:pd.The listing shows how often each verb is used.
+:pt.:pk def.*NONUMBER:epk.
+:pd.The sequence numbers of the source are the reference numbers.
+:pt.*NUMBER
+:pd.The numbers in columns 1 to 6 of the source are the reference numbers.
+:pt.*LINENUMBER
+:pd.The compiler numbers all lines consecutively, including the lines of the
+copy members, and uses these numbers as reference numbers.
+:pt.:pk def.*NOMAP:epk.
+:pd.The listing does not show the items of the Data Division.
+:pt.*MAP
+:pd.The listing shows the items of the Data Division.
+:pt.:pk def.*NOOPTIONS:epk.
+:pd.The listing does not show the options in effect.
+:pt.*OPTIONS
+:pd.The listing shows the options in effect.
+:pt.:pk def.*QUOTE:epk.
+:pd.Literals are enclosed in quotation marks.
+:pt.*APOST
+:pd.Literals are enclosed in apostrophes.
+:pt.:pk def.*NOSECLVL:epk.
+:pd.The listing contains only the first-level text of the messages.
+:pt.*SECLVL
+:pd.The listing also contains the second-level text of the messages.
+:pt.:pk def.*PRTCORR:epk.
+:pd.The listing shows the items that are used by a CORRESPONDING phrase.
+:pt.*NOPRTCORR
+:pd.The listing does not show the items of a CORRESPONDING phrase.
+:pt.:pk def.*RANGE:epk.
+:pd.Subscripts, reference modifications and date-time values are checked at
+run time.
+:pt.*NORANGE
+:pd.These values are not checked. The code runs faster.
+:pt.:pk def.*NOUNREF:epk.
+:pd.The module does not contain data items that are not used. They are not
+available in the debugger.
+:pt.*UNREF
+:pd.The module contains all data items, also those that are not used.
+:pt.:pk def.*NOSYNC:epk.
+:pd.Only the syntax of the SYNCHRONIZED clause is checked.
+:pt.*SYNC
+:pd.The SYNCHRONIZED clause aligns data items in storage.
+:pt.:pk def.*NOCRTF:epk.
+:pd.A disk file that does not exist is not created when it is opened.
+:pt.*CRTF
+:pd.A disk file that does not exist is created when it is opened. This does
+not apply to indexed files.
+:pt.:pk def.*NODUPKEYCHK:epk.
+:pd.Indexed files are not checked for duplicate keys.
+:pt.*DUPKEYCHK
+:pd.Indexed files are checked for duplicate keys.
+:pt.:pk def.*NOINZDLT:epk.
+:pd.A relative file that is written sequentially ends with the last record
+written.
+:pt.*INZDLT
+:pd.The rest of such a file is filled with deleted records when the file is
+closed.
+:pt.:pk def.*NOBLK:epk.
+:pd.Records are only blocked for sequential access without a START
+statement.
+:pt.*BLK
+:pd.With the BLOCK CONTAINS clause, records are also blocked for dynamic
+access and for sequential access with a START statement.
+:pt.:pk def.*STDINZ:epk.
+:pd.Data items without a VALUE clause are set to the default of their type.
+:pt.*NOSTDINZ
+:pd.Data items without a VALUE clause are not initialized.
+:pt.*STDINZHEX00
+:pd.Data items without a VALUE clause are set to hexadecimal zeros.
+:pt.:pk def.*NODDSFILLER:epk.
+:pd.A COPY DDS statement without matching fields generates nothing.
+:pt.*DDSFILLER
+:pd.A COPY DDS statement without matching fields generates a FILLER item of
+one character.
+:pt.:pk def.*NOIMBEDERR:epk.
+:pd.The messages are listed at the end of the listing only.
+:pt.*IMBEDERR
+:pd.The messages are also listed below the line in error.
+:pt.:pk def.*STDTRUNC:epk.
+:pd.Binary items are truncated to the digits of their PICTURE clause.
+:pt.*NOSTDTRUNC
+:pd.Binary items can use the full range of their 2, 4 or 8 bytes.
+:pt.:pk def.*NOCHGPOSSGN:epk.
+:pd.The positive sign of zoned and packed numbers is hexadecimal F.
+:pt.*CHGPOSSGN
+:pd.The positive sign of zoned and packed numbers is hexadecimal C.
+:pt.:pk def.*MONOPIC:epk.
+:pd.PICTURE strings are converted to upper case.
+:pt.*NOMONOPIC
+:pd.The currency symbol in a PICTURE string is case sensitive.
+:pt.:pk def.*NOCRTARKIDX:epk.
+:pd.No temporary index is created if a file has no index for an alternate
+record key.
+:pt.*CRTARKIDX
+:pd.A temporary index is created if a file has no index for an alternate
+record key.
+:pt.:pk def.*NOEVENTF:epk.
+:pd.No event file is created.
+:pt.*EVENTF
+:pd.The compile messages are written to file EVFEVENT in the library of the
+test suite. Development tools such as RDi need this file to show the
+errors in the source.
+:eparml.
 :p.
 :HP2.Hint::EHP2.You need to specify a named source member at
 parameter :HP2.SRCMBR:EHP2., if you want to use :HP2.*EVENTF:EHP2.
@@ -112,7 +253,23 @@ to load the result of your compile action into RDi.
 Debugging views (DBGVIEW) - Help
 :xh3.Debugging views (DBGVIEW)
 :p.
-Refer to the DBGVIEW parameter in CRTCBLMOD command help.
+Specifies the views of the source that the debugger can show for the
+test suite.
+:parml.
+:pt.*STMT
+:pd.No source is shown. Breakpoints are set with the statement numbers of
+the compile listing.
+:pt.*SOURCE
+:pd.The source member and the copy members are shown. Do not change the
+members between compiling and debugging.
+:pt.:pk def.*LIST:epk.
+:pd.The compile listing is shown. It is stored in the module and therefore
+available even if the source has been changed or deleted.
+:pt.*ALL
+:pd.All views are available.
+:pt.*NONE
+:pd.The test suite cannot be debugged.
+:eparml.
 :p.
 :HP2.Note::EHP2.For SQL sources, the debug view is passed to the
 DBGVIEW parameter of CRTSQLCBLI, which passes it on to the compiler. If
@@ -132,28 +289,102 @@ there. Specify *SOURCE for a source view of an SQL source.
 Bind service program (BNDSRVPGM) - Help
 :xh3.Bind service program (BNDSRVPGM)
 :p.
-Refer to the BNDSRVPGM parameter in CRTSRVPGM command help.
+Specifies up to 50 service programs with the procedures that the test
+suite calls, for example the service program to be tested. A service
+program is only bound if the test suite needs one of its exports.
+:p.
+Service program RUTESTCASE, which contains the assertions of iRPGUnit,
+is always added to the list. You do not need to specify it.
+:parml.
+:pt.:pk def.*NONE:epk.
+:pd.No other service program is bound.
+:pt.service-program-name
+:pd.Specify the name of the service program.
+:eparml.
+:p.
+The possible library values are:
+:parml.
+:pt.:pk def.*LIBL:epk.
+:pd.The library list is searched, both when the test suite is created and
+when it is run. The service program must therefore also be in the
+library list of the test run.
+:pt.library-name
+:pd.Specify the name of the library of the service program. The same library
+is used when the test suite is run. QTEMP is not allowed.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTCBL/BNDDIR' WIDTH=64.
 Binding directory (BNDDIR) - Help
 :xh3.Binding directory (BNDDIR)
 :p.
-Refer to the BNDDIR parameter in CRTSRVPGM command help.
+Specifies up to 10 binding directories. They are searched for the
+modules and service programs that export the procedures that the test
+suite calls.
+:parml.
+:pt.:pk def.*NONE:epk.
+:pd.No binding directory is used.
+:pt.binding-directory-name
+:pd.Specify the name of the binding directory.
+:eparml.
+:p.
+The possible library values are:
+:parml.
+:pt.:pk def.*LIBL:epk.
+:pd.The library list is searched until the first match is found.
+:pt.*CURLIB
+:pd.The current library is searched. If the job has no current library,
+QGPL is searched.
+:pt.*USRLIBL
+:pd.Only the user portion of the library list is searched.
+:pt.library-name
+:pd.Specify the name of the library to be searched.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTCBL/BOPTION' WIDTH=64.
 Binding options (BOPTION) - Help
 :xh3.Binding options (BOPTION)
 :p.
-Refer to the OPTION parameter in CRTSRVPGM command help.
+Specifies whether several modules and service programs may export the
+same name. By default, each exported name must be unique.
+:parml.
+:pt.*DUPPROC
+:pd.Procedure names may be exported more than once.
+:pt.*DUPVAR
+:pd.Variable names may be exported more than once.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTCBL/MODULE' WIDTH=64.
 Module (MODULE) - Help
 :xh3.Module (MODULE)
 :p.
-Refer to the MODULE parameter in CRTSRVPGM command help.
+Specifies up to 50 additional modules that are bound into the test
+suite, for example the module to be tested. The modules that are
+compiled from the source of the test suite are always bound. You do not
+need to specify them.
+:p.
+The modules specified here are not deleted by DLTMOD(*YES).
+:parml.
+:pt.:pk def.*NONE:epk.
+:pd.No additional modules are bound.
+:pt.module-name
+:pd.Specify the name of the module.
+:eparml.
+:p.
+The possible library values are:
+:parml.
+:pt.:pk def.*LIBL:epk.
+:pd.The library list is searched until the first match is found.
+:pt.*CURLIB
+:pd.The current library is searched. If the job has no current library,
+QGPL is searched.
+:pt.*USRLIBL
+:pd.Only the user portion of the library list is searched.
+:pt.library-name
+:pd.Specify the name of the library to be searched.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTCBL/DEFINE' WIDTH=64.
@@ -213,21 +444,113 @@ commands are deleted on success.
 Activation group (ACTGRP) - Help
 :xh3.Activation group (ACTGRP)
 :p.
-Refer to the ACTGRP parameter in CRTSRVPGM command help.
+Specifies the activation group in which the test suite runs.
+:parml.
+:pt.:pk def.*CALLER:epk.
+:pd.The test suite runs in the activation group of its caller. When it is
+run with RUCALLTST, that activation group normally ends with the run, so
+that every run starts with the initial values of all global variables.
+See the help of command RUCALLTST for details.
+:pt.activation-group-name
+:pd.Specify the name of the activation group. A named activation group stays
+active after the run. The next run in the same job starts with the state
+that the previous run left behind, until the activation group is
+reclaimed with RCLACTGRP.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTCBL/POPTION' WIDTH=64.
 Pre-compiler OPTIONS (POPTION) - Help
 :xh3.Pre-compiler OPTIONS (POPTION)
 :p.
-Refer to the OPTION parameter in CRTSQLCBLI command help.
+Specifies the options of the SQL precompiler. You can specify up to 9
+options. They are passed to parameter OPTION of command CRTSQLCBLI.
+This parameter is only used for SQL sources.
+:p.
+The options belong to groups, for example *XREF and *NOXREF. If you
+specify none of the options of a group, the underlined option is used.
+:p.
+:HP2.Note::EHP2.*SYSVAL is only the default if you do not specify this
+parameter at all. If you specify other options, but no decimal point,
+the precompiler uses *JOB.
+:parml.
+:pt.:pk def.*XREF:epk.
+:pd.The listing shows the SQL names and the statements that use them.
+:pt.*NOXREF
+:pd.The listing has no cross-reference.
+:pt.:pk def.*GEN:epk.
+:pd.The modules are created.
+:pt.*NOGEN
+:pd.The precompiler does not call the compiler. The test suite is not
+created.
+:pt.*JOB
+:pd.The decimal point is taken from the job.
+:pt.:pk def.*SYSVAL:epk.
+:pd.The decimal point is taken from system value QDECFMT.
+:pt.*PERIOD
+:pd.The decimal point is a period.
+:pt.*COMMA
+:pd.The decimal point is a comma. In lists the numbers must then be
+separated by a comma followed by a blank, for example VALUES(1, 2).
+:pt.:pk def.*QUOTESQL:epk.
+:pd.Strings in SQL statements are enclosed in quotation marks.
+:pt.*APOSTSQL
+:pd.Strings in SQL statements are enclosed in apostrophes.
+:pt.:pk def.*QUOTE:epk.
+:pd.Literals in COBOL statements are enclosed in quotation marks.
+:pt.*APOST
+:pd.Literals in COBOL statements are enclosed in apostrophes.
+:pt.:pk def.*NOSECLVL:epk.
+:pd.The listing contains only the first-level text of the messages.
+:pt.*SECLVL
+:pd.The listing also contains the second-level text of the messages.
+:pt.:pk def.*NOCVTDT:epk.
+:pd.Date, time and timestamp columns of externally described files keep
+their data type.
+:pt.*CVTDT
+:pd.Date, time and timestamp columns of externally described files are
+processed as fixed-length character fields.
+:pt.:pk def.*SYS:epk.
+:pd.Objects are qualified in system naming, LIBRARY/FILE.
+:pt.*SQL
+:pd.Objects are qualified in SQL naming, SCHEMA.TABLE.
+:pt.:pk def.*OPTLOB:epk.
+:pd.The first FETCH of a cursor determines whether a LOB or XML column is
+read into a locator or into a variable. All other FETCH statements of
+the cursor must do the same.
+:pt.*NOOPTLOB
+:pd.Each FETCH can use either a locator or a variable. This can be slower.
+:pt.:pk def.*NOEXTIND:epk.
+:pd.Extended indicators are not supported.
+:pt.*EXTIND
+:pd.Extended indicators are supported. Indicator variables can then be used
+to leave a column unchanged or to set it to its default value.
+:pt.:pk def.*SYSTIME:epk.
+:pd.The special register CURRENT TEMPORAL SYSTEM_TIME applies to
+system-period temporal tables.
+:pt.*NOSYSTIME
+:pd.The special register CURRENT TEMPORAL SYSTEM_TIME is ignored.
+:pt.:pk def.*NOEVENTF:epk.
+:pd.No event file is created.
+:pt.*EVENTF
+:pd.The compile messages are written to file EVFEVENT in the library of the
+test suite. Development tools such as RDi need this file to show the
+errors in the source.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTCBL/COMPILEOPT' WIDTH=64.
 Pre-Compiler COMPILEOPT (COMPILEOPT) - Help
 :xh3.Pre-Compiler COMPILEOPT (COMPILEOPT)
 :p.
-Refer to the COMPILEOPT parameter in CRTSQLCBLI command help.
+Specifies additional parameters for command CRTCBLMOD, with which the SQL
+precompiler compiles the module, for example 'DBGVIEW(*LIST)'. Specify
+up to 5000 characters, enclosed in apostrophes. This parameter is only
+used for SQL sources.
+:p.
+The string is not checked. The compilation fails if it contains a wrong
+parameter or a parameter that the precompiler passes to the compiler
+itself.
 :p.
 :HP2.Note::EHP2.The values of the parameters DEFINE, TGTCCSID, INCDIR
 and COPTION (as OPTION) are added to COMPILEOPT, unless COMPILEOPT
@@ -257,7 +580,21 @@ command for linking the unit test service program.
 Target release (TGTRLS) - Help
 :xh3.Target release (TGTRLS)
 :p.
-Refer to the TGTRLS parameter in CRTSRVPGM command help.
+Specifies the earliest release of the operating system on which the test
+suite can be used. It is used for compiling the modules and for creating
+the service program.
+:parml.
+:pt.:pk def.*CURRENT:epk.
+:pd.The test suite can be used on the release of this system and on later
+releases.
+:pt.*PRV
+:pd.The test suite can be used on the previous release and on later
+releases.
+:pt.target-release
+:pd.Specify the release in the format VxRxMx, for example V7R4M0. The
+earliest release that you can specify depends on the release of this
+system.
+:eparml.
 :ehelp.
 .*
 :help name='RUCRTCBL/INCDIR' WIDTH=64.

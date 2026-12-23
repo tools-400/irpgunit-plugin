@@ -111,6 +111,55 @@ end-proc;
 
 
 //----------------------------------------------------------------------
+// *NONE is a single value: it replaces the whole list of objects and
+// must not be passed as a qualified name, e.g. *LIBL/*NONE.
+//----------------------------------------------------------------------
+dcl-proc testRpgBndSrvPgmNone export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  runCmd('RUCRTRPG TSTPGM(QTEMP/RPG) +
+          SRCFILE(QTEMPLATE) BNDSRVPGM(*NONE) DLTSPLF(*YES)');
+  assert(*on = exists('QTEMP/RPG': '*SRVPGM'): 'Service program QTEMP/RPG must exist.');
+
+end-proc;
+
+
+dcl-proc testRpgBndDirNone export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  runCmd('RUCRTRPG TSTPGM(QTEMP/RPG) +
+          SRCFILE(QTEMPLATE) BNDDIR(*NONE) DLTSPLF(*YES)');
+  assert(*on = exists('QTEMP/RPG': '*SRVPGM'): 'Service program QTEMP/RPG must exist.');
+
+end-proc;
+
+
+dcl-proc testRpgModuleNone export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  runCmd('RUCRTRPG TSTPGM(QTEMP/RPG) +
+          SRCFILE(QTEMPLATE) MODULE(*NONE) DLTSPLF(*YES)');
+  assert(*on = exists('QTEMP/RPG': '*SRVPGM'): 'Service program QTEMP/RPG must exist.');
+
+end-proc;
+
+
+dcl-proc testCblNone export;
+  dcl-pi *n extproc(*dclcase);
+  end-pi;
+
+  runCmd('RUCRTCBL TSTPGM(QTEMP/CBL) +
+          SRCFILE(QTEMPLATE) BNDSRVPGM(*NONE) BNDDIR(*NONE) +
+          MODULE(*NONE) DLTSPLF(*YES)');
+  assert(*on = exists('QTEMP/CBL': '*SRVPGM'): 'Service program QTEMP/CBL must exist.');
+
+end-proc;
+
+
+//----------------------------------------------------------------------
 //  Returns *ON if the specified object exists, otherwise *OFF.
 //----------------------------------------------------------------------
 dcl-proc exists;

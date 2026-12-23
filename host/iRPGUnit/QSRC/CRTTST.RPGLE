@@ -335,6 +335,21 @@ dcl-proc isStmf;
 
 end-proc;
 
+///
+// Returns *on, if a list of objects is the single value *NONE. The
+// command passes a single value as the first and only item of the list,
+// without a library.
+///
+dcl-proc isNone;
+  dcl-pi *n ind extproc(*dclcase);
+    objects likeds(objectArray_t) const;
+  end-pi;
+
+  return (objects.size = 1 and objects.object(1).nm = '*NONE');
+
+end-proc;
+
+
 dcl-proc resolveLibraries;
   dcl-pi *n likeds(objectArray_t) extproc(*dclcase);
     modules likeds(objectArray_t) const;
@@ -345,6 +360,10 @@ dcl-proc resolveLibraries;
   dcl-s libResolved char(10);
 
   clear rtnModules;
+
+  if (isNone(modules));
+    return rtnModules;
+  endif;
 
   for i = 1 to modules.size;
 
@@ -764,13 +783,16 @@ dcl-proc crtSrvPgm;
 
   clear bndSrvPgmWithRU;
   haveRpgUnitRuntime = *off;
-  for i = 1 to bndSrvPgm.size;
-    bndSrvPgmWithRU.object = bndSrvPgm.object;
-    bndSrvPgmWithRU.size += 1;
-    if (bndSrvPgmWithRU.object(i).nm = 'RUTESTCASE');
-    haveRpgUnitRuntime = *on;
-    endif;
-  endfor;
+  // *NONE is a single value and cannot be passed together with RUTESTCASE.
+  if (not isNone(bndSrvPgm));
+    for i = 1 to bndSrvPgm.size;
+      bndSrvPgmWithRU.object = bndSrvPgm.object;
+      bndSrvPgmWithRU.size += 1;
+      if (bndSrvPgmWithRU.object(i).nm = 'RUTESTCASE');
+        haveRpgUnitRuntime = *on;
+      endif;
+    endfor;
+  endif;
 
   if (not haveRpgUnitRuntime);
     bndSrvPgmWithRU.size += 1;
