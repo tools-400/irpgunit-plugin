@@ -1264,6 +1264,48 @@
                           TEXT('iRPGUnit Fixture - Long export name.')
              MONMSG     MSGID(CPF3288)
 
+             CHGPFM     FILE(&TARGETLIB/QTESTCASES) +
+                          MBR(TESTPGM28) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit Fixture - skip() and log messages.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTESTCASES) +
+                          MBR(TESTPGM29) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit Fixture - skip() in setUpSuite.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTESTCASES) +
+                          MBR(TESTPGM30) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit Fixture - skip() in setUp.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTESTCASES) +
+                          MBR(TESTPGM31) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit Fixture - skip() in tearDown(Suite).')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTESTCASES) +
+                          MBR(TESTPGM32) +
+                          SRCTYPE(CBLLE) +
+                          TEXT('iRPGUnit Fixture - skip() and logs in Cobol.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTESTCASES) +
+                          MBR(TESTPGM33) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit Fixture - skip() monitored in tearDown.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTESTCASES) +
+                          MBR(TESTPGM34) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit Fixture - Jenkins with *CONTINUE.')
+             MONMSG     MSGID(CPF3288)
+
              CHGPFM     FILE(&TARGETLIB/QUNITTEST) +
                           MBR(ACPTSTT) +
                           SRCTYPE(RPGLE) +
@@ -1457,6 +1499,12 @@
              MONMSG     MSGID(CPF3288)
 
              CHGPFM     FILE(&TARGETLIB/QUNITTEST) +
+                          MBR(MKSKIPLOGT) +
+                          SRCTYPE(REXX) +
+                          TEXT('iRPGUnit - Build the tests of skip() and logs.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QUNITTEST) +
                           MBR(MKSRCMBRT) +
                           SRCTYPE(REXX) +
                           TEXT('iRPGunit - Source Member Utilities.')
@@ -1544,6 +1592,12 @@
                           MBR(SCRIPTST) +
                           SRCTYPE(RPGLE) +
                           TEXT('iRPGUnit SelfTest - Test MK* Scripts.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QUNITTEST) +
+                          MBR(SKIPLOGT) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit SelfTest - skip() and log messages.')
              MONMSG     MSGID(CPF3288)
 
              CHGPFM     FILE(&TARGETLIB/QUNITTEST) +
