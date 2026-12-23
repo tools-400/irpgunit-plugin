@@ -1,0 +1,90 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<link rel="stylesheet" type="text/css" href="../stylesheet.css">
+	<title>Mitarbeit</title>
+</head>
+
+<body>
+<h1>Mitarbeit</h1>
+iRPGUnit ist ein Open-Source-Projekt und lebt von den Menschen, die es verwenden. Fehlt Ihnen eine
+Zusicherung, haben Sie einen Fehler gefunden oder einen Satz in dieser Hilfe, den niemand versteht? Dann
+helfen Sie mit, iRPGUnit besser zu machen. Jeder Beitrag ist willkommen, egal wie klein er ist.
+<p>
+<h2>So können Sie helfen</h2>
+<ul>
+<li><b>Melden Sie einen Fehler oder schlagen Sie eine Funktion vor</b>, als
+    <a href="https://github.com/tools-400/irpgunit-plugin/issues" target="_blank">Issue</a> auf GitHub.
+    Am meisten hilft eine kleine Test Suite, die das Problem zeigt.</li>
+<li><b>Testen Sie eine Beta-Version</b> von der <a href="https://tools-400.github.io/irpgunit/" target="_blank">Webseite
+    von iRPGUnit</a> und berichten Sie, was Ihnen auffällt.</li>
+<li><b>Verbessern Sie diese Hilfe</b>, auf Deutsch oder Englisch.</li>
+<li><b>Ändern Sie die Bibliothek</b> auf der IBM i. Sie ist in ILE RPG, CL und REXX geschrieben.</li>
+<li><b>Ändern Sie das Plug-in</b> für RDi. Es ist in Java geschrieben.</li>
+</ul>
+<p>
+<h2>So reichen Sie eine Änderung ein</h2>
+<ol>
+<li>Eröffnen Sie vor einer größeren Änderung ein Issue, damit wir den Weg gemeinsam abstimmen können.</li>
+<li>Erstellen Sie auf GitHub einen Fork des Repositorys
+    <a href="https://github.com/tools-400/irpgunit-plugin" target="_blank">irpgunit-plugin</a>, legen Sie einen
+    Branch von <code>main</code> an und importieren Sie die Projekte in RDi.</li>
+<li>Ändern Sie die Quellen und testen Sie Ihre Änderung.</li>
+<li>Eröffnen Sie einen Pull Request gegen <code>main</code>. Beschreiben Sie, was Sie warum geändert und wie
+    Sie es getestet haben.</li>
+</ol>
+<p>
+<table>
+<tr><td class="notice">Die Einzelheiten beschreibt die Datei
+    <a href="https://github.com/tools-400/irpgunit-plugin/blob/main/CONTRIBUTING.md" target="_blank">CONTRIBUTING.md</a>
+    des Repositorys (in Englisch): die Projekte, alle Formatierungsregeln, die Befehle zum Kompilieren und
+    Testen der Bibliothek und die Regeln für Pull Requests. Bitte lesen Sie sie vor Ihrer ersten Änderung.</td></tr>
+</table>
+<p>
+<h2>Was zu beachten ist</h2>
+<p>
+<h3>RPG-Quellen</h3>
+<ul>
+<li>Die Quellen werden mit
+    <a href="https://tools-400.github.io/irpgformatter/" target="_blank">iRPGFormatter</a> formatiert. Die
+    Einstellungen gehören zum Projekt <i>iRPGUnit</i> und gelten automatisch, wenn Sie eine Quelle des Projekts
+    formatieren oder speichern.</li>
+<li>Eine Zeile hat höchstens 100 Zeichen.</li>
+<li>Die Bibliothek muss sich für IBM i 7.3 kompilieren lassen.</li>
+<li>Vorhandene Test Suites müssen unverändert laufen. Ändern oder entfernen Sie keine Prozeduren und
+    Parameter, die Test Suites verwenden.</li>
+<li>Zu einer Änderung der Bibliothek gehört ein Selbsttest. Alle Selbsttests müssen erfolgreich sein.</li>
+</ul>
+<p>
+<h3>Java-Quellen</h3>
+<ul>
+<li>Das Plug-in läuft in RDi 9.6, 9.8 und 9.9 und verwendet deshalb Java 8.</li>
+<li>Die Texte der Oberfläche gibt es in Englisch und Deutsch.</li>
+<li>Die Unit Tests des Projekts <i>iRPGUnit JUnit</i> müssen erfolgreich sein.</li>
+</ul>
+<p>
+<h3>Pull Requests</h3>
+<ul>
+<li><b>Ein Pull Request behandelt genau ein Thema</b>: eine Fehlerbehebung oder eine Verbesserung. Lösen Sie
+    nicht mehrere Probleme gleichzeitig und steuern Sie nicht mehrere Verbesserungen auf einmal bei, sondern
+    eröffnen Sie für jedes Thema einen eigenen Pull Request.</li>
+<li>Committen Sie die Formatierung einer Quelle getrennt von Ihrer Änderung.</li>
+<li>Beschreiben Sie eine Änderung, die der Anwender bemerkt, in der Hilfe.</li>
+<li>Reichen Sie keine Namen von echten Systemen, Benutzern oder Kunden ein.</li>
+<li>Ihr Beitrag wird unter der Lizenz von iRPGUnit veröffentlicht, der Common Public License 1.0.</li>
+</ul>
+<p>
+<h3>KI-Agenten</h3>
+Sie dürfen einen KI-Agenten verwenden, z.B. Claude Code, sind aber für das Ergebnis verantwortlich. Mit dem
+optionalen Plug-in <a href="https://tools-400.github.io/iagentbridge/" target="_blank">iAgentBridge</a> arbeitet
+der Agent mit Ihrem RDi und kann z.B. die RPG-Quellen mit den Einstellungen des Projekts formatieren oder die
+Unit Tests ausführen.
+<p>
+Vielen Dank für Ihre Hilfe! Wer zu iRPGUnit beigetragen hat, steht auf der Seite
+<a href="contributors.html">Mitwirkende</a>.
+<p>
+<iframe src="../copyright.html" width="100%" frameborder="0" marginheight="0" marginwidth="0"></iframe>
+</body>
+</html>

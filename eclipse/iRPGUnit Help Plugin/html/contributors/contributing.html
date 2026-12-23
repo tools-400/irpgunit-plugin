@@ -1,0 +1,85 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<link rel="stylesheet" type="text/css" href="../stylesheet.css">
+	<title>Contributing</title>
+</head>
+
+<body>
+<h1>Contributing</h1>
+iRPGUnit is an open source project made by the people who use it. Do you miss an assertion, did you
+find a bug or a sentence in this help that nobody understands? Then help us to make iRPGUnit
+better. Every contribution is welcome, no matter how small it is.
+<p>
+<h2>How You Can Help</h2>
+<ul>
+<li><b>Report a bug or suggest a feature</b> as an
+    <a href="https://github.com/tools-400/irpgunit-plugin/issues" target="_blank">issue</a> on GitHub.
+    A small test suite that shows the problem helps most.</li>
+<li><b>Test a beta version</b> from the <a href="https://tools-400.github.io/irpgunit/" target="_blank">iRPGUnit
+    web site</a> and report what you find.</li>
+<li><b>Improve this help</b>, in English or German.</li>
+<li><b>Change the library</b> on the IBM i. It is written in ILE RPG, CL and REXX.</li>
+<li><b>Change the plug-in</b> for RDi. It is written in Java.</li>
+</ul>
+<p>
+<h2>How to Submit a Change</h2>
+<ol>
+<li>Open an issue before you start with a larger change, so that we can agree on the approach.</li>
+<li>Fork the repository <a href="https://github.com/tools-400/irpgunit-plugin" target="_blank">irpgunit-plugin</a>
+    on GitHub, create a branch from <code>main</code> and import the projects into RDi.</li>
+<li>Change the sources and test your change.</li>
+<li>Open a pull request against <code>main</code>. Describe what you changed and why, and how you tested it.</li>
+</ol>
+<p>
+<table>
+<tr><td class="notice">The file
+    <a href="https://github.com/tools-400/irpgunit-plugin/blob/main/CONTRIBUTING.md" target="_blank">CONTRIBUTING.md</a>
+    of the repository describes the details: the projects, all formatting rules, the commands for compiling
+    and testing the library and the rules for pull requests. Please read it before your first change.</td></tr>
+</table>
+<p>
+<h2>What to Keep in Mind</h2>
+<p>
+<h3>RPG Sources</h3>
+<ul>
+<li>The sources are formatted with
+    <a href="https://tools-400.github.io/irpgformatter/" target="_blank">iRPGFormatter</a>. The settings belong to
+    the project <i>iRPGUnit</i> and apply automatically, when you format or save a source of the project.</li>
+<li>A line has at most 100 characters.</li>
+<li>The library must compile for IBM i 7.3.</li>
+<li>Existing test suites must run without a change. Do not change or remove a procedure or a parameter
+    that test suites use.</li>
+<li>A change of the library comes with a self-test. All self-tests must pass.</li>
+</ul>
+<p>
+<h3>Java Sources</h3>
+<ul>
+<li>The plug-in runs in RDi 9.6, 9.8 and 9.9 and therefore uses Java 8.</li>
+<li>Texts of the user interface are available in English and German.</li>
+<li>The unit tests of the project <i>iRPGUnit JUnit</i> must pass.</li>
+</ul>
+<p>
+<h3>Pull Requests</h3>
+<ul>
+<li><b>One pull request covers exactly one topic</b>: one bug fix or one improvement. Do not solve several
+    problems or contribute several improvements at once, but open a separate pull request for each of them.</li>
+<li>Commit the formatting of a source separately from your change.</li>
+<li>Describe a change that the user notices in the help.</li>
+<li>Do not submit names of real systems, users or customers.</li>
+<li>Your contribution is published under the license of iRPGUnit, the Common Public License 1.0.</li>
+</ul>
+<p>
+<h3>AI Agents</h3>
+You may use an AI agent, e.g. Claude Code, but you are responsible for the result. The optional plug-in
+<a href="https://tools-400.github.io/iagentbridge/" target="_blank">iAgentBridge</a> lets the agent work with
+your RDi, e.g. to format the RPG sources with the settings of the project or to run the unit tests.
+<p>
+Thank you for your help! The people who contributed to iRPGUnit are named on the page
+<a href="contributors.html">Contributors</a>.
+<p>
+<iframe src="../copyright.html" width="100%" frameborder="0" marginheight="0" marginwidth="0"></iframe>
+</body>
+</html>
