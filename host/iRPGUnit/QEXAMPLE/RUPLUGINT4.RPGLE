@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit Dev. of RDP Plugin. No Test Cases.
 //  RPGUnit Error. No test case found in service program *LIBL/RUPLUGINT4.
@@ -20,7 +20,7 @@
 //    >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures

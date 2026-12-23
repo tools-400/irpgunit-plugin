@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit Fixture - Long values and quotes in XML output files.
 //  Each test is called with its own RUCALLTST TSTPRC(...) by XMLSTMFT.
@@ -20,7 +20,7 @@
 //    >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures

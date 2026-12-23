@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test STMF.
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -35,7 +35,7 @@ ctl-opt NoMain Option(*SrcStmt);
 //   Constants
 //----------------------------------------------------------------------
 
-dcl-c STMF_RPGLE    'temp_irpgunit1.rpgle';
+dcl-c STMF_RPGLE 'temp_irpgunit1.rpgle';
 dcl-c STMF_SQLRPGLE 'temp_irpgunit2.sqlrpgle';
 
 //----------------------------------------------------------------------
@@ -181,7 +181,7 @@ end-proc;
 
 dcl-proc crtStmf;
   dcl-pi *n extproc(*dclcase);
-    stmf   like(ifsStmf_t) value;
+    stmf like(ifsStmf_t) value;
   end-pi;
 
   dcl-s fd int(10);
@@ -210,7 +210,7 @@ end-proc;
 
 dcl-proc dltStmf;
   dcl-pi *n extproc(*dclcase);
-    stmf   like(ifsStmf_t) value;
+    stmf like(ifsStmf_t) value;
   end-pi;
 
   dcl-s rc int(10);
@@ -232,7 +232,7 @@ end-proc;
 
 dcl-proc wait;
   dcl-pi *n extproc(*dclcase);
-    mSecs   int(10) const;
+    mSecs int(10) const;
   end-pi;
 
   dcl-s mi_time char(8);

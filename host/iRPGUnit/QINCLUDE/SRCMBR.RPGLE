@@ -1,4 +1,4 @@
-**FREE
+**free
 /if defined(IRPGUNIT_SRCMBR)
 /eof
 /endif

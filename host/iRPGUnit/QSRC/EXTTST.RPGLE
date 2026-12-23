@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Extract Test Cases.
 // ==========================================================================
@@ -50,18 +50,15 @@ dcl-pr memset pointer extproc('memset');
 end-pr;
 
 dcl-pr cnt int(10) extproc(cnt_p);
-  procnmlisthandle
-  pointer const;
+  procnmlisthandle pointer const;
 end-pr;
 
 dcl-pr getnm like(procNm_t) extproc(getNm_p);
-  procnmlisthandle
-  pointer const;
+  procnmlisthandle pointer const;
 end-pr;
 
 dcl-pr gotonext extproc(gotoNext_p);
-  procnmlisthandle
-  pointer const;
+  procnmlisthandle pointer const;
 end-pr;
 
 //----------------------------------------------------------------------
@@ -79,14 +76,14 @@ dcl-s gotoNext_p pointer(*proc);
 //----------------------------------------------------------------------
 
 dcl-proc activateTestSuite export;
-  dcl-pi *N;
+  dcl-pi *n;
     testSuite likeds(testSuite_t);
     actMark   like(actMark_t) const;
   end-pi;
 
   dcl-ds testCase likeds(proc_t) based(pTtestCase);
-  dcl-s pTtestCase      pointer;
-  dcl-s testIdx         int(10);
+  dcl-s pTtestCase pointer;
+  dcl-s testIdx int(10);
 
 
   rslvProc( testSuite.setupsuite : actMark );
@@ -104,7 +101,7 @@ end-proc;
 
 
 dcl-proc getTestCasePtr;
-  dcl-pi *N pointer extproc(*dclcase);
+  dcl-pi *n pointer extproc(*dclcase);
     testSuite likeds(testSuite_t) const;
     testIdx   int(10) const;
   end-pi;
@@ -115,9 +112,9 @@ end-proc;
 
 
 dcl-proc getTestNm export;
-  dcl-pi *N like(procNm_t);
-    testSuite       const likeds(testSuite_t);
-    testIdx         int(10) const;
+  dcl-pi *n like(procNm_t);
+    testSuite likeds(testSuite_t) const;
+    testIdx   int(10) const;
   end-pi;
 
   dcl-ds testproc likeds(proc_t);
@@ -130,13 +127,13 @@ end-proc;
 
 
 dcl-proc getTestProc export;
-  dcl-pi *N likeds(proc_t);
-    testSuite       const likeds(testSuite_t);
-    testidx         int(10) const;
+  dcl-pi *n likeds(proc_t);
+    testSuite likeds(testSuite_t) const;
+    testidx   int(10) const;
   end-pi;
 
   dcl-ds testcase likeds(proc_t) based(testcase_p);
-  dcl-s testcase_p      pointer;
+  dcl-s testcase_p pointer;
 
 
   testcase_p = getTestCasePtr( testSuite : testidx );
@@ -146,19 +143,19 @@ end-proc;
 
 
 dcl-proc getTestSuite export;
-  dcl-pi *N likeds(testSuite_t);
-    procNmList      const likeds(procNmList_t);
-    isCobol         ind const options(*nopass);
+  dcl-pi *n likeds(testSuite_t);
+    procNmList likeds(procNmList_t) const;
+    isCobol    ind options(*nopass) const;
   end-pi;
 
   dcl-ds testSuite likeds(testSuite_t);
   dcl-ds testCase likeds(proc_t) based(testCase_p);
-  dcl-s testCase_p      pointer;
+  dcl-s testCase_p pointer;
 
-  dcl-s privateData     pointer based(procNmList.handle);
-  dcl-s procCnt         int(10);
-  dcl-s procIdx         int(10);
-  dcl-s procNm          like(procNm_t);
+  dcl-s privateData pointer based(procNmList.handle);
+  dcl-s procCnt int(10);
+  dcl-s procIdx int(10);
+  dcl-s procNm like(procNm_t);
 
 
   cnt_p      = procNmList.cnt;
@@ -180,30 +177,30 @@ dcl-proc getTestSuite export;
     procNm = getnm( privateData );
     select;
     // The '_reset' procedures of a COBOL test suite are no test cases.
-    when testSuite.isCobol and isTest( procNm ) and endsWith( '_reset' : procNm );
-    when isTest( procNm );
+    when (testSuite.isCobol and isTest( procNm ) and endsWith( '_reset' : procNm ));
+    when (isTest( procNm ));
       testSuite.testCasesCnt += 1;
       testCase_p = getTestCasePtr(testSuite: testSuite.testCasesCnt);
       clear testCase;
       testCase.procnm = procNm;
-    when uCase(procNm) = 'SETUPSUITE';
+    when (uCase(procNm) = 'SETUPSUITE');
       testSuite.setupSuite.procnm = procNm;
-    when uCase(procNm) = 'SETUP';
+    when (uCase(procNm) = 'SETUP');
       testSuite.setup.procnm = procNm;
-    when uCase(procNm) = 'TEARDOWN';
+    when (uCase(procNm) = 'TEARDOWN');
       testSuite.tearDown.procnm = procNm;
-    when uCase(procNm) = 'TEARDOWNSUITE';
+    when (uCase(procNm) = 'TEARDOWNSUITE');
       testSuite.tearDownSuite.procnm = procNm;
 
     // Cobol procedures
 
-    when uCase(procNm) = 'SETUPSTE';
+    when (uCase(procNm) = 'SETUPSTE');
       testSuite.setupSuite.procnm = procNm;
-    when uCase(procNm) = 'SETUP';
+    when (uCase(procNm) = 'SETUP');
       testSuite.setup.procnm = procNm;
-    when uCase(procNm) = 'TEARDWN';
+    when (uCase(procNm) = 'TEARDWN');
       testSuite.tearDown.procnm = procNm;
-    when uCase(procNm) = 'TEARDWNSTE';
+    when (uCase(procNm) = 'TEARDWNSTE');
       testSuite.tearDownSuite.procnm = procNm;
     endsl;
     gotonext( privateData );
@@ -215,8 +212,8 @@ end-proc;
 
 
 dcl-proc isTest;
-  dcl-pi *N ind extproc(*dclcase);
-    nm   const like(procNm_t);
+  dcl-pi *n ind extproc(*dclcase);
+    nm like(procNm_t) const;
   end-pi;
 
   dcl-s nmPrefix like(procNm_t);
@@ -224,5 +221,5 @@ dcl-proc isTest;
 
   return startsWith(TEST_PREFIX: nm);
 
-end-proc isTest;
+end-proc;
 

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Memory Manager.
 // ==========================================================================
@@ -79,7 +79,7 @@ end-pr;
 ///
 dcl-pr MemMgr_disposeList extproc('MEMMGR_MemMgr_disposeList');
   io_pMemory pointer;
-  i_msg varchar(64) options(*nopass: *omit) const;
+  i_msg      varchar(64) options(*nopass: *omit) const;
 end-pr;
 
 ///

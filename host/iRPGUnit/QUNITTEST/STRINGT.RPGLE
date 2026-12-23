@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test STRING.
 // ==========================================================================
@@ -18,10 +18,10 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 // The following control options are required
 // for test case testParseNum().
-ctl-opt ExprOpts(*RESDECPOS) DecEdit('0,');
+ctl-opt expropts(*resdecpos) decedit('0,');
 
 //----------------------------------------------------------------------
 //   Internal Procedures
@@ -32,7 +32,7 @@ ctl-opt ExprOpts(*RESDECPOS) DecEdit('0,');
 //       extproc('toJobFmt');
 //  i_value         varchar(96) const;
 //end-pr;
-//
+
 //dcl-pr getDecFmt
 //       char(1) extproc('getDecFmt');
 //end-pr;
@@ -436,7 +436,7 @@ dcl-proc testSpacesTooLong export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-s expected  varchar(8000);
+  dcl-s expected varchar(8000);
   dcl-s actual varchar(8000);
   dcl-s tmpString like(String_t);
   dcl-s maxSpaces int(10);
@@ -507,7 +507,7 @@ dcl-proc testCompare export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-s result          ind;
+  dcl-s result ind;
 
   // Check not found.
 
@@ -622,11 +622,13 @@ dcl-proc testParseNum export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-c MAX_VALUE_0 '9999999999999999999999999999999999999999999,99999999999999999999';
-  dcl-c MAX_VALUE '9.999.999.999.999.999.999.999.999.999.999.999.999.999.999,99999999999999999999';
+  dcl-c MAX_VALUE_0 '9999999999999999999999999999999999999999999,999999999999999+
+    99999';
+  dcl-c MAX_VALUE '9.999.999.999.999.999.999.999.999.999.999.999.999.999.999,9+
+    9999999999999999999';
   dcl-s input varchar(96);
-  dcl-s actual zoned(63:20);
-  dcl-s expected zoned(63:20);
+  dcl-s actual zoned(63: 20);
+  dcl-s expected zoned(63: 20);
   dcl-ds msgInfo likeds(MsgInfo_t);
 
   input = '';
@@ -771,7 +773,8 @@ dcl-proc testFormatNumeric export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-c MAX_VALUE '9999999999999999999999999999999999999999999,99999999999999999999';
+  dcl-c MAX_VALUE '9999999999999999999999999999999999999999999,999999999999999+
+    99999';
 
   // Decimal formats of the job: *BLANK, I and J.
   dcl-c DEC_FMTS ' IJ';
@@ -848,15 +851,15 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc formatNumericInDecFmt;
   dcl-pi *n varchar(128) extproc(*dclcase);
-    i_decFmt   char(1) const;
-    i_value    like(assertNumeric_t) const;
+    i_decFmt char(1) const;
+    i_value  like(assertNumeric_t) const;
   end-pi;
 
   dcl-s qPgm char(21);
 
   dcl-pr formatNumericPgm extpgm(qPgm);
-    value      like(assertNumeric_t) const;
-    result     varchar(128);
+    value  like(assertNumeric_t) const;
+    result varchar(128);
   end-pr;
 
   dcl-s origDecFmt char(1);
@@ -885,7 +888,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc setDecFmt;
   dcl-pi *n extproc(*dclcase);
-    i_decFmt   char(1) const;
+    i_decFmt char(1) const;
   end-pi;
 
   dcl-s cmd varchar(64);
@@ -900,7 +903,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc decFmtName;
   dcl-pi *n varchar(6) extproc(*dclcase);
-    i_decFmt   char(1) const;
+    i_decFmt char(1) const;
   end-pi;
 
   if (i_decFmt = ' ');
@@ -917,7 +920,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc toJobFmt export;
   dcl-pi *n varchar(96) extproc(*dclcase);
-    i_value   varchar(96) const;
+    i_value varchar(96) const;
   end-pi;
 
   return toDecFmt(i_value: g_status.decFmt);
@@ -930,11 +933,11 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc toDecFmt;
   dcl-pi *n varchar(96) extproc(*dclcase);
-    i_value   varchar(96) const;
-    i_decFmt  char(1) const;
+    i_value  varchar(96) const;
+    i_decFmt char(1) const;
   end-pi;
 
-  dcl-s rtnValue        varchar(96);
+  dcl-s rtnValue varchar(96);
 
   // Info: Input value must be in format 'J'.
   //       A comma (,) is used for the decimal format.

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - XML File Writer.
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain;
+ctl-opt nomain;
 /include qinclude,H_SPEC
 /include qinclude,COPYRIGHT
 
@@ -48,14 +48,14 @@ end-proc;
 
 dcl-proc OS_getPTFLoadedStatus export;
   dcl-pi *n char(1);
-    ptfID        char(7) const;
-    productID    char(7) const;
-    releaseLvl   char(6) options(*nopass) const;
+    ptfID      char(7) const;
+    productID  char(7) const;
+    releaseLvl char(6) options(*nopass) const;
   end-pi;
 
-  dcl-ds PTF_inf   likeds(PTF_inf_t) inz(*likeds);
-  dcl-ds ptfr0100  likeds(ptfr0100_t) inz(*likeds);
-  dcl-ds errCode   likeds(errorCode_t) inz(*likeds);
+  dcl-ds PTF_inf likeds(PTF_inf_t) inz(*likeds);
+  dcl-ds ptfr0100 likeds(ptfr0100_t) inz(*likeds);
+  dcl-ds errCode likeds(errorCode_t) inz(*likeds);
 
   PTF_inf.ptfID      = ptfID;
   PTF_inf.productID  = productID;

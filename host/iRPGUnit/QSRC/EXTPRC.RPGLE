@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Extract Procedures From a SRVPGM.
 // ==========================================================================
@@ -38,9 +38,9 @@ ctl-opt nomain;
 // Stores procedure info in a user space.
 dcl-pr rtvProcInfo;
   // Service program to analyze.
-  srvPgm          value likeds(object_t);
+  srvPgm likeds(object_t) value;
   // Qualified user space name.
-  usrSpc          const likeds(object_t);
+  usrSpc likeds(object_t) const;
 end-pr;
 
 //----------------------------------------------------------------------
@@ -54,13 +54,12 @@ end-pr;
 // Counts the number of procedure in the liste. See prototype.
 //----------------------------------------------------------------------
 dcl-proc cntProc export;
-  dcl-pi *N              int(10);
-    proclist        const likeds(procList_t);
+  dcl-pi *n int(10);
+    proclist likeds(procList_t) const;
   end-pi;
 
   // Procedure list header.
-  dcl-ds proclisthdr likeds(listhdr_t)
-  based(proclist.hdr);
+  dcl-ds proclisthdr likeds(listhdr_t) based(proclist.hdr);
 
 
   return proclisthdr.entcnt;
@@ -72,8 +71,8 @@ end-proc;
 // Returns a list of the procedures. See prototype.
 //----------------------------------------------------------------------
 dcl-proc loadProcList export;
-  dcl-pi *N likeds(procList_t);
-    srvPgm          const likeds(object_t);
+  dcl-pi *n likeds(procList_t);
+    srvPgm likeds(object_t) const;
   end-pi;
 
   // List header structure.
@@ -101,8 +100,8 @@ end-proc;
 // Adapts a ProcList_t interface into a ProcNmList_t. See prototype.
 //----------------------------------------------------------------------
 dcl-proc getProcNmList export;
-  dcl-pi *N likeds(procNmList_t);
-    proclist        likeds(procList_t);
+  dcl-pi *n likeds(procNmList_t);
+    proclist likeds(procList_t);
   end-pi;
 
   dcl-ds procnmlist likeds(procNmList_t);
@@ -122,18 +121,17 @@ end-proc;
 // Returns the current procedure name. See prototype.
 //----------------------------------------------------------------------
 dcl-proc getProcNm export;
-  dcl-pi *N like(procNm_t);
-    proclist        const likeds(procList_t);
+  dcl-pi *n like(procNm_t);
+    proclist likeds(procList_t) const;
   end-pi;
 
   // Procedure description.
-  dcl-ds procdesc likeds(spgl0610_t)
-  based(proclist.current);
+  dcl-ds procdesc likeds(spgl0610_t) based(proclist.current);
   // A buffer and its pointer to access the procedure name.
-  dcl-s procnmbuffer    char(256) based(procnm_p);
-  dcl-s procnm_p        pointer;
+  dcl-s procnmbuffer char(256) based(procnm_p);
+  dcl-s procnm_p pointer;
   // The procedure name, to be returned.
-  dcl-s procnm          like(procNm_t);
+  dcl-s procnm like(procNm_t);
 
 
   procnm_p = proclist.hdr + procdesc.procnmoff;
@@ -155,32 +153,29 @@ end-proc;
 // Go to the next procedure info entry. See prototype.
 //----------------------------------------------------------------------
 dcl-proc goToNextProc export;
-  dcl-pi *N;
+  dcl-pi *n;
     procList likeds(procList_t);
   end-pi;
 
-  dcl-ds procDesc likeds(spgl0610_t)
-  based(procList.current);
+  dcl-ds procDesc likeds(spgl0610_t) based(procList.current);
 
 
   procList.current += procDesc.size;
 
-end-proc goToNextProc;
+end-proc;
 
 
 //----------------------------------------------------------------------
 // Stores procedure info in a user space. See prototype.
 //----------------------------------------------------------------------
 dcl-proc rtvProcInfo;
-  dcl-pi *N;
-    srvPgm          value likeds(object_t);
-    usrSpc          const likeds(object_t);
+  dcl-pi *n;
+    srvPgm likeds(object_t) value;
+    usrSpc likeds(object_t) const;
   end-pi;
-  dcl-ds percolateErrors
-         likeds(percolateErrors_t)
-  inz(*likeds);
+  dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);
 
-  if srvPgm.lib = *blank;
+  if (srvPgm.lib = *blank);
     srvPgm.lib = '*LIBL';
   endif;
 

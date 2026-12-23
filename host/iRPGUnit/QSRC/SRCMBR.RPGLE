@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGunit - Source Member Utilities.
 // ==========================================================================
@@ -35,20 +35,20 @@ ctl-opt nomain;
 /include qinclude,ERRORCODE
 
 dcl-pr getOPMSourceMember char(10) extproc('getOPMSourceMember');
-  qPgm      const  likeds(object_t );
-  qSrcMbr   likeds(srcMbr_t);
+  qPgm    likeds(object_t) const;
+  qSrcMbr likeds(srcMbr_t);
 end-pr;
 
 dcl-pr getObjectType char(10) extproc('getObjectType');
-  object    const  likeds(object_t );
+  object likeds(object_t) const;
 end-pr;
 
 //----------------------------------------------------------------------
 //   Global Constants
 //----------------------------------------------------------------------
 
-dcl-c TYPE_OPM_PGM    '*OPM';
-dcl-c TYPE_ILE_PGM    '*PGM';
+dcl-c TYPE_OPM_PGM '*OPM';
+dcl-c TYPE_ILE_PGM '*PGM';
 dcl-c TYPE_ILE_SRVPGM '*SRVPGM';
 
 //----------------------------------------------------------------------
@@ -63,15 +63,15 @@ dcl-ds g_modList likeds(listhdr_t) based(g_pModList);
 
 // Last pgm/srvPgm.
 dcl-ds g_lastObject qualified inz;
-  qObj   likeds(object_t);
-  qMod   likeds(object_t);
+  qObj likeds(object_t);
+  qMod likeds(object_t);
 end-ds;
 
 //----------------------------------------------------------------------
 //  Initializes this module.
 //----------------------------------------------------------------------
 dcl-proc SrcMbr_initialize export;
-  dcl-pi *N;
+  dcl-pi *n;
   end-pi;
 
   g_usrspc.nm  = 'RUMODLIST';
@@ -86,8 +86,8 @@ end-proc;
 //  Returns the source member of a given unit test suite.
 //----------------------------------------------------------------------
 dcl-proc SrcMbr_getTestSuiteSrc export;
-  dcl-pi *N likeds(srcInf_t);
-    qObj   const likeds(object_t);
+  dcl-pi *n likeds(srcInf_t);
+    qObj likeds(object_t) const;
   end-pi;
 
   dcl-ds qMod likeds(object_t);
@@ -103,9 +103,9 @@ end-proc;
 //  service program.
 //----------------------------------------------------------------------
 dcl-proc SrcMbr_getModSrc export;
-  dcl-pi *N        likeds(srcInf_t);
-    qObj   const likeds(object_t );
-    qMod   const likeds(object_t );
+  dcl-pi *n likeds(srcInf_t);
+    qObj likeds(object_t) const;
+    qMod likeds(object_t) const;
   end-pi;
 
   // Return Value: Source member.
@@ -121,7 +121,7 @@ dcl-proc SrcMbr_getModSrc export;
 
   clear qSrcInf;
 
-  dou '1';
+  dou ('1');
 
     clear errorCode;
     errorCode.bytPrv = %size(errorCode);
@@ -194,15 +194,15 @@ end-proc;
 //  Returns the date and time the member was last changed.
 //----------------------------------------------------------------------
 dcl-proc SrcMbr_getLastChgDate export;
-  dcl-pi *N timestamp;
-    qSrcFile   likeds(object_t ) const;
-    srcMbr     char(10) const;
+  dcl-pi *n timestamp;
+    qSrcFile likeds(object_t) const;
+    srcMbr   char(10) const;
   end-pi;
 
   dcl-ds mbrd0100 likeds(mbrd0100_t) inz;
   dcl-ds apiDateTime qualified;
-    date   char(7);
-    time   char(6);
+    date char(7);
+    time char(6);
   end-ds;
   dcl-s lastChgDate timestamp;
 
@@ -221,8 +221,8 @@ end-proc;
 //  Returns the ccsid of a given source file.
 //----------------------------------------------------------------------
 dcl-proc SrcMbr_getCcsid export;
-  dcl-pi *N like(ccsid_t);
-    qSrcFile   likeds(object_t ) const;
+  dcl-pi *n like(ccsid_t);
+    qSrcFile likeds(object_t) const;
   end-pi;
 
   dcl-ds Qdb_Qddfmt likeds(Qdb_Qddfmt_t) inz;
@@ -267,9 +267,9 @@ end-proc;
 //  Returns the description of a given source member.
 //----------------------------------------------------------------------
 dcl-proc SrcMbr_getDescription export;
-  dcl-pi *N varchar(50);
-    qSrcFile   likeds(object_t) const;
-    srcMbr     char(10) const;
+  dcl-pi *n varchar(50);
+    qSrcFile likeds(object_t) const;
+    srcMbr   char(10) const;
   end-pi;
 
   dcl-ds mbrd0100 likeds(mbrd0100_t) inz;
@@ -284,9 +284,9 @@ end-proc;
 //  Returns the type of a given source member.
 //----------------------------------------------------------------------
 dcl-proc SrcMbr_getType export;
-  dcl-pi *N varchar(10);
-    qSrcFile   likeds(object_t) const;
-    srcMbr     char(10) const;
+  dcl-pi *n varchar(10);
+    qSrcFile likeds(object_t) const;
+    srcMbr   char(10) const;
   end-pi;
 
   dcl-ds mbrd0100 likeds(mbrd0100_t) inz;
@@ -301,9 +301,9 @@ end-proc;
 //  Returns the source member of a given OPM program.
 //----------------------------------------------------------------------
 dcl-proc getOPMSourceMember;
-  dcl-pi *N char(10);
-    qPgm      likeds(object_t) const;
-    qSrcMbr   likeds(srcMbr_t);
+  dcl-pi *n char(10);
+    qPgm    likeds(object_t) const;
+    qSrcMbr likeds(srcMbr_t);
   end-pi;
 
   // QCLRPGMI API.
@@ -333,8 +333,8 @@ end-proc;
 //  of a given object.
 //----------------------------------------------------------------------
 dcl-proc getObjectType;
-  dcl-pi *N char(10);
-    qObj   likeds(object_t) const;
+  dcl-pi *n char(10);
+    qObj likeds(object_t) const;
   end-pi;
 
   // QUSROBJD API.

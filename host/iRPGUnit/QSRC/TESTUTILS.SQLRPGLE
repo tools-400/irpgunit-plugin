@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Utilities.
 // ==========================================================================
@@ -51,7 +51,7 @@ ctl-opt nomain;
 
 // Message key of the latest message in the
 // job log, when a test case was started.
-dcl-s g_lowMsgKey     char(4);
+dcl-s g_lowMsgKey char(4);
 
 //----------------------------------------------------------------------
 //   Procedure Definitions
@@ -59,9 +59,9 @@ dcl-s g_lowMsgKey     char(4);
 
 
 dcl-proc waitSeconds export;
-  dcl-pi *N opdesc;
-    seconds   int(10) const;
-    message   varchar(50) const  options(*nopass: *omit);
+  dcl-pi *n opdesc;
+    seconds int(10) const;
+    message varchar(50) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s mi_time like(mi_time_t) inz(*allx'00');
@@ -85,7 +85,7 @@ end-proc;
 
 
 dcl-proc displayStatusMessage export;
-  dcl-pi *N opdesc;
+  dcl-pi *n opdesc;
     message varchar(132) const;
   end-pi;
 
@@ -95,7 +95,7 @@ end-proc;
 
 
 dcl-proc restoreStatusMessage export;
-  dcl-pi *N opdesc;
+  dcl-pi *n opdesc;
   end-pi;
 
   rstStsMsg();
@@ -104,7 +104,7 @@ end-proc;
 
 
 dcl-proc clearStatusMessage export;
-  dcl-pi *N opdesc;
+  dcl-pi *n opdesc;
   end-pi;
 
   sndStsMsg('');
@@ -113,10 +113,10 @@ end-proc;
 
 
 dcl-proc getMemberType export;
-  dcl-pi *N char(10) opdesc;
-    srcFile      char(10) const;
-    srcFileLib   char(10) const;
-    mbr          char(10) const;
+  dcl-pi *n char(10) opdesc;
+    srcFile    char(10) const;
+    srcFileLib char(10) const;
+    mbr        char(10) const;
   end-pi;
 
   dcl-ds qSrcFile likeds(Object_t);
@@ -130,8 +130,8 @@ end-proc;
 
 
 dcl-proc getStmfType export;
-  dcl-pi *N char(10) opdesc;
-    srcStmf     like(ifsStmf_t) const;
+  dcl-pi *n char(10) opdesc;
+    srcStmf like(ifsStmf_t) const;
   end-pi;
 
   return Stmf_getType(srcStmf);
@@ -140,7 +140,7 @@ end-proc;
 
 
 dcl-proc getFullTimestamp export;
-  dcl-pi *N timestamp opdesc;
+  dcl-pi *n timestamp opdesc;
   end-pi;
 
   dcl-s now timestamp;
@@ -156,8 +156,8 @@ end-proc;
 //        Reclaim Activation Group
 //--------------------------------------------------------------------
 dcl-proc rclActGrp export;
-  dcl-pi *N opdesc;
-    w1actGrpNm   char(10) const;
+  dcl-pi *n opdesc;
+    w1actGrpNm char(10) const;
   end-pi;
 
   dcl-s w1cmd varchar(32702);
@@ -171,8 +171,8 @@ end-proc;
 //        Run Command
 //--------------------------------------------------------------------
 dcl-proc runCmd export;
-  dcl-pi *N opdesc;
-    w1cmd   varchar(32702) const;
+  dcl-pi *n opdesc;
+    w1cmd varchar(32702) const;
   end-pi;
 
   qcmdexc( w1cmd : %len(w1cmd) );
@@ -181,14 +181,14 @@ end-proc;
 
 
 dcl-proc clrpfm export;
-  dcl-pi *N opdesc;
-    w1FileNm   char(10) const;
-    w1MbrNm    char(10) const options(*nopass);
+  dcl-pi *n opdesc;
+    w1FileNm char(10) const;
+    w1MbrNm  char(10) options(*nopass) const;
   end-pi;
 
   dcl-s w1cmd varchar(32702);
 
-  if %parms = 1;
+  if (%parms = 1);
     runCmd( 'CLRPFM FILE(*CURLIB/' + %trim(w1FileNm) + ')' );
   else;
     runCmd( 'CLRPFM FILE(*CURLIB/' + %trim(w1FileNm) + ')'
@@ -199,8 +199,8 @@ end-proc;
 
 
 dcl-proc setLowMessageKey export;
-  dcl-pi *N opdesc;
-    msgKey   char(4) const options(*nopass);
+  dcl-pi *n opdesc;
+    msgKey char(4) options(*nopass) const;
   end-pi;
 
   if (%parms() >= %parmnum(msgKey));
@@ -213,8 +213,8 @@ end-proc;
 
 
 dcl-proc getMonitoredMessage export;
-  dcl-pi *N likeds(msginfo_t) opdesc;
-    doRmvMsg   ind const options(*nopass);
+  dcl-pi *n likeds(msginfo_t) opdesc;
+    doRmvMsg ind options(*nopass) const;
   end-pi;
 
   dcl-ds msgInfo likeds(msginfo_t);

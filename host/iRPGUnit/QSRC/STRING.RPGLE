@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - String Utilities.
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain;
+ctl-opt nomain;
 /define NO_DECEDIT
 /include qinclude,H_SPEC
 ctl-opt decedit(*jobrun);
@@ -44,11 +44,11 @@ ctl-opt decedit(*jobrun);
 /include qinclude,TYPES_H
 
 dcl-ds errCode_t qualified template;
-  bytPrv int(10);
-  bytAvl int(10);
-  excID char(7);
+  bytPrv     int(10);
+  bytAvl     int(10);
+  excID      char(7);
   reserved_1 char(1);
-  excDta char(512);
+  excDta     char(512);
 end-ds;
 
 //----------------------------------------------------------------------
@@ -56,14 +56,14 @@ end-ds;
 //----------------------------------------------------------------------
 dcl-proc uCase export;
   dcl-pi *n like(String_t);
-    string  like(String_t) const options(*varsize);
+    string like(String_t) options(*varsize) const;
   end-pi;
 
   dcl-s uCase like(String_t) inz;
 
   // Same length as String_t
   dcl-s stringBuf char(5120) inz;
-  dcl-ds errCode likeds(errCode_t ) inz;
+  dcl-ds errCode likeds(errCode_t) inz;
 
   dcl-ds reqCtrlBlk likeds(reqCtrlBlk_ccsid_t) inz;
 
@@ -76,7 +76,7 @@ dcl-proc uCase export;
   reqCtrlBlk.type = CVTCASE_TYPE_CCSID;
   reqCtrlBlk.CCSID = CVTCASE_CCSID_JOB;
   reqCtrlBlk.case = CVTCASE_TOUPPER;
-  reqCtrlBlk.reserved = *ALLx'00';
+  reqCtrlBlk.reserved = *allx'00';
   clear errCode;
   QlgConvertCase(reqCtrlBlk: string: stringBuf: %len(string): errCode);
   uCase = %subst(stringBuf: 1: %len(string));
@@ -91,14 +91,14 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc lCase export;
   dcl-pi *n like(String_t);
-    string  like(String_t) const options(*varsize);
+    string like(String_t) options(*varsize) const;
   end-pi;
 
   dcl-s lCase like(String_t) inz;
 
   // Same length as String_t
   dcl-s stringBuf char(5120) inz;
-  dcl-ds errCode likeds(errCode_t ) inz;
+  dcl-ds errCode likeds(errCode_t) inz;
 
   dcl-ds reqCtrlBlk likeds(reqCtrlBlk_ccsid_t) inz;
 
@@ -111,7 +111,7 @@ dcl-proc lCase export;
   reqCtrlBlk.type = CVTCASE_TYPE_CCSID;
   reqCtrlBlk.CCSID = CVTCASE_CCSID_JOB;
   reqCtrlBlk.case = CVTCASE_TOLOWER;
-  reqCtrlBlk.reserved = *ALLx'00';
+  reqCtrlBlk.reserved = *allx'00';
   clear errCode;
   QlgConvertCase(reqCtrlBlk: string: stringBuf: %len(string): errCode);
   lCase = %subst(stringBuf: 1: %len(string));
@@ -127,8 +127,8 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc leftStr export;
   dcl-pi *n like(String_t);
-    string  like(String_t) const options(*varsize);
-    length  int(10) const;
+    string like(String_t) options(*varsize) const;
+    length int(10) const;
   end-pi;
 
   dcl-s subString like(string);
@@ -154,8 +154,8 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc rightStr export;
   dcl-pi *n like(String_t);
-    string  like(String_t) const options(*varsize);
-    length  int(10) const;
+    string like(String_t) options(*varsize) const;
+    length int(10) const;
   end-pi;
 
   dcl-s subString like(string);
@@ -180,21 +180,21 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc startsWith export;
   dcl-pi *n ind;
-    prefix  like(String_t) const options(*varsize);
-    string  like(String_t) const options(*varsize);
+    prefix like(String_t) options(*varsize) const;
+    string like(String_t) options(*varsize) const;
   end-pi;
 
   if (%len(string) = 0  or
       %len(prefix) = 0  or
       %len(string) < %len(prefix));
-    return *OFF;
+    return *off;
   endif;
 
   if (uCase(%subst(string: 1: %len(prefix))) <> uCase(prefix));
-    return *OFF;
+    return *off;
   endif;
 
-  return *ON;
+  return *on;
 
 end-proc;
 
@@ -204,22 +204,22 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc endsWith export;
   dcl-pi *n ind;
-    suffix  like(String_t) const options(*varsize);
-    string  like(String_t) const options(*varsize);
+    suffix like(String_t) options(*varsize) const;
+    string like(String_t) options(*varsize) const;
   end-pi;
 
   if (%len(string) = 0  or
       %len(suffix) = 0  or
       %len(string) < %len(suffix));
-    return *OFF;
+    return *off;
   endif;
 
   if (uCase(suffix) <>
       uCase(%subst(string: %len(string)-%len(suffix)+1: %len(suffix))));
-    return *OFF;
+    return *off;
   endif;
 
-  return *ON;
+  return *on;
 
 end-proc;
 
@@ -229,21 +229,21 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc contains export;
   dcl-pi *n ind;
-    text    like(String_t) const options(*varsize);
-    string  like(String_t) const options(*varsize);
+    text   like(String_t) options(*varsize) const;
+    string like(String_t) options(*varsize) const;
   end-pi;
 
   if (%len(string) = 0  or
       %len(text) = 0  or
       %len(string) < %len(text));
-    return *OFF;
+    return *off;
   endif;
 
   if (%scan(uCase(text): uCase(string)) = 0);
-    return *OFF;
+    return *off;
   endif;
 
-  return *ON;
+  return *on;
 
 end-proc;
 
@@ -253,8 +253,8 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc compare export;
   dcl-pi *n ind;
-    generic like(String_t) const options(*varsize);
-    string  like(String_t) const options(*varsize);
+    generic like(String_t) options(*varsize) const;
+    string  like(String_t) options(*varsize) const;
   end-pi;
 
   dcl-c T_ANY 1;
@@ -267,16 +267,16 @@ dcl-proc compare export;
   dcl-s text like(generic);
 
   select;
-  when generic = '*';
+  when (generic = '*');
     state = T_ANY; // Anything but not empty
     text = '*';
-  when startsWith( '*' : generic) and endsWith('*' : generic );
+  when (startsWith( '*' : generic) and endsWith('*' : generic ));
     state = T_GENERIC;
     text = %subst(generic: 2: %len(generic) - 2);
-  when startsWith( '*' : generic);
+  when (startsWith( '*' : generic));
     state = T_ENDSWITH;
     text = %subst(generic: 2);
-  when endsWith( '*' : generic);
+  when (endsWith( '*' : generic));
     state = T_STARTSWITH;
     text = %subst(generic: 1: %len(generic) - 1);
   other;
@@ -306,20 +306,20 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc isQuoted export;
   dcl-pi *n ind;
-    text  like(String_t) const options(*varsize);
+    text like(String_t) options(*varsize) const;
   end-pi;
 
   // A single quote is an apostrophe, not a quoted string.
-  if %Len(%TrimR(text)) < 2;
-    return *OFF;
+  if (%len(%trimr(text)) < 2);
+    return *off;
   endif;
 
-  if not startsWith(QUOTE: %TrimR(text)) or
-     not endsWith(QUOTE: %TrimR(text));
-    return *OFF;
+  if (not startsWith(QUOTE: %trimr(text)) or
+      not endsWith(QUOTE: %trimr(text)));
+    return *off;
   endif;
 
-  return *ON;
+  return *on;
 
 end-proc;
 
@@ -330,25 +330,25 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc addQuotes export;
   dcl-pi *n like(String_t);
-    text  like(String_t) const options(*varsize);
+    text like(String_t) options(*varsize) const;
   end-pi;
 
   dcl-s quoted like(text);
   dcl-s i int(10);
 
-  if %Len(text) = 0;
+  if (%len(text) = 0);
     return '';
   endif;
 
-  if isQuoted(%Trim(text));
+  if (isQuoted(%trim(text)));
     return text;
   endif;
 
   quoted = QUOTE;
 
-  for i = 1 to %Len(%TrimR(text));
-    quoted += %Subst(text: i: 1);
-    if %Subst(text: i: 1) = QUOTE;
+  for i = 1 to %len(%trimr(text));
+    quoted += %subst(text: i: 1);
+    if (%subst(text: i: 1) = QUOTE);
       quoted += QUOTE;
     endif;
   endfor;
@@ -365,23 +365,23 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc removeQuotes export;
   dcl-pi *n like(String_t);
-    text  like(String_t) const options(*varsize);
+    text like(String_t) options(*varsize) const;
   end-pi;
 
   dcl-s unquoted like(text);
   dcl-s i int(10);
 
-  if %Len(text) = 0;
+  if (%len(text) = 0);
     return '';
   endif;
 
-  if not isQuoted(%Trim(text));
+  if (not isQuoted(%trim(text)));
     return text;
   endif;
 
-  for i = 2 to %Len(%TrimR(text)) - 1;
-    unquoted += %Subst(text: i: 1);
-    if %Subst(text: i: 1) = QUOTE;
+  for i = 2 to %len(%trimr(text)) - 1;
+    unquoted += %subst(text: i: 1);
+    if (%subst(text: i: 1) = QUOTE);
       i += 1;
     endif;
   endfor;
@@ -396,8 +396,8 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc spaces export;
   dcl-pi *n like(String_t);
-    length  int(10) const;
-    char    char(1) const options(*nopass);
+    length int(10) const;
+    char   char(1) options(*nopass) const;
   end-pi;
 
   dcl-c p_char 2;
@@ -406,14 +406,14 @@ dcl-proc spaces export;
   dcl-s rtnChars static like(rtnSpaces);
 
   dcl-ds ebcdic qualified;
-    char char(1);
+    char    char(1);
     integer uns(3) overlay(char);
   end-ds;
   //  memset -- Set Bytes to Value
   //    The memset() function returns a pointer to dest.
   dcl-pr memset pointer extproc('memset');
     i_pDest pointer value;
-    i_char int(10) value;
+    i_char  int(10) value;
     i_count uns(10) value;
   end-pr;
 
@@ -447,24 +447,24 @@ end-proc;
 //   -9999999999999999999999999999999999999999999.99999999999999999999
 //----------------------------------------------------------------------
 dcl-proc parseNum export;
-  dcl-pi *n zoned(63:20);
-    i_string    varchar(96) const options(*trim);
-    i_decPoint  char(1)     const options(*nopass);
-    i_comma     char(1)     const options(*nopass);
-    i_curSym    char(1)     const options(*nopass);
+  dcl-pi *n zoned(63: 20);
+    i_string   varchar(96) options(*trim) const;
+    i_decPoint char(1) options(*nopass) const;
+    i_comma    char(1) options(*nopass) const;
+    i_curSym   char(1) options(*nopass) const;
   end-pi;
 
   // Return value
   dcl-ds result qualified;
-    value                zoned(63:20) inz(0);
-    asString        char(63) overlay(value);
+    value    zoned(63: 20) inz(0);
+    asString char(63) overlay(value);
   end-ds;
 
   // Optional parameters
   dcl-ds mask qualified;
-    curSym     char(1) inz;
-    comma      char(1) inz;
-    decPoint   char(1) inz;
+    curSym   char(1) inz;
+    comma    char(1) inz;
+    decPoint char(1) inz;
   end-ds;
 
   // Static values
@@ -477,17 +477,17 @@ dcl-proc parseNum export;
   end-ds;
 
   // Local fields
-  dcl-s is1NumDigit  ind;
-  dcl-s isFraction   ind;
+  dcl-s is1NumDigit ind;
+  dcl-s isFraction ind;
   dcl-s isEndOfValue ind;
 
-  dcl-s sign         char(1);
-  dcl-s digit1Pos    int(10);
-  dcl-s fract1Pos    int(10);
-  dcl-s digits       varchar(96);
-  dcl-s fraction     varchar(96);
+  dcl-s sign char(1);
+  dcl-s digit1Pos int(10);
+  dcl-s fract1Pos int(10);
+  dcl-s digits varchar(96);
+  dcl-s fraction varchar(96);
 
-  dcl-s x  int(10);
+  dcl-s x int(10);
   dcl-s c1 char(1);
   dcl-s c2 char(2);
 
@@ -653,7 +653,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc formatNumeric export;
   dcl-pi *n varchar(128);
-    numericValue  like(assertNumeric_t) const;
+    numericValue like(assertNumeric_t) const;
   end-pi;
 
   dcl-s result varchar(128);
@@ -687,7 +687,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc tab export;
   dcl-pi *n like(String_t);
-    string  like(String_t) const;
+    string like(String_t) const;
     tabPos int(10) const;
   end-pi;
 
@@ -722,7 +722,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc rAlign export;
   dcl-pi *n like(string_t);
-    string  like(string_t) const;
+    string like(string_t) const;
     length int(10) const;
   end-pi;
 
@@ -768,7 +768,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc ptrToStr export;
   dcl-pi *n like(string_t);
-    pointer pointer value;
+    pointer   pointer value;
     shortened ind options(*nopass);
   end-pi;
 

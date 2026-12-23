@@ -30,36 +30,36 @@ dcl-ds qObj_t qualified template;
 end-ds;
 
 dcl-ds errCode_t qualified template;
-  bytPrv          int(10);
-  bytAvl          int(10);
-  excID           char(7);
-  reserved_1      char(1);
-  excDta          char(240);
+  bytPrv     int(10);
+  bytAvl     int(10);
+  excID      char(7);
+  reserved_1 char(1);
+  excDta     char(240);
 end-ds;
 
 //  Retrieve Object Description (QUSROBJD) API
 dcl-pr qusrobjd extpgm('QUSROBJD');
-  o_rcvVar        char(65535) options(*varsize);
-  i_lenRcvVar     int(10) const;
-  i_format        char(8) const;
-  i_qobj          char(20) const;
-  i_type          char(10) const;
-  io_errCode      char(65535) options(*nopass: *varsize);
-  i_auxStgCtrl    char(65535) options(*nopass: *varsize) const;
+  o_rcvVar     char(65535) options(*varsize);
+  i_lenRcvVar  int(10) const;
+  i_format     char(8) const;
+  i_qobj       char(20) const;
+  i_type       char(10) const;
+  io_errCode   char(65535) options(*nopass: *varsize);
+  i_auxStgCtrl char(65535) options(*nopass: *varsize) const;
 end-pr;
 
 dcl-ds objd0100_t qualified template;
-  bytRet          int(10);
-  bytAvl          int(10);
-  name            char(10);
-  lib             char(10);
-  type            char(10);
-  rtnLib          char(10);
-  auxStgP         int(10);
-  owner           char(10);
-  domain          char(2);
-  crtDatTim       char(13);
-  chgDatTim       char(13);
+  bytRet    int(10);
+  bytAvl    int(10);
+  name      char(10);
+  lib       char(10);
+  type      char(10);
+  rtnLib    char(10);
+  auxStgP   int(10);
+  owner     char(10);
+  domain    char(2);
+  crtDatTim char(13);
+  chgDatTim char(13);
 end-ds;
 
 ///

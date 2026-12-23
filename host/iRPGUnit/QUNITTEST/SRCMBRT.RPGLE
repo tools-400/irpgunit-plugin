@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test JOB.
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -35,7 +35,7 @@ ctl-opt NoMain Option(*SrcStmt);
 //   Setup & Teardown
 //----------------------------------------------------------------------
 
-dcl-c TEMP_LIB  'QTEMP';
+dcl-c TEMP_LIB 'QTEMP';
 dcl-c TEMP_FILE 'RU_TEMP';
 
 dcl-proc setUpSuite export;
@@ -101,7 +101,7 @@ dcl-proc testGetCcsid_noSrcFile export;
     ccsid = SrcMbr_getCcsid(qSrcFile);
     fail('Expected ''SrcMbr_getCcsid()'' to send an escape message');
   on-error;
-    // exception seen
+  // exception seen
   endmon;
 
 end-proc;

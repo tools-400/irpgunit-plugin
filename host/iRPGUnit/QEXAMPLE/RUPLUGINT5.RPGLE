@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit Dev. of RDP Plugin. Very long messages.
 //  FAILURE. 2 test cases, 2 assertions, 2 failures, 0 error.
@@ -20,7 +20,7 @@
 //    >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures

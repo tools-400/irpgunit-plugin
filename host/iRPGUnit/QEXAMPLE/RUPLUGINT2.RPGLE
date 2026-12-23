@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit Dev. of RDP Plugin. ON-EXIT op-code.
 //  ERROR. 2 test cases, 2 assertions, 0 failure, 1 error.
@@ -20,7 +20,7 @@
 //    >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -78,7 +78,7 @@ dcl-proc onExitProcNoError export;
 
   dcl-s isAbnormalEnde ind;
 
-  on-exit isAbnormalEnde;
+on-exit isAbnormalEnde;
 
   io_onExitWasCalled = *on;
 
@@ -103,7 +103,7 @@ dcl-proc onExitProcWithError export;
   // division by zero!
   value2 = value1 / value2;
 
-  on-exit isAbnormalEnde;
+on-exit isAbnormalEnde;
 
   io_onExitWasCalled = *on;
 

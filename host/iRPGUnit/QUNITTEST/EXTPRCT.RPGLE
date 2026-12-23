@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test EXTPRC.s
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -37,16 +37,15 @@ ctl-opt NoMain Option(*SrcStmt);
 // The next three procedures are used to invoke the procptr in ProcNmList_t.
 
 dcl-pr cnt int(10) extproc(cnt_p);
-  privateData   pointer const;
+  privateData pointer const;
 end-pr;
 
-dcl-pr getNm extproc(getNm_p)
-       like(ProcNm_t);
-  privateData   pointer const;
+dcl-pr getNm extproc(getNm_p) like(ProcNm_t);
+  privateData pointer const;
 end-pr;
 
 dcl-pr goToNext extproc(goToNext_p);
-  privateData   pointer const;
+  privateData pointer const;
 end-pr;
 
 //----------------------------------------------------------------------
@@ -123,7 +122,7 @@ dcl-proc testProcNmList export;
 
   dcl-ds procList likeds(ProcList_t);
   dcl-ds procNmList likeds(ProcNmList_t);
-  dcl-s privateData     pointer based(procNmList.handle);
+  dcl-s privateData pointer based(procNmList.handle);
 
 
   if (TestSuite_isDirty('SRVPGM2': 'QTEMP'));

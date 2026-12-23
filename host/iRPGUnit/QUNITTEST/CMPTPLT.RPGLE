@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Compile Templates.
 // ==========================================================================
@@ -17,7 +17,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -163,7 +163,7 @@ end-proc;
 //  Returns *ON if the specified object exists, otherwise *OFF.
 //----------------------------------------------------------------------
 dcl-proc exists;
-  dcl-pi *N ind extproc(*dclcase);
+  dcl-pi *n ind extproc(*dclcase);
     object char(21) const;
     type   char(10) const;
   end-pi;
@@ -182,9 +182,9 @@ dcl-proc exists;
 
   qusrobjd(objd0100: %size(objd0100): 'OBJD0100': qObj: type: errorCode);
   if (errorCode.bytAvl > 0);
-    return *OFF;
+    return *off;
   else;
-    return *ON;
+    return *on;
   endif;
 
 end-proc;
@@ -194,7 +194,7 @@ end-proc;
 //  Deletes the specified service program.
 //----------------------------------------------------------------------
 dcl-proc dltSrvpgm;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     srvPgm char(21) const;
   end-pi;
 

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit Dev. of RDP Plugin. OK + Failure
 //  ERROR. 5 test cases, 9 assertions, 3 failures, 1 error.
@@ -20,7 +20,7 @@
 //    >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -100,12 +100,12 @@ dcl-proc testNumFailure_noMessage export;
 
   procInError(level: 6);
 
-  end-proc;
+end-proc;
 
 dcl-proc procInError export;
   dcl-pi *n extproc(*dclcase);
-    level      int(10) value;
-    maxLevel   int(10) value;
+    level    int(10) value;
+    maxLevel int(10) value;
   end-pi;
 
   level += 1;

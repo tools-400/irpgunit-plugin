@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Extract Procedures From a SRVPGM.
 // ==========================================================================
@@ -86,6 +86,6 @@ end-pr;
 //----------------------------------------------------------------------
 
 dcl-ds procList_t qualified template;
-  hdr       pointer;
-  current   pointer;
+  hdr     pointer;
+  current pointer;
 end-ds;

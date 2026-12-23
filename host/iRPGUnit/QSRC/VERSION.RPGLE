@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Product Version Procedures Definitions.
 // ==========================================================================
@@ -27,9 +27,9 @@ ctl-opt nomain;
 /include qinclude,VERSION
 
 dcl-proc getVersion export;
-  dcl-pi *N;
-    version   char(20);
-    date      char(10);
+  dcl-pi *n;
+    version char(20);
+    date    char(10);
   end-pi;
 
   if (RPGUNIT_DATE = 'xx.xx.xxxx'); // Date of dev. library
@@ -44,8 +44,8 @@ end-proc;
 
 
 dcl-proc convertDateToISO;
-  dcl-pi *N char(10) extproc(*dclcase);
-    euro   char(10) const;
+  dcl-pi *n char(10) extproc(*dclcase);
+    euro char(10) const;
   end-pi;
 
   dcl-s iso char(10);

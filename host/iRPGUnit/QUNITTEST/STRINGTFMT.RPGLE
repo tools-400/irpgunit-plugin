@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - STRINGT Unit Test Helper.
 // ==========================================================================
@@ -26,7 +26,7 @@
 //  at every call. Called by test case testFormatNumeric() of STRINGT.
 // ==========================================================================
 
-ctl-opt Main(main) Option(*SrcStmt);
+ctl-opt main(main) option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -41,8 +41,8 @@ ctl-opt Main(main) Option(*SrcStmt);
 
 dcl-proc main;
   dcl-pi *n extpgm('STRINGTFMT');
-    i_value    like(assertNumeric_t) const;
-    o_result   varchar(128);
+    i_value  like(assertNumeric_t) const;
+    o_result varchar(128);
   end-pi;
 
   o_result = formatNumeric(i_value);

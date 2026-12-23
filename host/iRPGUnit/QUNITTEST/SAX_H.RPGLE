@@ -77,15 +77,15 @@ dcl-ds handler_t qualified template;
 end-ds;
 
 dcl-ds saxTestSuite_t qualified template;
-  isNull         ind inz(*on);
-  attr_errors    like(saxInteger_t) inz;
-  attr_failures  like(saxInteger_t) inz;
-  attr_hostname  varchar(200) inz;
-  attr_id        varchar(10) inz;
-  attr_name      like(saxQObjName_t) inz;
-  attr_tests     like(saxInteger_t) inz;
-  properties     likeds(saxProperties_t) inz(*likeds);
-  testcases likeds(saxTestCases_t) inz(*likeds);
+  isNull        ind inz(*on);
+  attr_errors   like(saxInteger_t) inz;
+  attr_failures like(saxInteger_t) inz;
+  attr_hostname varchar(200) inz;
+  attr_id       varchar(10) inz;
+  attr_name     like(saxQObjName_t) inz;
+  attr_tests    like(saxInteger_t) inz;
+  properties    likeds(saxProperties_t) inz(*likeds);
+  testcases     likeds(saxTestCases_t) inz(*likeds);
 end-ds;
 
 dcl-ds saxTestCases_t qualified template;
@@ -110,11 +110,11 @@ dcl-ds saxTestCaseEvents_t qualified template;
 end-ds;
 
 dcl-ds saxAbstractTestCaseEvent_t qualified template;
-  isNull       ind inz(*on);
-  attr_name    like(saxProcName_t) inz;
-  failure      likeds(saxFailureEvent_t) pos(1);
-  success      likeds(saxSuccessEvent_t) pos(1);
-  error        likeds(saxRuntimeErrorEvent_t) pos(1);
+  isNull    ind inz(*on);
+  attr_name like(saxProcName_t) inz;
+  failure   likeds(saxFailureEvent_t) pos(1);
+  success   likeds(saxSuccessEvent_t) pos(1);
+  error     likeds(saxRuntimeErrorEvent_t) pos(1);
 end-ds;
 
 dcl-ds saxFailureEvent_t qualified template;
@@ -130,10 +130,10 @@ dcl-ds saxFailureEvent_t qualified template;
 end-ds;
 
 dcl-ds saxSuccessEvent_t qualified template;
-  isNull       ind inz(*on);
-  attr_name    like(saxProcName_t) inz;
-  attr_line    like(saxInteger_t) inz;
-  expected     likeds(saxLogValue_t) inz(*likeds);
+  isNull    ind inz(*on);
+  attr_name like(saxProcName_t) inz;
+  attr_line like(saxInteger_t) inz;
+  expected  likeds(saxLogValue_t) inz(*likeds);
 end-ds;
 
 dcl-ds saxRuntimeErrorEvent_t qualified template;
@@ -173,14 +173,14 @@ dcl-ds saxProperties_t qualified template;
 end-ds;
 
 dcl-ds saxProperty_t qualified template;
-  isNull      ind inz(*on);
-  attr_key    varchar(32) inz;
-  attr_value  varchar(1024) inz;
+  isNull     ind inz(*on);
+  attr_key   varchar(32) inz;
+  attr_value varchar(1024) inz;
 end-ds;
 
 dcl-ds saxDiagnosticMessages_t qualified template;
-  size     int(10) inz;
-  message  like(saxDiagnosticMessage_t) dim(NUM_DIAGNOSTIC_MESSAGES) inz;
+  size    int(10) inz;
+  message like(saxDiagnosticMessage_t) dim(NUM_DIAGNOSTIC_MESSAGES) inz;
 end-ds;
 
 dcl-ds saxElementLines_t qualified template;

@@ -1,4 +1,4 @@
-**FREE
+**free
 
 // ==========================================================================
 //  iRPGUnit - Printing Facilities for CMDRUN.
@@ -33,19 +33,19 @@ ctl-opt nomain;
 /include qinclude,TESTUTILS
 
 
-dcl-pr Ropen pointer extproc('_Ropen');                        // _RFILE
-  i_filename      pointer value  options(*string);
-  i_mode          pointer value  options(*string);
+dcl-pr Ropen pointer extproc('_Ropen'); // _RFILE
+  i_filename pointer options(*string) value;
+  i_mode     pointer options(*string) value;
 end-pr;
 
-dcl-pr Rwrite pointer extproc('_Rwrite');                       // _RIOFB_T
-  i_fp            pointer value;
-  i_pbuffer       pointer value;
-  i_size          uns(10) value;
+dcl-pr Rwrite pointer extproc('_Rwrite'); // _RIOFB_T
+  i_fp      pointer value;
+  i_pbuffer pointer value;
+  i_size    uns(10) value;
 end-pr;
 
 dcl-pr Rclose int(10) extproc('_Rclose');
-  i_fp            pointer value;
+  i_fp pointer value;
 end-pr;
 
 
@@ -67,7 +67,7 @@ dcl-s logLine char(80);
 dcl-ds curr_splf likeds(sprl0100_t) inz;
 
 dcl-ds handle_t qualified template;
-  hfile           pointer inz(*null);
+  hfile pointer inz(*null);
 end-ds;
 
 dcl-ds handle likeds(handle_t) inz(*likeds);
@@ -83,7 +83,7 @@ dcl-ds handle likeds(handle_t) inz(*likeds);
 // Close the printer file. See prototype.
 //---------------------------------------------------------------------
 dcl-proc clsPrt export;
-  dcl-pi *N;
+  dcl-pi *n;
   end-pi;
 
   //close QSYSPRT;
@@ -94,7 +94,7 @@ end-proc;
 
 
 dcl-proc getSplF export;
-  dcl-pi *N likeds(splf_t);
+  dcl-pi *n likeds(splf_t);
   end-pi;
 
   dcl-ds splf likeds(splf_t);
@@ -115,7 +115,7 @@ end-proc;
 
 
 dcl-proc getPrtWidth export;
-  dcl-pi *N              int(10);
+  dcl-pi *n int(10);
   end-pi;
 
   return %len( logLine );
@@ -124,13 +124,11 @@ end-proc;
 
 
 dcl-proc opnPrt export;
-  dcl-pi *N;
-    testPgmNm       const like(object_t.nm);
+  dcl-pi *n;
+    testPgmNm like(object_t.nm) const;
   end-pi;
 
-  dcl-ds percolateErrors
-         likeds(percolateErrors_t)
-  inz(*likeds);
+  dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);
 
   runCmd( 'OVRPRTF FILE(QSYSPRT) '
        + 'USRDTA(' + testPgmNm + ') '
@@ -147,8 +145,8 @@ end-proc;
 // Print a line. See prototype.
 //----------------------------------------------------------------------
 dcl-proc prtLine export;
-  dcl-pi *N;
-    line            char(80) const;
+  dcl-pi *n;
+    line char(80) const;
   end-pi;
 
   dcl-s pRioFB pointer;

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Assertion Facilities.
 // ==========================================================================
@@ -53,20 +53,20 @@ dcl-pr checkStartPgm extproc('ASSERT_checkStartPgm');
 end-pr;
 
 dcl-pr getValueFromDesc varchar(32565) extproc('ASSERT_getValueFromDescriptor_internal');
-  descInf        likeds(ceedod_inf_t) const;
-  strInf         likeds(ceegsi_inf_t) const;
-  fc             likeds(fc_t) const;
-  value          char(32565) options(*varsize) const;
-  dftLen         int(10) const;
+  descInf likeds(ceedod_inf_t) const;
+  strInf  likeds(ceegsi_inf_t) const;
+  fc      likeds(fc_t) const;
+  value   char(32565) options(*varsize) const;
+  dftLen  int(10) const;
 end-pr;
 
 dcl-pr getValueFromDescriptor_internal varchar(32565)
-       extproc('ASSERT_getValueFromDescriptor_internal');
-  descInf        likeds(ceedod_inf_t) const;
-  strInf         likeds(ceegsi_inf_t) const;
-  fc             likeds(fc_t) const;
-  value          char(32565) options(*varsize);
-  dftLen         int(10) const;
+  extproc('ASSERT_getValueFromDescriptor_internal');
+  descInf likeds(ceedod_inf_t) const;
+  strInf  likeds(ceegsi_inf_t) const;
+  fc      likeds(fc_t) const;
+  value   char(32565) options(*varsize);
+  dftLen  int(10) const;
 end-pr;
 
 //----------------------------------------------------------------------
@@ -74,9 +74,9 @@ end-pr;
 //----------------------------------------------------------------------
 
 dcl-ds jobLogUserData_t qualified template;
-  sinceTime   timestamp;
-  msgID       char(7);
-  isFound     ind;
+  sinceTime timestamp;
+  msgID     char(7);
+  isFound   ind;
 end-ds;
 
 
@@ -86,19 +86,19 @@ end-ds;
 
 
 dcl-ds g_status qualified;
-  qStartPgm           likeds(object_t) inz;
-  numAssertsCalled    int(10) inz;
-  numFailuresCounted  int(10) inz;
-  isAssertionError    ind inz(*off);
-  hTestEvents         pointer inz;
-  procNamePrefix      like(assertProcNm_t) inz;
-  isJUnitStyle        ind inz(*on);
+  qStartPgm          likeds(object_t) inz;
+  numAssertsCalled   int(10) inz;
+  numFailuresCounted int(10) inz;
+  isAssertionError   ind inz(*off);
+  hTestEvents        pointer inz;
+  procNamePrefix     like(assertProcNm_t) inz;
+  isJUnitStyle       ind inz(*on);
   // skip() called in setUp(), tearDown() or tearDownSuite().
-  isMisplacedSkip     ind inz(*off);
-  misplacedSkipStmt   likeds(qStatement_t) inz;
+  isMisplacedSkip    ind inz(*off);
+  misplacedSkipStmt  likeds(qStatement_t) inz;
   // Latest assertion failure event information. Can be blank if no
   // assertion failure event since last assertion.
-  abstractTestEvent   likeds(abstractTestEvent_t) inz(*likeds);
+  abstractTestEvent  likeds(abstractTestEvent_t) inz(*likeds);
 end-ds;
 
 dcl-ds g_savedStatus likeds(g_status) inz;
@@ -140,7 +140,7 @@ end-proc;
 // of every run.
 //----------------------------------------------------------------------
 dcl-proc registerStartPgm export;
-  dcl-pi *N;
+  dcl-pi *n;
     lib          char(10) const;
     pgm          char(10) const;
     isJUnitStyle ind const;
@@ -163,7 +163,7 @@ end-proc;
 // uses another RUTESTCASE service  program, which leads to errors.
 //----------------------------------------------------------------------
 dcl-proc checkStartPgm export;
-  dcl-pi *N;
+  dcl-pi *n;
   end-pi;
 
   dcl-s msg varchar(256);
@@ -186,22 +186,22 @@ end-proc;
 // Assert equality between two alphanumeric variables.
 //----------------------------------------------------------------------
 dcl-proc aEqual export;
-  dcl-pi *N opdesc;
-    expected    char(32565) options(*varsize) const;
-    actual      char(32565) options(*varsize) const;
-    fieldname   char(64) options(*nopass: *omit) const;
+  dcl-pi *n opdesc;
+    expected  char(32565) options(*varsize) const;
+    actual    char(32565) options(*varsize) const;
+    fieldname char(64) options(*nopass: *omit) const;
   end-pi;
 
   dcl-c p_expected 1;
   dcl-c p_actual 2;
   dcl-c p_fieldName 3;
 
-  dcl-s tExpected    varchar(32565);
-  dcl-s tActual      varchar(32565);
-  dcl-s tFieldName   like(fieldname);
-  dcl-s msg          like(msgText_t) inz;
+  dcl-s tExpected varchar(32565);
+  dcl-s tActual varchar(32565);
+  dcl-s tFieldName like(fieldname);
+  dcl-s msg like(msgText_t) inz;
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
   dcl-ds descInf likeds(ceedod_inf_t) inz;
   dcl-ds strInf likeds(ceegsi_inf_t) inz;
@@ -246,15 +246,15 @@ end-proc;
 // Assert equality between two integers.
 //----------------------------------------------------------------------
 dcl-proc iEqual export;
-  dcl-pi *N opdesc;
-    expected    zoned(31) const;
-    actual      zoned(31) const;
-    fieldName   varchar(64) options(*nopass: *omit) const;
+  dcl-pi *n opdesc;
+    expected  zoned(31) const;
+    actual    zoned(31) const;
+    fieldName varchar(64) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s msg like(msgText_t) inz;
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
   if (%parms() >= 3 and %addr(fieldName) <> *null);
     msg = %trim(fieldName) + ': ';
@@ -273,15 +273,15 @@ end-proc;
 // Assert equality between two alphanumeric variables.
 //----------------------------------------------------------------------
 dcl-proc nEqual export;
-  dcl-pi *N opdesc;
-    expected    ind const;
-    actual      ind const;
-    fieldName   varchar(64) options(*nopass: *omit) const;
+  dcl-pi *n opdesc;
+    expected  ind const;
+    actual    ind const;
+    fieldName varchar(64) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s msg like(msgText_t) inz;
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
   if (%parms() >= 3 and %addr(fieldName) <> *null);
     msg = %trim(fieldName) + ': ';
@@ -302,13 +302,13 @@ end-proc;
 // Asserts that a condition is true. See prototype.
 //----------------------------------------------------------------------
 dcl-proc assert export;
-  dcl-pi *N opdesc;
-    condition    ind const;
-    msgIfFalse   like(oldMsg_t) options(*nopass) const;
+  dcl-pi *n opdesc;
+    condition  ind const;
+    msgIfFalse like(oldMsg_t) options(*nopass) const;
   end-pi;
 
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
   dcl-s tMsgIfFalse varchar(16384);
   dcl-ds descInf likeds(ceedod_inf_t) inz;
@@ -341,8 +341,8 @@ end-proc;
 // Signals a test failure and stops the test.
 //----------------------------------------------------------------------
 dcl-proc fail export;
-  dcl-pi *N opdesc;
-    msg   like(oldMsg_t) options(*nopass) const;
+  dcl-pi *n opdesc;
+    msg like(oldMsg_t) options(*nopass) const;
   end-pi;
 
   dcl-c p_msg 1;
@@ -380,8 +380,8 @@ end-proc;
 // Skips the current test and stops it. See prototype.
 //----------------------------------------------------------------------
 dcl-proc skip export;
-  dcl-pi *N opdesc;
-    msg   like(oldMsg_t) options(*nopass) const;
+  dcl-pi *n opdesc;
+    msg like(oldMsg_t) options(*nopass) const;
   end-pi;
 
   dcl-c p_msg 1;
@@ -411,8 +411,8 @@ end-proc;
 // Adds a log message of level 'debug'. See prototype.
 //----------------------------------------------------------------------
 dcl-proc logDebug export;
-  dcl-pi *N opdesc;
-    msg   like(oldMsg_t) const;
+  dcl-pi *n opdesc;
+    msg like(oldMsg_t) const;
   end-pi;
 
   dcl-c p_msg 1;
@@ -437,8 +437,8 @@ end-proc;
 // Adds a log message of level 'info'. See prototype.
 //----------------------------------------------------------------------
 dcl-proc logInfo export;
-  dcl-pi *N opdesc;
-    msg   like(oldMsg_t) const;
+  dcl-pi *n opdesc;
+    msg like(oldMsg_t) const;
   end-pi;
 
   dcl-c p_msg 1;
@@ -463,8 +463,8 @@ end-proc;
 // Adds a log message of level 'warning'. See prototype.
 //----------------------------------------------------------------------
 dcl-proc logWarning export;
-  dcl-pi *N opdesc;
-    msg   like(oldMsg_t) const;
+  dcl-pi *n opdesc;
+    msg like(oldMsg_t) const;
   end-pi;
 
   dcl-c p_msg 1;
@@ -492,9 +492,9 @@ end-proc;
 // error with the statement of the call of skip().
 //----------------------------------------------------------------------
 dcl-proc doSkip;
-  dcl-pi *N extproc(*dclcase);
-    msg        varchar(16384) options(*varsize) const;
-    startProc  varchar(256) options(*varsize) const;
+  dcl-pi *n extproc(*dclcase);
+    msg       varchar(16384) options(*varsize) const;
+    startProc varchar(256) options(*varsize) const;
   end-pi;
 
   dcl-c SKIP_NOT_ALLOWED 'skip() is only allowed in test procedures and setUpSuite';
@@ -537,7 +537,7 @@ end-proc;
 // a test procedure or setUpSuite().
 //----------------------------------------------------------------------
 dcl-proc isSkipAllowed;
-  dcl-pi *N ind extproc(*dclcase);
+  dcl-pi *n ind extproc(*dclcase);
   end-pi;
 
   return (g_status.procNamePrefix = ''
@@ -551,10 +551,10 @@ end-proc;
 // is running. Has no effect on the outcome of the test.
 //----------------------------------------------------------------------
 dcl-proc doLog;
-  dcl-pi *N extproc(*dclcase);
-    level      char(1) const;
-    msg        varchar(16384) options(*varsize) const;
-    startProc  varchar(256) options(*varsize) const;
+  dcl-pi *n extproc(*dclcase);
+    level     char(1) const;
+    msg       varchar(16384) options(*varsize) const;
+    startProc varchar(256) options(*varsize) const;
   end-pi;
 
   dcl-ds logEvent likeds(testLogEvent_t) inz(*likeds);
@@ -576,7 +576,7 @@ end-proc;
 // *** internal API, called by CMDRUNSRV.runProc() ***
 //----------------------------------------------------------------------
 dcl-proc getMisplacedSkip export;
-  dcl-pi *N ind;
+  dcl-pi *n ind;
     qSndStmt likeds(qStatement_t);
   end-pi;
 
@@ -588,13 +588,13 @@ end-proc;
 
 
 dcl-proc doAssert export;
-  dcl-pi *N;
-    condition      ind const;
-    logExpected    likeds(logValue_t) const;
-    logActual      likeds(logValue_t) const;
-    msgIfFalse     varchar(16384) options(*varsize) const;
-    toCallStackE   int(10) const;
-    startProc      varchar(256) options(*varsize) const;
+  dcl-pi *n;
+    condition    ind const;
+    logExpected  likeds(logValue_t) const;
+    logActual    likeds(logValue_t) const;
+    msgIfFalse   varchar(16384) options(*varsize) const;
+    toCallStackE int(10) const;
+    startProc    varchar(256) options(*varsize) const;
   end-pi;
 
   checkStartPgm();
@@ -610,7 +610,7 @@ dcl-proc doAssert export;
   g_status.abstractTestEvent.failure.assertProc =
     getAssertProcName(g_status.procNamePrefix: startProc);
 
-  if not condition;
+  if (not condition);
     g_status.numFailuresCounted += 1;
 
     if (g_status.isJUnitStyle);
@@ -644,10 +644,10 @@ end-proc;
 
 
 dcl-proc doFail;
-  dcl-pi *N extproc(*dclcase);
-    msg            varchar(16384) options(*varsize) const;
-    toCallStackE   int(10) options(*omit) const;
-    startProc      varchar(256) options(*varsize) const;
+  dcl-pi *n extproc(*dclcase);
+    msg          varchar(16384) options(*varsize) const;
+    toCallStackE int(10) options(*omit) const;
+    startProc    varchar(256) options(*varsize) const;
   end-pi;
 
   dcl-s eventIdx int(10);
@@ -709,7 +709,7 @@ end-proc;
 // error, otherwise *off for a failed assertion.
 //----------------------------------------------------------------------
 dcl-proc isRuntimeError export;
-  dcl-pi *N ind;
+  dcl-pi *n ind;
   end-pi;
 
   return not g_status.isAssertionError;
@@ -721,7 +721,7 @@ end-proc;
 // Resets the assertion error flag.
 //----------------------------------------------------------------------
 dcl-proc resetAssertionError export;
-  dcl-pi *N;
+  dcl-pi *n;
   end-pi;
 
   g_status.isAssertionError = *off;
@@ -739,7 +739,7 @@ end-proc;
 // Actually that procedure should be renamed, e.g: resetTestProc()
 //----------------------------------------------------------------------
 dcl-proc clrAssertFailEvt export;
-  dcl-pi *N;
+  dcl-pi *n;
     pAssertEvents  pointer const;
     procNamePrefix like(assertProcNmPrefix_t) const;
   end-pi;
@@ -762,7 +762,7 @@ end-proc;
 // *** public API ***
 //----------------------------------------------------------------------
 dcl-proc getAssertCalled export;
-  dcl-pi *N int(10);
+  dcl-pi *n int(10);
   end-pi;
 
   return g_status.numAssertsCalled;
@@ -775,7 +775,7 @@ end-proc;
 // *** public API ***
 //----------------------------------------------------------------------
 dcl-proc getFailureCounted export;
-  dcl-pi *N int(10);
+  dcl-pi *n int(10);
   end-pi;
 
   return g_status.numFailuresCounted;
@@ -788,7 +788,7 @@ end-proc;
 // *** public API ***
 //----------------------------------------------------------------------
 dcl-proc getAssertFailEvt export;
-  dcl-pi *N likeds(assertFailEvt_t);
+  dcl-pi *n likeds(assertFailEvt_t);
   end-pi;
 
   dcl-ds assertFailEvtLong likeds(assertFailEvtLong_t) inz;
@@ -823,7 +823,7 @@ end-proc;
 // *** public API ***
 //----------------------------------------------------------------------
 dcl-proc getAssertFailEvtLong export;
-  dcl-pi *N likeds(assertFailEvtLong_t);
+  dcl-pi *n likeds(assertFailEvtLong_t);
   end-pi;
 
   dcl-ds abstractTestEvent likeds(abstractTestEvent_t) inz;
@@ -871,7 +871,7 @@ end-proc;
 // Return information about the latest assertion failure event.
 //----------------------------------------------------------------------
 dcl-proc getAssertEventInternal export;
-  dcl-pi *N likeds(abstractTestEvent_t);
+  dcl-pi *n likeds(abstractTestEvent_t);
   end-pi;
 
   return g_status.abstractTestEvent;
@@ -890,7 +890,7 @@ end-proc;
 // Actually that procedure should be renamed, e.g: resetTestCase()
 //----------------------------------------------------------------------
 dcl-proc clearAssertCounter export;
-  dcl-pi *N;
+  dcl-pi *n;
   end-pi;
 
   g_status.numAssertsCalled = 0;
@@ -903,8 +903,8 @@ end-proc;
 // Returns the literal of a boolean value (*on/*off).
 //----------------------------------------------------------------------
 dcl-proc toInd export;
-  dcl-pi *N varchar(10);
-    boolean  ind const;
+  dcl-pi *n varchar(10);
+    boolean ind const;
   end-pi;
 
   if (boolean);
@@ -922,11 +922,11 @@ end-proc;
 // printed test result log.
 //----------------------------------------------------------------------
 dcl-proc getLogValue export;
-  dcl-pi *N likeds(logValue_t);
-    value     like(assertString_t) options(*varsize) const;
-    dataType  like(dataType_t) const;
+  dcl-pi *n likeds(logValue_t);
+    value      like(assertString_t) options(*varsize) const;
+    dataType   like(dataType_t) const;
     assertProc like(assertProcNm_t) const;
-    maxLength int(10) const options(*nopass); // for self-test
+    maxLength  int(10) options(*nopass) const; // for self-test
   end-pi;
 
   dcl-c DELIMITER '....';
@@ -975,12 +975,12 @@ end-proc;
 // after 'sinceTime'.
 //----------------------------------------------------------------------
 dcl-proc assertJoblogContains export;
-  dcl-pi *N opdesc;
-    msgID           char(7) const;
-    sinceTime       timestamp const;
+  dcl-pi *n opdesc;
+    msgID     char(7) const;
+    sinceTime timestamp const;
   end-pi;
 
-  dcl-ds hReader        likeds(hJobLogReader_t);
+  dcl-ds hReader likeds(hJobLogReader_t);
   dcl-ds userData likeds(jobLogUserData_t);
 
   clear userData;
@@ -1000,16 +1000,15 @@ end-proc;
 // Call back of JobLogReader used by assertJobLogContains().
 //----------------------------------------------------------------------
 dcl-proc ASSERT_jobLogCallback;
-  dcl-pi *N ind extproc(*dclcase);
-    i_hMsgInfo      pointer const;
-    i_pUserData     pointer const;
-    i_msgID         char(7) const;
-    i_msgText       varchar(132) const;
-    i_msgSentTime   timestamp const;
+  dcl-pi *n ind extproc(*dclcase);
+    i_hMsgInfo    pointer const;
+    i_pUserData   pointer const;
+    i_msgID       char(7) const;
+    i_msgText     varchar(132) const;
+    i_msgSentTime timestamp const;
   end-pi;
 
-  dcl-ds userData likeds(jobLogUserData_t)
-  based(i_pUserData);
+  dcl-ds userData likeds(jobLogUserData_t) based(i_pUserData);
 
   if (i_msgSentTime < userData.sinceTime);
     return *off;
@@ -1031,30 +1030,30 @@ end-proc;
 // and back to the message sent at or after 'sinceTime'.
 //----------------------------------------------------------------------
 dcl-proc assertMessageQueueContains export;
-  dcl-pi *N opdesc;
-    userOrQueue     char(10) const;
-    library         char(10) options(*omit) const;
-    msgID           char(7) options(*omit) const;
-    msgText         varchar(132) options(*omit) const;
-    msgHelp         varchar(256) options(*omit) const;
-    sinceTime       timestamp const;
+  dcl-pi *n opdesc;
+    userOrQueue char(10) const;
+    library     char(10) options(*omit) const;
+    msgID       char(7) options(*omit) const;
+    msgText     varchar(132) options(*omit) const;
+    msgHelp     varchar(256) options(*omit) const;
+    sinceTime   timestamp const;
   end-pi;
 
   // Message queue message field selection for QGYOLMSG API.
   dcl-ds fldSelect qualified;
-    listDirection   char(10) inz('*PRV');
-    reserved_1      char(2) inz;
-    severity        int(10) inz(0);
-    maxMsgLen       int(10) inz(132);
-    maxMsgHlpLen    int(10) inz(0);
-    selectOffs      int(10);
-    selectCnt       int(10) inz(1);
-    strMsgKeyOffs   int(10);
-    fldIdOffs       int(10);
-    fldCnt          int(10) inz(0);
-    msgSelect       char(10) inz('*ALL');
-    strMsgKey1      char(4) inz(x'FFFFFFFF');
-    fldId           int(10) dim(4) inz;
+    listDirection char(10) inz('*PRV');
+    reserved_1    char(2) inz;
+    severity      int(10) inz(0);
+    maxMsgLen     int(10) inz(132);
+    maxMsgHlpLen  int(10) inz(0);
+    selectOffs    int(10);
+    selectCnt     int(10) inz(1);
+    strMsgKeyOffs int(10);
+    fldIdOffs     int(10);
+    fldCnt        int(10) inz(0);
+    msgSelect     char(10) inz('*ALL');
+    strMsgKey1    char(4) inz(x'FFFFFFFF');
+    fldId         int(10) dim(4) inz;
   end-ds;
 
   // Maximum length of the message help compared with 'msgHelp'.
@@ -1066,28 +1065,28 @@ dcl-proc assertMessageQueueContains export;
   // longer than 132 characters.
   dcl-c MAX_MSG_LEN 4096;
 
-  dcl-s checkMsgID       ind inz(*off);
-  dcl-s checkMsgText     ind inz(*off);
-  dcl-s checkMsgHelp     ind inz(*off);
-  dcl-s isCheckEmpty     ind inz(*off);
-  dcl-s checkCount       int(10) inz(0);
-  dcl-s checkMatch       int(10) inz(0);
+  dcl-s checkMsgID ind inz(*off);
+  dcl-s checkMsgText ind inz(*off);
+  dcl-s checkMsgHelp ind inz(*off);
+  dcl-s isCheckEmpty ind inz(*off);
+  dcl-s checkCount int(10) inz(0);
+  dcl-s checkMatch int(10) inz(0);
 
-  dcl-ds msgQueueInf     likeds(dsUserQueueInf);
-  dcl-ds msgQueuesUsed   likeds(dsMsgQueuesUsed_t);
-  dcl-ds listInfo        likeds(dsOpnList);
-  dcl-ds msgBasicInfo    likeds(dsLstm0100EntHdr_t) based(p_msgBasicInfo);
-  dcl-s p_msgBasicInfo   pointer;
-  dcl-ds fldInfo         likeds(dsUserQueueInf_t_t) based(p_fldInfo);
-  dcl-s p_fldInfo        pointer;
-  dcl-s fldData          char(32766) based(p_fldData);
-  dcl-s p_fldData        pointer;
+  dcl-ds msgQueueInf likeds(dsUserQueueInf);
+  dcl-ds msgQueuesUsed likeds(dsMsgQueuesUsed_t);
+  dcl-ds listInfo likeds(dsOpnList);
+  dcl-ds msgBasicInfo likeds(dsLstm0100EntHdr_t) based(p_msgBasicInfo);
+  dcl-s p_msgBasicInfo pointer;
+  dcl-ds fldInfo likeds(dsUserQueueInf_t_t) based(p_fldInfo);
+  dcl-s p_fldInfo pointer;
+  dcl-s fldData char(32766) based(p_fldData);
+  dcl-s p_fldData pointer;
 
-  dcl-s i                int(10);
-  dcl-s msgQueueList     char(32766);
-  dcl-s sentTimestamp    timestamp;
-  dcl-s msgIdx           int(10);
-  dcl-s msgFound         ind inz(*off);
+  dcl-s i int(10);
+  dcl-s msgQueueList char(32766);
+  dcl-s sentTimestamp timestamp;
+  dcl-s msgIdx int(10);
+  dcl-s msgFound ind inz(*off);
   dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);
 
   fldSelect.selectOffs = %addr(fldSelect.msgSelect) - %addr(fldSelect);
@@ -1161,13 +1160,13 @@ dcl-proc assertMessageQueueContains export;
 
     sentTimestamp = getSentTimeMsgQMsg(msgBasicInfo);
 
-    if sentTimestamp < sinceTime;
+    if (sentTimestamp < sinceTime);
       leave;
     endif;
 
     // Special value *EMPTY: A message sent since 'sinceTime'
     // means that the message queue is not empty.
-    if isCheckEmpty;
+    if (isCheckEmpty);
       msgFound = *on;
       leave;
     endif;
@@ -1175,8 +1174,8 @@ dcl-proc assertMessageQueueContains export;
     // Count the criteria matched by the current message.
     checkMatch = 0;
 
-    if checkMsgID;
-      if msgBasicInfo.msgID = msgID;
+    if (checkMsgID);
+      if (msgBasicInfo.msgID = msgID);
         checkMatch += 1;
       endif;
     endif;
@@ -1184,18 +1183,18 @@ dcl-proc assertMessageQueueContains export;
     if (msgBasicInfo.retFldCnt > 0);
       p_fldInfo = %addr(msgQueueList) + msgBasicInfo.retFldOffs;
       for i = 1 to msgBasicInfo.retFldCnt;
-        if fldInfo.dataLen > 0;
+        if (fldInfo.dataLen > 0);
           p_fldData = p_fldInfo + %size(fldInfo);
           select;
-          when fldInfo.fldID = LSTM_MSG_WITH_RPL_DATA;
-            if checkMsgText;
-              if compare(msgText: %subst(fldData: 1: fldInfo.dataLen));
+          when (fldInfo.fldID = LSTM_MSG_WITH_RPL_DATA);
+            if (checkMsgText);
+              if (compare(msgText: %subst(fldData: 1: fldInfo.dataLen)));
                 checkMatch += 1;
               endif;
             endif;
-          when fldInfo.fldID = LSTM_MSG_HELP_WITH_RPL_DATA;
-            if checkMsgHelp;
-              if compare(msgHelp: %subst(fldData: 1: fldInfo.dataLen));
+          when (fldInfo.fldID = LSTM_MSG_HELP_WITH_RPL_DATA);
+            if (checkMsgHelp);
+              if (compare(msgHelp: %subst(fldData: 1: fldInfo.dataLen)));
                 checkMatch += 1;
               endif;
             endif;
@@ -1206,7 +1205,7 @@ dcl-proc assertMessageQueueContains export;
       endfor;
     endif;
 
-    if checkMatch = checkCount;
+    if (checkMatch = checkCount);
       msgFound = *on;
       leave;
     endif;
@@ -1214,7 +1213,7 @@ dcl-proc assertMessageQueueContains export;
 
   qgyclst(listInfo.rqsHdl: percolateErrors);
 
-  if isCheckEmpty;
+  if (isCheckEmpty);
     assert(not msgFound: 'Message queue is not empty.');
   else;
     assert(msgFound: 'Message not found in message queue.');
@@ -1228,9 +1227,9 @@ end-proc;
 //  and the lower levels to QCMD.
 //----------------------------------------------------------------------
 dcl-proc getCallStk;
-  dcl-pi *N pointer extproc(*dclcase);
-    startProc   varchar(256) options(*varsize) const;
-    maxEntries  int(10) options(*nopass) const;
+  dcl-pi *n pointer extproc(*dclcase);
+    startProc  varchar(256) options(*varsize) const;
+    maxEntries int(10) options(*nopass) const;
   end-pi;
 
   // Call stack entries.
@@ -1310,7 +1309,7 @@ dcl-proc getCallStk;
     if (i = maxStkEnt);
       procName = CALL_STACK_INCOMPLETE;
     else;
-      if ent.procNmLen <> 0;
+      if (ent.procNmLen <> 0);
         procMmBuffer_p = ent_p + ent.dspLtoProcNm;
         procName = %subst(procNmBuffer: 1: ent.procNmLen);
       else;
@@ -1372,14 +1371,14 @@ dcl-proc getCallStk;
         callstkEnt.qstmt.qmod.nm = ent.modNm;
         callstkEnt.qstmt.qmod.lib = ent.modLibNm;
 
-        if ent.procNmLen <> 0;
+        if (ent.procNmLen <> 0);
           procMmBuffer_p = ent_p + ent.dspLtoProcNm;
           callstkEnt.qstmt.procnm = %subst(procNmBuffer: 1: ent.procNmLen);
         else;
           callstkEnt.qstmt.procnm = '';
         endif;
 
-        if ent.nbSttid > 0;
+        if (ent.nbSttid > 0);
           sttid_p = ent_p + ent.dspLtoSttid;
           callstkEnt.qstmt.specnb = %triml(%trim(sttid): '0');
         else;
@@ -1404,8 +1403,8 @@ end-proc;
 // format CYMD to the ISO format.
 //----------------------------------------------------------------------
 dcl-proc getSentTimeMsgQMsg;
-  dcl-pi *N timestamp extproc(*dclcase);
-    msg   likeds(dsLstm0100EntHdr_t) const;
+  dcl-pi *n timestamp extproc(*dclcase);
+    msg likeds(dsLstm0100EntHdr_t) const;
   end-pi;
 
   dcl-s sentDateAsISO char(8);
@@ -1451,17 +1450,17 @@ end-proc;
 // NOTE: This is now used for content-type and useragent as well
 //----------------------------------------------------------------------
 dcl-proc getValueFromDescriptor_internal export;
-  dcl-pi *N varchar(32565);
-    descInf   likeds(ceedod_inf_t) const;
-    strInf    likeds(ceegsi_inf_t) const;
-    fc        likeds(fc_t) const;
-    value     char(32565) options(*varsize);
-    dftLen    int(10) const;
+  dcl-pi *n varchar(32565);
+    descInf likeds(ceedod_inf_t) const;
+    strInf  likeds(ceegsi_inf_t) const;
+    fc      likeds(fc_t) const;
+    value   char(32565) options(*varsize);
+    dftLen  int(10) const;
   end-pi;
 
-  dcl-s length      char(2) based(p_value);
-  dcl-s fixLength   char(32565) based(p_value);
-  dcl-s varying2    varchar(32563) based(p_value);
+  dcl-s length char(2) based(p_value);
+  dcl-s fixLength char(32565) based(p_value);
+  dcl-s varying2 varchar(32563) based(p_value);
 
   p_value = %addr(value);
 
@@ -1500,8 +1499,8 @@ end-proc;
 
 
 dcl-proc descTypeToExt;
-  dcl-pi *N varchar(20) extproc(*dclcase);
-    dataType   int(10) const;
+  dcl-pi *n varchar(20) extproc(*dclcase);
+    dataType int(10) const;
   end-pi;
 
   select;

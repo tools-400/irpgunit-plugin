@@ -1,4 +1,4 @@
-**FREE
+**free
 /if not defined(IRPGUNIT_STRING)
 /define IRPGUNIT_STRING
 // ==========================================================================
@@ -296,7 +296,7 @@ end-pr;
 //         Zero if string cannot be parsed or contains no numeric data
 //         Supports very large numbers (up to 63 total digits)
 ///
-dcl-pr parseNum zoned(63:20) extproc('STRING_parseNum');
+dcl-pr parseNum zoned(63: 20) extproc('STRING_parseNum');
   i_string   varchar(96) options(*trim) const;
   i_decPoint char(1) options(*nopass) const;
   i_comma    char(1) options(*nopass) const;
@@ -345,7 +345,7 @@ end-pr;
 // @return Right-aligned string
 ///
 dcl-pr rAlign like(string_t) extproc('STRING_rAlign');
-  string  like(string_t) const;
+  string like(string_t) const;
   length int(10) const;
 end-pr;
 

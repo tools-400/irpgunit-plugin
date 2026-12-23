@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test MK* Scripts.
 // ==========================================================================
@@ -17,7 +17,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -570,10 +570,10 @@ dcl-proc executeScript;
           SRCFILE(' + %trim(sds.pgmLib) + '/QUNITTEST) +
           PARM(''' + params + ''')');
 
-  end-proc;
+end-proc;
 
 
-  dcl-proc deleteTestSuite;
+dcl-proc deleteTestSuite;
   dcl-pi *n extproc(*dclcase);
     srvPgm varchar(10) options(*trim) const;
   end-pi;
@@ -581,7 +581,7 @@ dcl-proc executeScript;
   monitor;
     runCmd('DLTSRVPGM SRVPGM(' + %trim(sds.pgmLib) + '/' + srvPgm + ')');
   on-error;
-    // Ignore not found error
+  // Ignore not found error
   endmon;
 
 end-proc;
@@ -593,11 +593,11 @@ dcl-proc checkTestSuite;
   end-pi;
 
   monitor;
-     runCmd('CHKOBJ OBJ(' + %trim(sds.pgmLib) + '/' + srvPgm + ') +
-             OBJTYPE(*SRVPGM)');
-     return *on;
+    runCmd('CHKOBJ OBJ(' + %trim(sds.pgmLib) + '/' + srvPgm + ') +
+            OBJTYPE(*SRVPGM)');
+    return *on;
   on-error;
-     return *off;
+    return *off;
   endmon;
 
 end-proc;

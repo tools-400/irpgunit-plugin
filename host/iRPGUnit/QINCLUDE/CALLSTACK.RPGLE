@@ -1,5 +1,5 @@
-**FREE
-/if not defined (IRPGUNIT_CALLSTACK)
+**free
+/if not defined(IRPGUNIT_CALLSTACK)
 /define IRPGUNIT_CALLSTACK
 // ==========================================================================
 //  iRPGUnit - Callstack.

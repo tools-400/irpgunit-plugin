@@ -1,4 +1,4 @@
-**FREE
+**free
 /if defined(IRPGUNIT_STMF_INCLUDE)
 /eof
 /endif

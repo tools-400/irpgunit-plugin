@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test CMDRUN.
 // ==========================================================================
@@ -21,7 +21,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -44,7 +44,7 @@ ctl-opt NoMain Option(*SrcStmt);
 //----------------------------------------------------------------------
 
 // TSTPRC option.
-dcl-c ALL_PROCS const('*ALL');
+dcl-c ALL_PROCS '*ALL';
 
 
 //----------------------------------------------------------------------
@@ -52,11 +52,11 @@ dcl-c ALL_PROCS const('*ALL');
 //----------------------------------------------------------------------
 
 // In-memory log spool, made of an array and its index.
-dcl-ds g_logLine qualified Dim(2);
-  type            like(testCaseResult_t.outcome);
-  procNm          like(ProcNm_t);
-  assertionCnt    int(10);
-  msg             like(Msg_t.txt);
+dcl-ds g_logLine qualified dim(2);
+  type         like(testCaseResult_t.outcome);
+  procNm       like(ProcNm_t);
+  assertionCnt int(10);
+  msg          like(Msg_t.txt);
 end-ds;
 
 dcl-s g_logIdx int(10);
@@ -158,7 +158,7 @@ dcl-proc test_runTests_SuccessfulTestWithDetailAllAndOneAssertion export;
   dcl-ds testCase dim(1) likeds(Proc_t) based(testSuite.testList);
   dcl-ds result likeds(testSuiteResult_t) inz;
 
-// -----------------------------
+  // -----------------------------
   // save current assertion status
   // -----------------------------
   saveAssertStatus();
@@ -185,7 +185,7 @@ dcl-proc test_runTests_SuccessfulTestWithDetailAllAndOneAssertion export;
 
   writeTestReport(testSuite: g_qTestSuite: result: DETAIL_ALL);
 
-// --------------------------------
+  // --------------------------------
   // restore current assertion status
   // --------------------------------
   restoreAssertStatus();
@@ -567,7 +567,7 @@ dcl-proc test_callWithLogging_withError export;
   monitor;
     callProcWithErrorHandler(procWithError: result);
   on-error;
-     fail('callWithLogging should never raise an error');
+    fail('callWithLogging should never raise an error');
   endmon;
 
   // --------------------------------
@@ -685,7 +685,7 @@ end-proc;
 
 
 dcl-proc callProcWithErrorHandler;
-  dcl-pi *N int(10) extproc(*dclcase);
+  dcl-pi *n int(10) extproc(*dclcase);
     proc   likeds(proc_t) const;
     result likeds(testSuiteResult_t);
   end-pi;
@@ -707,7 +707,7 @@ end-proc;
 
 dcl-proc logCompMsg export;
   dcl-pi *n;
-    msg      varchar(16384) options(*Varsize) const;
+    msg      varchar(16384) options(*varsize) const;
     failures int(10) const;
     errors   int(10) const;
   end-pi;

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test JOBLOG.
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -82,12 +82,12 @@ end-proc;
 //----------------------------------------------------------------------
 
 dcl-proc callback;
-  dcl-pi callback ind;
-    i_hMsgInfo    pointer      const;
-    i_pUserData   pointer      const;
-    i_msgId       char(7)      const;
+  dcl-pi *n ind;
+    i_hMsgInfo    pointer const;
+    i_pUserData   pointer const;
+    i_msgId       char(7) const;
     i_msgText     varchar(132) const;
-    i_msgSentTime timestamp    const;
+    i_msgSentTime timestamp const;
   end-pi;
 
   if (i_msgSentTime < testStartTime);

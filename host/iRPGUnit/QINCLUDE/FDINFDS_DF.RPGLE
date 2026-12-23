@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  File information data structure: DspF files.
 // ==========================================================================
@@ -8,6 +8,6 @@
 //  which accompanies this distribution, and is available at
 //  http://www.eclipse.org/legal/cpl-v10.html
 // ==========================================================================
-/DEFINE fileInfDS_dspF
-/COPY RPGUNITY1,FDINFDS                      File information data structures
-/UNDEFINE fileInfDS_dspF
+/define fileInfDS_dspF
+/copy RPGUNITY1,FDINFDS File information data structures
+/undefine fileInfDS_dspF

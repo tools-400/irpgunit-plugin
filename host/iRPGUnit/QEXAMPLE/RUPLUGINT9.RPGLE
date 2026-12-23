@@ -1,24 +1,24 @@
 **free
-      // ==========================================================================
-      //  iRPGUnit Dev. of RDP Plugin. assertEqual().
-      //  ERROR. 8 test cases, 12 assertions, 6 failures, 1 error.
-      // ==========================================================================
-      //  Copyright (c) 2013-2025 iRPGUnit Project Team
-      //  All rights reserved. This program and the accompanying materials
-      //  are made available under the terms of the Common Public License v1.0
-      //  which accompanies this distribution, and is available at
-      //  http://www.eclipse.org/legal/cpl-v10.html
-      // ==========================================================================
-      //    >>PRE-COMPILER<<
-      //      >>CRTCMD<<  RUCRTRPG    TSTPGM(&LI/&OB) +
-      //                              SRCFILE(&SL/&SF) SRCMBR(&SM);
-      //      >>IMPORTANT<<
-      //        >>PARM<< COPTION(*SRCSTMT *EVENTF);
-      //        >>PARM<< DBGVIEW(*LIST);
-      //      >>END-IMPORTANT<<
-      //      >>EXECUTE<<
-      //    >>END-PRE-COMPILER<<
-      // ==========================================================================
+// ==========================================================================
+//  iRPGUnit Dev. of RDP Plugin. assertEqual().
+//  ERROR. 8 test cases, 12 assertions, 6 failures, 1 error.
+// ==========================================================================
+//  Copyright (c) 2013-2025 iRPGUnit Project Team
+//  All rights reserved. This program and the accompanying materials
+//  are made available under the terms of the Common Public License v1.0
+//  which accompanies this distribution, and is available at
+//  http://www.eclipse.org/legal/cpl-v10.html
+// ==========================================================================
+//    >>PRE-COMPILER<<
+//      >>CRTCMD<<  RUCRTRPG    TSTPGM(&LI/&OB) +
+//                              SRCFILE(&SL/&SF) SRCMBR(&SM);
+//      >>IMPORTANT<<
+//        >>PARM<< COPTION(*SRCSTMT *EVENTF);
+//        >>PARM<< DBGVIEW(*LIST);
+//      >>END-IMPORTANT<<
+//      >>EXECUTE<<
+//    >>END-PRE-COMPILER<<
+// ==========================================================================
 
 ctl-opt datfmt(*iso) timfmt(*iso);
 ctl-opt option(*srcstmt);

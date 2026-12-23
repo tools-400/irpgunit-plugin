@@ -1682,7 +1682,7 @@ dcl-proc testDltModAfterDltModError export;
   monitor;
     deleteModulesAndSpooledFiles(*off: *on: %timestamp(): testPgm: modules);
   on-error;
-    // Checked below: the second module must be deleted anyway.
+  // Checked below: the second module must be deleted anyway.
   endmon;
 
   // Check.

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit Fixture - Error in teardown.
 // ==========================================================================
@@ -19,7 +19,7 @@
 //    >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt: *NoDebugIo);
+ctl-opt nomain option(*srcstmt: *nodebugio);
 
 /include qinclude,TESTCASE
 
@@ -31,8 +31,8 @@ end-proc;
 dcl-proc tearDown export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
-  dcl-s x               int(10);
-  dcl-s zero            int(10) inz(*zero);
+  dcl-s x int(10);
+  dcl-s zero int(10) inz(*zero);
 
   x = 1 / zero;
 

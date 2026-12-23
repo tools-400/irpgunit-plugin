@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - skip() and log messages.
 // ==========================================================================
@@ -22,7 +22,7 @@
 //  does. The line numbers are the sequence numbers of the fixtures.
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -63,7 +63,7 @@ dcl-ds testCase_t len(38) qualified template;
   outcome                char(1) pos(11);
   numAsserts             int(10) pos(13);
   offsTestCaseText       int(10) pos(25);
-  lenTestCaseText        int(5)  pos(29);
+  lenTestCaseText        int(5) pos(29);
   numTestCaseEvents      int(10) pos(31);
   offsFirstTestCaseEvent int(10) pos(35);
 end-ds;
@@ -73,22 +73,22 @@ dcl-ds testCaseEvent_t len(46) qualified template;
   logLevel         char(1) pos(2);
   offsNextEntry    int(10) pos(5);
   offsAssertProcNm int(10) pos(9);
-  lenAssertProcNm  int(5)  pos(13);
+  lenAssertProcNm  int(5) pos(13);
   offsExcpMsg      int(10) pos(15);
-  lenExcpMsg       int(5)  pos(19);
+  lenExcpMsg       int(5) pos(19);
   offsSndInf       int(10) pos(21);
   offsRcvInf       int(10) pos(27);
   offsCallStkE     int(10) pos(33);
-  numCallStkE      int(5)  pos(37);
+  numCallStkE      int(5) pos(37);
 end-ds;
 
 // Sender and receiver of an error event: program, module, statement
 // number and procedure name.
 dcl-ds sender_t qualified template;
   qPgmModStmt char(50) pos(3);
-  specNb char(10) pos(43);
-  offsProcNm int(10) pos(53);
-  lenProcNm int(5) pos(57);
+  specNb      char(10) pos(43);
+  offsProcNm  int(10) pos(53);
+  lenProcNm   int(5) pos(57);
 end-ds;
 
 // Statement number of a call stack entry.
@@ -149,13 +149,13 @@ dcl-proc tearDown export;
   monitor;
     runCmd('DLTUSRSPC USRSPC(QTEMP/' + USER_SPACE + ')');
   on-error;
-    // Ignore errors
+  // Ignore errors
   endmon;
 
   monitor;
     runCmd('RMVLNK OBJLNK(''' + g_xmlFile + ''')');
   on-error;
-    // Ignore errors
+  // Ignore errors
   endmon;
 
 end-proc;
@@ -730,7 +730,7 @@ dcl-proc runRupgmrmt;
     fixture   char(10) const;
     parms     int(10) const;
     logLevel  like(logLevel_t) const;
-    onFailure like(onFailure_t) const options(*nopass);
+    onFailure like(onFailure_t) options(*nopass) const;
   end-pi;
 
   dcl-pr RUPGMRMT extpgm('RUPGMRMT');
@@ -747,7 +747,7 @@ dcl-proc runRupgmrmt;
     xmlStmf   like(stmf_fl_t) const;
     xmlType   like(xmlType_t) const;
     onFailure like(onFailure_t) const;
-    logLevel  like(logLevel_t) const options(*nopass);
+    logLevel  like(logLevel_t) options(*nopass) const;
   end-pr;
 
   dcl-pr QUSPTRUS extpgm('QUSPTRUS');

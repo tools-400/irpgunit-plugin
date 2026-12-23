@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test RMTRUNSRV.
 // ==========================================================================
@@ -19,7 +19,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -80,7 +80,7 @@ end-ds;
 dcl-ds testCaseEvent_t len(46) qualified template;
   outcome          char(1);
   logLevel         char(1); // Version 7, log events only
-  reserved_0       int(5);  // 'lenEntry' up to version 6, now always 0
+  reserved_0       int(5); // 'lenEntry' up to version 6, now always 0
   offsNextEntry    int(10);
   offsAssertProcNm int(10);
   lenAssertProcNm  int(5);
@@ -97,12 +97,12 @@ dcl-ds testCaseEvent_t len(46) qualified template;
 end-ds;
 
 dcl-ds sender_t len(58) qualified template;
-  lenEntry         int(5);
-  qPgm             likeds(object_t);
-  qMod             likeds(object_t);
-  specNb           char(10);
-  offsProcNm       int(10);
-  lenProcNm        int(5);
+  lenEntry   int(5);
+  qPgm       likeds(object_t);
+  qMod       likeds(object_t);
+  specNb     char(10);
+  offsProcNm int(10);
+  lenProcNm  int(5);
 end-ds;
 
 //----------------------------------------------------------------------
@@ -176,7 +176,7 @@ dcl-proc teardown export;
   monitor;
     runCmd('DLTUSRSPC USRSPC(' + %trim(g_usrSpc.lib) + '/' + %trim(g_usrSpc.nm) + ')');
   on-error;
-    // Ignore errors
+  // Ignore errors
   endmon;
 
 end-proc;

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Dynamically Call a Procedure in a SRVPGM.
 // ==========================================================================
@@ -52,7 +52,7 @@ end-pr;
 //----------------------------------------------------------------------
 
 // Current procedure pointer.
-dcl-s callDynProc_p   pointer(*proc);
+dcl-s callDynProc_p pointer(*proc);
 
 
 //----------------------------------------------------------------------
@@ -63,7 +63,7 @@ dcl-s callDynProc_p   pointer(*proc);
 // Get activation mark. See prototype.
 //----------------------------------------------------------------------
 dcl-proc activateSrvPgm export;
-  dcl-pi *N int(10);
+  dcl-pi *n int(10);
     srvPgm likeds(object_t) value;
   end-pi;
 
@@ -106,7 +106,7 @@ end-proc;
 
 
 dcl-proc callProcByPtr export;
-  dcl-pi *N;
+  dcl-pi *n;
     procPtr pointer(*proc) const;
   end-pi;
 
@@ -119,16 +119,16 @@ end-proc;
 
 
 dcl-proc rslvProc export;
-  dcl-pi *N;
+  dcl-pi *n;
     proc    likeds(proc_t);
     actMark like(actMark_t) const;
   end-pi;
 
   // Type of export in a service program.
-  dcl-s exportType      int(10) inz(0);
+  dcl-s exportType int(10) inz(0);
 
   // One export type is PROCEDURE.
-  dcl-c TYPE_PROCEDURE const(1);
+  dcl-c TYPE_PROCEDURE 1;
 
   dcl-ds proc_tmpl likeds(qlegetexp_proc_t) inz;
   dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Memory Manager.
 // ==========================================================================
@@ -101,8 +101,8 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc MemMgr_alloc export;
   dcl-pi *n pointer;
-    i_size   int(10) const;
-    i_msg    varchar(64) options(*nopass: *omit) const;
+    i_size int(10) const;
+    i_msg  varchar(64) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s pMemory pointer;
@@ -145,7 +145,7 @@ end-proc;
 dcl-proc MemMgr_dealloc export;
   dcl-pi *n;
     io_pMemory pointer;
-    i_msg    varchar(64) options(*nopass: *omit) const;
+    i_msg      varchar(64) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s pMemory pointer;
@@ -238,7 +238,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc MemMgr_createList export;
   dcl-pi *n pointer;
-    i_msg    varchar(64) options(*nopass: *omit) const;
+    i_msg varchar(64) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s hList pointer;
@@ -331,7 +331,7 @@ dcl-proc sndPlainDbgMsg;
   end-pi;
 
 /if defined(ENABLE_DEBUG_MESSAGES)
-  snd-msg *INFO '[DEBUG] ' + i_msg %target(*caller);
+  snd-msg *info '[DEBUG] ' + i_msg %target(*caller);
 /endif
 
 end-proc;

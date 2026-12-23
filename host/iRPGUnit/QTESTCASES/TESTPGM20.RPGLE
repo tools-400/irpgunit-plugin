@@ -29,8 +29,8 @@ dcl-proc testOptionsExact;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-s actualDecLoss zoned(30:25) inz(1,1234567890123456789012345);
-  dcl-s expectedDecLoss zoned(30:25) inz(1,1234567890123456789012345);
+  dcl-s actualDecLoss zoned(30: 25) inz(1,1234567890123456789012345);
+  dcl-s expectedDecLoss zoned(30: 25) inz(1,1234567890123456789012345);
 
   assertEqual( actualDecLoss : expectedDecLoss );
 

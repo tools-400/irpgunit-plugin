@@ -1,5 +1,5 @@
-**FREE
-/if not defined (CEEAPI)
+**free
+/if not defined(CEEAPI)
 /define CEEAPI
 
 //-------------------------------------------------------------------------
@@ -7,13 +7,13 @@
 //-------------------------------------------------------------------------
 
 dcl-pr cee_getOpDescInfo extproc('CEEDOD');
-  position        int(10) const;
-  descType        int(10);
-  dataType        int(10);
-  descInfo1       int(10);
-  descInfo2       int(10);
-  length          int(10);
-  feedback        char(12) options(*omit);
+  position  int(10) const;
+  descType  int(10);
+  dataType  int(10);
+  descInfo1 int(10);
+  descInfo2 int(10);
+  length    int(10);
+  feedback  char(12) options(*omit);
 end-pr;
 
 
@@ -21,21 +21,21 @@ end-pr;
 // Date API Prototypes
 //-------------------------------------------------------------------------
 dcl-pr cee_getLilianDate extproc('CEEDAYS') opdesc;
-  charDate        char(20) const options(*varsize);
-  formatString    char(20) const options(*varsize);
-  lilianDate      int(10);
-  errorCode       char(32767) options(*varsize : *nopass);
+  charDate     char(20) options(*varsize) const;
+  formatString char(20) options(*varsize) const;
+  lilianDate   int(10);
+  errorCode    char(32767) options(*varsize: *nopass);
 end-pr;
 
 dcl-pr cee_getDateFromLilian extproc('CEEDATE') opdesc;
-  lilianDate      int(10) const;
-  formatString    char(20) const options(*varsize);
-  dateString      char(20) options(*varsize);
-  errorCode       char(32767) options(*varsize : *nopass);
+  lilianDate   int(10) const;
+  formatString char(20) options(*varsize) const;
+  dateString   char(20) options(*varsize);
+  errorCode    char(32767) options(*varsize: *nopass);
 end-pr;
 
 // CEEDYWK returns the weekday as a number between 1 and 7
-//
+
 // 1 = Sonntag    / Sunday
 // 2 = Montag     / Monday
 // 3 = Dienstag   / Tuesday
@@ -43,13 +43,13 @@ end-pr;
 // 5 = Donnerstag / Thursday
 // 6 = Freitag    / Friday
 // 7 = Samstag    / Saturday
-//
+
 // 0 = Fehler bei der Berechnung / ungltiges Datum
 
 dcl-pr cee_getDayOfWeekNumeric extproc('CEEDYWK') opdesc;
-  lilianDate      int(10) const;
-  dayOfWeek       int(10);
-  errorCode       char(32767) options(*varsize : *nopass);
+  lilianDate int(10) const;
+  dayOfWeek  int(10);
+  errorCode  char(32767) options(*varsize: *nopass);
 end-pr;
 
 
@@ -67,10 +67,10 @@ end-pr;
 //              procedure will receive the exception.
 //-------------------------------------------------------------------------
 dcl-pr cee_getStorage extproc('CEEGTST');
-  heapId          int(10) const;
-  size            int(10) const;
-  retAddr         pointer;
-  feedback        char(12) options(*omit);
+  heapId   int(10) const;
+  size     int(10) const;
+  retAddr  pointer;
+  feedback char(12) options(*omit);
 end-pr;
 
 //-------------------------------------------------------------------------
@@ -83,8 +83,8 @@ end-pr;
 //              procedure will receive the exception.
 //-------------------------------------------------------------------------
 dcl-pr cee_freeStorage extproc('CEEFRST');
-  address         pointer;
-  feedback        char(12) options(*omit);
+  address  pointer;
+  feedback char(12) options(*omit);
 end-pr;
 
 //-------------------------------------------------------------------------
@@ -98,9 +98,9 @@ end-pr;
 //              procedure will receive the exception.
 //-------------------------------------------------------------------------
 dcl-pr cee_reallocateStorage extproc('CEECZST');
-  address         pointer;
-  size            int(10) const;
-  feedback        char(12) options(*omit);
+  address  pointer;
+  size     int(10) const;
+  feedback char(12) options(*omit);
 end-pr;
 
 //-------------------------------------------------------------------------
@@ -119,11 +119,11 @@ end-pr;
 //                  procedure will receive the exception.
 //-------------------------------------------------------------------------
 dcl-pr cee_createHeap extproc('CEECRHP');
-  heapId          int(10);
-  initSize        int(10) const options(*omit);
-  increment       int(10) const options(*omit);
-  allocStrat      int(10) const options(*omit);
-  feedback        char(12) options(*omit);
+  heapId     int(10);
+  initSize   int(10) options(*omit) const;
+  increment  int(10) options(*omit) const;
+  allocStrat int(10) options(*omit) const;
+  feedback   char(12) options(*omit);
 end-pr;
 
 //-------------------------------------------------------------------------
@@ -136,8 +136,8 @@ end-pr;
 //                  procedure will receive the exception.
 //-------------------------------------------------------------------------
 dcl-pr cee_discardHeap extproc('CEEDSHP');
-  heapId          int(10);
-  feedback        char(12) options(*omit);
+  heapId   int(10);
+  feedback char(12) options(*omit);
 end-pr;
 
 /endif

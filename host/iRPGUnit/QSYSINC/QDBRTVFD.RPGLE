@@ -1,4 +1,4 @@
-**FREE
+**free
 /if not defined(QDBRTVFD)
 /define QDBRTVFD
 
@@ -84,13 +84,13 @@ dcl-ds Qdb_Qdbfh_t qualified template;
 end-ds;
 
 // Bits of Qdbfhflg
-dcl-c QDBFHFPL  x'2000'; // *on: file is a logical database file
-dcl-c QDBFHFSU  x'0800'; // *on: file is a source file (*SRC)
-dcl-c QDBFHFKY  x'0200'; // *on: file has a keyed sequence access path
-dcl-c QDBFHFLC  x'0080'; // *on: record format level identifiers are checked when the file is opened
-dcl-c QDBFKFSO  x'0040'; // *on: the file is a select/omit logical file
-dcl-c QDBFIGCD  x'0002'; // *on: file's record format(s) contains DBCS or Graphic data fields
-dcl-c QDBFIGCL  x'0001'; // *on: file's record format(s) contains DBCS or Graphic literals
+dcl-c QDBFHFPL x'2000'; // *on: file is a logical database file
+dcl-c QDBFHFSU x'0800'; // *on: file is a source file (*SRC)
+dcl-c QDBFHFKY x'0200'; // *on: file has a keyed sequence access path
+dcl-c QDBFHFLC x'0080'; // *on: record format level identifiers are checked when the file is opened
+dcl-c QDBFKFSO x'0040'; // *on: the file is a select/omit logical file
+dcl-c QDBFIGCD x'0002'; // *on: file's record format(s) contains DBCS or Graphic data fields
+dcl-c QDBFIGCL x'0001'; // *on: file's record format(s) contains DBCS or Graphic literals
 
 //  File Scope Array (Qdb_Qdbfb)
 dcl-ds Qdb_Qdbfb_t qualified template;
@@ -157,11 +157,11 @@ end-ds;
 
 //  ... Constraint Keys (Qdb_Qdbf_Keyn)
 dcl-ds Qdb_Qdbf_Keyn_t qualified template;
-  Qdbf_kslen    int(10);
-  Qdbf_nokys    int(10);
-  Qdbf_klen     int(10);
-  Revcst_7      char(52);
-  Qdbf_narray   char(3840);
+  Qdbf_kslen  int(10);
+  Qdbf_nokys  int(10);
+  Qdbf_klen   int(10);
+  Revcst_7    char(52);
+  Qdbf_narray char(3840);
 end-ds;
 
 //  ... Key Name Array (Qdb_Qdbf_Narray)
@@ -217,16 +217,16 @@ dcl-ds Qdb_Qddfmt_t qualified template;
   Qddffldnum        int(5);
   Qddf_Identity_Off int(10) pos(146);
   // Qddffldx                    char(*)   Start of field definition arra(Qdb_Qddffld)
-  Qddffldx char(256) pos(257);
+  Qddffldx          char(256) pos(257);
 end-ds;
 
 // Bits of Qddflgs
-dcl-c QDDFRVAR  x'40'; // *on: Variable length fields
-dcl-c QDDFRGPH  x'20'; // *on: Graphic fields
-dcl-c QDDFRDTT  x'0F'; // *on: Date, time, or timestamp fields
-dcl-c QDDFRNUL  x'08'; // *on: Null capable fields
-dcl-c QDDFRSID  x'04'; // *on: Common coded character set identifier flag
-dcl-c QDDFESID  x'02'; // *on: Explicit coded character set identifier flag
+dcl-c QDDFRVAR x'40'; // *on: Variable length fields
+dcl-c QDDFRGPH x'20'; // *on: Graphic fields
+dcl-c QDDFRDTT x'0F'; // *on: Date, time, or timestamp fields
+dcl-c QDDFRNUL x'08'; // *on: Null capable fields
+dcl-c QDDFRSID x'04'; // *on: Common coded character set identifier flag
+dcl-c QDDFESID x'02'; // *on: Explicit coded character set identifier flag
 
 //  Field Header (Qdb_Qddffld)
 dcl-ds Qdb_Qddffld_t qualified template;
@@ -275,7 +275,7 @@ end-ds;
 dcl-ds Qdb_Qddfedcw_t qualified template;
   Qddfecdi    char(2);
   Qddfecde    char(1) overlay(Qddfecdi);
-  Qddfecdx    char(1) overlay(Qddfecdi:2);
+  Qddfecdx    char(1) overlay(Qddfecdi: 2);
   Reserved_79 char(14);
   Qddfewd     char(64);
 end-ds;
@@ -300,10 +300,10 @@ dcl-ds Qdb_Qddfdft_t qualified template;
   Qddfdftv    char(32724);
 end-ds;
 
-dcl-c QDDFDFTA_GRAPHIC   128; // DBCS/graphic d
-dcl-c QDDFDFTA_HEX        32; // Hex default.
-dcl-c QDDFDFTA_NULL        4; // Null default.
-dcl-c QDDFDFTA_DATE_TIME   2; // Current date/t
+dcl-c QDDFDFTA_GRAPHIC 128; // DBCS/graphic d
+dcl-c QDDFDFTA_HEX 32; // Hex default.
+dcl-c QDDFDFTA_NULL 4; // Null default.
+dcl-c QDDFDFTA_DATE_TIME 2; // Current date/t
 dcl-c QDDFDFTA_DFT_KEYWORD 1; // DFT/DFTVAL spe
 
 //  Column Heading Information (Qdb_Qddfcolh)

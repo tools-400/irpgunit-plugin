@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test EXTTST.
 // ==========================================================================
@@ -45,7 +45,7 @@
 //   testCaseEvent.failure.attr_line
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -154,8 +154,8 @@ dcl-proc testJenkins1Abort export;
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
   assertEqual('testRuntimeError (TESTPGM23->TESTPGM23:6600)': testCaseEvent.failure.elementText);
 
-  // Additional validations of 'Success'
-  // not applicable
+// Additional validations of 'Success'
+// not applicable
 
 end-proc;
 
@@ -219,7 +219,7 @@ dcl-proc testJenkins2Abort export;
   dcl-ds testCase likeds(saxTestCase_t) inz(*likeds);
   dcl-ds testCaseEvent likeds(saxAbstractTestCaseEvent_t) inz(*likeds);
   dcl-s msgTxt char(256);
-  dcl-ds lines likeds(saxElementLines_t) Inz;
+  dcl-ds lines likeds(saxElementLines_t) inz;
 
   if (TestSuite_isDirty('TESTPGM23': 'QTEMP'));
     runCmd('RUCRTRPG TSTPGM(QTEMP/TESTPGM23) +
@@ -268,8 +268,8 @@ dcl-proc testJenkins2Abort export;
   assertEqual('Actual:': lines.line(7));
   assertEqual('  Gustav Gans': lines.line(8));
 
-  // Additional validations of 'Success'
-  // not applicable
+// Additional validations of 'Success'
+// not applicable
 
 end-proc;
 
@@ -284,7 +284,7 @@ dcl-proc testJenkins2Continue export;
   dcl-ds testCaseEvent likeds(saxAbstractTestCaseEvent_t) inz(*likeds);
   dcl-ds testSuite likeds(saxTestSuite_t) inz;
   dcl-s msgTxt char(256);
-  dcl-ds lines likeds(saxElementLines_t) Inz;
+  dcl-ds lines likeds(saxElementLines_t) inz;
 
   if (TestSuite_isDirty('TESTPGM23': 'QTEMP'));
     runCmd('RUCRTRPG TSTPGM(QTEMP/TESTPGM23) +
@@ -394,7 +394,7 @@ dcl-proc testVSCode1Abort export;
   assertEqual('Failure': testcase.attr_outcome);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-//  assertEqual('Failure': testCaseEvent.attr_outcome);
+  //  assertEqual('Failure': testCaseEvent.attr_outcome);
   assertEqual('assertEqual_string': testCaseEvent.failure.attr_name);
   assertEqual('Expected ''Donald Duck'', but was ''Dagobert Duck''.'
               : testCaseEvent.failure.attr_message);
@@ -419,7 +419,7 @@ dcl-proc testVSCode1Abort export;
   assertEqual('Failure': testcase.attr_outcome);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 2);
-//  assertEqual('Failure': testCaseEvent.attr_outcome);
+  //  assertEqual('Failure': testCaseEvent.attr_outcome);
   assertEqual('Expected ''Daisy Duck'', but was ''Gustav Gans''.'
               : testCaseEvent.failure.attr_message);
   assertEqual('6600': testCaseEvent.failure.attr_line);
@@ -500,7 +500,7 @@ dcl-proc testVSCode1Continue export;
   assertEqual('Failure': testcase.attr_outcome);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-//  assertEqual('Failure': testCaseEvent.attr_outcome);
+  //  assertEqual('Failure': testCaseEvent.attr_outcome);
   assertEqual('assertEqual_string': testCaseEvent.failure.attr_name);
   assertEqual('Expected ''Donald Duck'', but was ''Dagobert Duck''.'
               : testCaseEvent.failure.attr_message);
@@ -525,7 +525,7 @@ dcl-proc testVSCode1Continue export;
   assertEqual('Error': testcase.attr_outcome);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-//  assertEqual('Success': testCaseEvent.attr_outcome);
+  //  assertEqual('Success': testCaseEvent.attr_outcome);
   assertEqual('assertEqual_string': testCaseEvent.success.attr_name);
   assertEqual('6300': testCaseEvent.success.attr_line);
   assertEqual('Tick': testCaseEvent.success.expected.attr_value);
@@ -534,7 +534,7 @@ dcl-proc testVSCode1Continue export;
   assertEqual('4': testCaseEvent.success.expected.attr_originalLength);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 2);
-//  assertEqual('Failure': testCaseEvent.attr_outcome);
+  //  assertEqual('Failure': testCaseEvent.attr_outcome);
   assertEqual('assertEqual_string': testCaseEvent.failure.attr_name);
   assertEqual('Expected ''Daisy Duck'', but was ''Gustav Gans''.'
               : testCaseEvent.failure.attr_message);
@@ -549,7 +549,7 @@ dcl-proc testVSCode1Continue export;
   assertEqual('11': testCaseEvent.failure.actual.attr_originalLength);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 3);
-//  assertEqual('Error': testCaseEvent.attr_outcome);
+  //  assertEqual('Error': testCaseEvent.attr_outcome);
   assertEqual(getMsgText('CPF0006'): testCaseEvent.error.attr_message);
   assertEqual('CPF0006': testCaseEvent.error.attr_type);
 
@@ -969,7 +969,7 @@ dcl-proc validateJenkinsAbort;
   assertEqual('': testcase.attr_outcome);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-//  assertEqual('': testCaseEvent.attr_outcome);
+  //  assertEqual('': testCaseEvent.attr_outcome);
   assertEqual('': testCaseEvent.failure.attr_name);
   assertEqual('Expected ''Donald Duck'', but was ''Dagobert Duck''.'
               : testCaseEvent.failure.attr_message);
@@ -990,7 +990,7 @@ dcl-proc validateJenkinsAbort;
   assertEqual('': testcase.attr_outcome);
 
   testCaseEvent = getTestCaseEvent(testCase.events: 1);
-//  assertEqual('': testCaseEvent.attr_outcome);
+  //  assertEqual('': testCaseEvent.attr_outcome);
   assertEqual('Expected ''Daisy Duck'', but was ''Gustav Gans''.'
               : testCaseEvent.failure.attr_message);
   assertEqual('': testCaseEvent.failure.attr_line);
@@ -1319,21 +1319,21 @@ end-proc;
 
 dcl-proc run;
   dcl-pi *n extproc(*dclcase);
-    cmd             varchar(32767) const;
-    errorExpected   ind const options(*NoPass);
-    msgType         char(10) const options(*NoPass);
-    msgTxt          char(256) options(*NoPass);
+    cmd           varchar(32767) const;
+    errorExpected ind options(*nopass) const;
+    msgType       char(10) options(*nopass) const;
+    msgTxt        char(256) options(*nopass);
   end-pi;
 
 
-  if %parms >= 2 and errorExpected;
+  if (%parms >= 2 and errorExpected);
     callp(e) qcmdexc( cmd: %len(cmd) );
     assert( %error: 'Expected error missing');
   else;
     qcmdexc( cmd: %len(cmd) );
   endif;
 
-  if %parms >= 4;
+  if (%parms >= 4);
     msgTxt = rcvMsgTxt( msgType );
   endif;
 
@@ -1349,16 +1349,16 @@ dcl-proc getMsgText;
   end-pi;
 
   dcl-pr qmhrtvm extpgm('QMHRTVM');
-    msgInfo         char(65535) options(*varsize);
-    lenMsgInfo      int(10) const;
-    format          char(8) const;
-    msgId           char(7) const;
-    qMsgF           char(20) const;
-    rplData         char(1) const;
-    lenRplData      int(10) const;
-    rplSubstValues  char(10) const;
-    rtnFmtCtl       char(10) const;
-    errCode         char(8) const;
+    msgInfo        char(65535) options(*varsize);
+    lenMsgInfo     int(10) const;
+    format         char(8) const;
+    msgId          char(7) const;
+    qMsgF          char(20) const;
+    rplData        char(1) const;
+    lenRplData     int(10) const;
+    rplSubstValues char(10) const;
+    rtnFmtCtl      char(10) const;
+    errCode        char(8) const;
   end-pr;
 
   dcl-ds rtvm0100 qualified inz;
@@ -1388,7 +1388,7 @@ dcl-proc parseXml;
 
   SAX_initialize();
 
-  xml-sax %handler(SAX_CallbackHandler: testSuite) %XML(path: 'doc=file');
+  xml-sax %handler(SAX_CallbackHandler: testSuite) %xml(path: 'doc=file');
 
   return testSuite;
 
@@ -1404,8 +1404,8 @@ dcl-proc runTestPgm25;
     testProc      varchar(32) const;
     xmlType       varchar(10) const;
     errorExpected ind const;
-    xmlStmf       varchar(64) const options(*nopass);
-    onFailure     varchar(10) const options(*nopass);
+    xmlStmf       varchar(64) options(*nopass) const;
+    onFailure     varchar(10) options(*nopass) const;
   end-pi;
 
   dcl-s cmd varchar(512);

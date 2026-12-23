@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test ASSERT.
 // ==========================================================================
@@ -20,7 +20,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -127,7 +127,7 @@ dcl-proc testAssertWithFailure export;
     assert(*off: 'Failure message.'); // statement in error
     fail('assert( *off : ...) should have raised an error.');
   on-error;
-     // Success. Failure exception was seen.
+  // Success. Failure exception was seen.
   endmon;
 
   assertFailEvtLong_v2 = getAssertFailEvtLong();
@@ -287,8 +287,8 @@ dcl-proc testFail export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-s excpWasCaught   ind inz(*off);
-  dcl-s success         ind inz(*off);
+  dcl-s excpWasCaught ind inz(*off);
+  dcl-s success ind inz(*off);
 
   dcl-ds msgInfo likeds(MsgInfo_t);
 
@@ -302,11 +302,11 @@ dcl-proc testFail export;
   success = CMDRUNSRV_runProc(); // statement in error
 
   select;
-  when success;
+  when (success);
     // Success.
     msgInfo = getMonitoredMessage(*off);
     assert( msgInfo.txt = FAILURE_MESSAGE );
-  when excpWasCaught;
+  when (excpWasCaught);
     fail('The failure exception should not be caught by the monitor block');
   other;
     fail('fail() should have raised an exception');
@@ -396,7 +396,7 @@ dcl-proc testAssertCount export;
   end-pi;
 
   dcl-s assertCallCntAtBeg int(10);
-  dcl-s assertCallCnt int(10) Dim(4);
+  dcl-s assertCallCnt int(10) dim(4);
 
   // -----------------------------
   // save current assertion status
@@ -899,32 +899,32 @@ dcl-proc testAssertEqual_numeric export;
 
   dcl-ds assertFailEvtLong_v2 likeds(assertFailEvtLong_t);
 
-  dcl-s actualExact     packed(63:20) inz(*hival);
-  dcl-s expectedExact   packed(63:20) inz(*hival);
+  dcl-s actualExact packed(63: 20) inz(*hival);
+  dcl-s expectedExact packed(63: 20) inz(*hival);
 
-  dcl-s actualLess      packed(15:5) inz(*hival);
-  dcl-s expectedLess    packed(15:5) inz(*hival);
+  dcl-s actualLess packed(15: 5) inz(*hival);
+  dcl-s expectedLess packed(15: 5) inz(*hival);
 
-  dcl-s actualLike      like(assertNumeric_t) inz(*hival);
-  dcl-s expectedLike    like(assertNumeric_t) inz(*hival);
+  dcl-s actualLike like(assertNumeric_t) inz(*hival);
+  dcl-s expectedLike like(assertNumeric_t) inz(*hival);
 
-  dcl-s actualShort     int(3) inz(*hival);
-  dcl-s expectedShort   int(3) inz(*hival);
+  dcl-s actualShort int(3) inz(*hival);
+  dcl-s expectedShort int(3) inz(*hival);
 
-  dcl-s actualInt       int(5) inz(*hival);
-  dcl-s expectedInt     int(5) inz(*hival);
+  dcl-s actualInt int(5) inz(*hival);
+  dcl-s expectedInt int(5) inz(*hival);
 
-  dcl-s actualLong      int(20) inz(*hival);
-  dcl-s expectedLong    int(20) inz(*hival);
+  dcl-s actualLong int(20) inz(*hival);
+  dcl-s expectedLong int(20) inz(*hival);
 
-  dcl-s actualZoned     zoned(20) inz(*hival);
-  dcl-s expectedZoned   zoned(20) inz(*hival);
+  dcl-s actualZoned zoned(20) inz(*hival);
+  dcl-s expectedZoned zoned(20) inz(*hival);
 
-  dcl-s actualSingle    float(4) inz(*hival);
-  dcl-s expectedSingle  float(4) inz(*hival);
+  dcl-s actualSingle float(4) inz(*hival);
+  dcl-s expectedSingle float(4) inz(*hival);
 
-  dcl-s actualDouble    float(8) inz(*hival);
-  dcl-s expectedDouble  float(8) inz(*hival);
+  dcl-s actualDouble float(8) inz(*hival);
+  dcl-s expectedDouble float(8) inz(*hival);
 
   // Test compiler
   saveAssertStatus();
@@ -949,7 +949,7 @@ dcl-proc testAssertEqual_numeric export;
   //   63s25    too many positions after the comma
   //   "RNF3245: No prototype in the OVERLOAD keyword of ASSERTEQUAL matches the call."
   // See test case: ACPTSTT.testOptionsExact() and TESTPGM20
-  //
+
   // assertEqual( expectedDecLoss : actualDecLoss );
 
   // Test equality
@@ -1007,7 +1007,7 @@ dcl-proc testAssertThat export;
   end-pi;
 
   dcl-s expected varchar(128);
-  dcl-s actual   varchar(128);
+  dcl-s actual varchar(128);
 
   dcl-ds assertFailEvtLong_v2 likeds(assertFailEvtLong_t);
 
@@ -1349,15 +1349,15 @@ end-proc;
 
 dcl-proc assertThatMatcherWithMsg export;
   dcl-pi *n ind extproc(*dclcase);
-    pExpected    pointer const;
-    pActual      pointer const;
-    message      like(msgText_t) options(*nopass);
-    logExpected  like(logValue_t.value) options(*nopass);
-    logActual    like(logValue_t.value) options(*nopass);
+    pExpected   pointer const;
+    pActual     pointer const;
+    message     like(msgText_t) options(*nopass);
+    logExpected like(logValue_t.value) options(*nopass);
+    logActual   like(logValue_t.value) options(*nopass);
   end-pi;
 
   dcl-s expected varchar(128) based(pExpected);
-  dcl-s actual   varchar(128) based(pActual);
+  dcl-s actual varchar(128) based(pActual);
 
   // Set values displayed in the test log
   logExpected = expected;
@@ -1376,15 +1376,15 @@ end-proc;
 
 dcl-proc assertThatMatcherWithoutMsg export;
   dcl-pi *n ind extproc(*dclcase);
-    pExpected    pointer const;
-    pActual      pointer const;
-    message      like(msgText_t) options(*nopass);
-    logExpected  like(logValue_t.value) options(*nopass);
-    logActual    like(logValue_t.value) options(*nopass);
+    pExpected   pointer const;
+    pActual     pointer const;
+    message     like(msgText_t) options(*nopass);
+    logExpected like(logValue_t.value) options(*nopass);
+    logActual   like(logValue_t.value) options(*nopass);
   end-pi;
 
   dcl-s expected varchar(128) based(pExpected);
-  dcl-s actual   varchar(128) based(pActual);
+  dcl-s actual varchar(128) based(pActual);
 
   // Set values displayed in the test log
   logExpected = expected;
@@ -1401,8 +1401,8 @@ end-proc;
 
 dcl-proc verifyEmptyLogValue export;
   dcl-pi *n extproc(*dclcase);
-    text        varchar(10) const;
-    logValue    likeds(logValue_t) const;
+    text     varchar(10) const;
+    logValue likeds(logValue_t) const;
   end-pi;
 
   verifyLogValue(text: logValue: '': '*N': *off);

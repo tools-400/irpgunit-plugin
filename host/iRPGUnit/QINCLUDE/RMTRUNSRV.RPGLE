@@ -1,4 +1,4 @@
-**FREE
+**free
 /if defined(IRPGUNIT_RMTRUNSRV)
 /eof
 /endif
@@ -25,7 +25,7 @@
 //                          if set to *on, otherwise continues.
 ///
 dcl-pr fillUserSpace extproc('RMTRUNSRV_fillUserSpace');
-  userSpace       likeds(object_t ) const;
+  userSpace       likeds(object_t) const;
   testSuite       likeds(testSuite_t) const;
   testSuiteName   likeds(object_t) const;
   testSuiteResult likeds(testSuiteResult_t) const;

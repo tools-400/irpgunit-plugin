@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain;
+ctl-opt nomain;
 /include qinclude,H_SPEC
 /include qinclude,COPYRIGHT
 
@@ -52,9 +52,9 @@ ctl-opt NoMain;
 //----------------------------------------------------------------------
 dcl-proc assertEqual_string export;
   dcl-pi *n opdesc;
-    expected   like(assertString_t) options(*varsize) const;
-    actual     like(assertString_t) options(*varsize) const;
-    message    like(msgText_t) options(*nopass: *omit) const;
+    expected like(assertString_t) options(*varsize) const;
+    actual   like(assertString_t) options(*varsize) const;
+    message  like(msgText_t) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s msg like(msgText_t);
@@ -62,14 +62,14 @@ dcl-proc assertEqual_string export;
   dcl-s dataTypeExpected like(dataType_t);
   dcl-s dataTypeActual like(dataType_t);
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
   dcl-s len_expected int(10);
   dcl-s len_actual int(10);
   dcl-s textExpected like(String_t);
-  dcl-s textActual   like(String_t);
-  dcl-s cmpExpected  like(assertString_t);
-  dcl-s cmpActual    like(assertString_t);
+  dcl-s textActual like(String_t);
+  dcl-s cmpExpected like(assertString_t);
+  dcl-s cmpActual like(assertString_t);
 
   // --- Ugly hack for figurative constants *on/*off ---
   //     See:
@@ -118,7 +118,7 @@ dcl-proc assertEqual_string export;
     cmpActual = actual;
   endif;
 
-  if (%parms() >= %parmnum(message) and %addr(message) <> *NULL and
+  if (%parms() >= %parmnum(message) and %addr(message) <> *null and
       %trim(message) <> '');
     msg = %trim(message) + ': ';
   endif;
@@ -145,9 +145,9 @@ end-proc;
 //    actual     int(20) const;
 //    message    like(msgText_t) options(*nopass: *omit) const;
 //  end-pi;
-//
+
 //  dcl-s msg like(msgText_t);
-//
+
 //  if (%parms() >= %parmnum(message) and %addr(message) <> *NULL);
 //    msg = message;
 //  else;
@@ -155,10 +155,10 @@ end-proc;
 //        + 'Expected ' + addQuotes(%char(expected)) + ','
 //        + ' but was ' + addQuotes(%char(actual  )) + '.';
 //  endif;
-//
+
 //  doAssert(expected = actual: msg
 //           : ONE_CALL_STK_LVL_ABOVE: %proc());
-//
+
 //end-proc;
 
 //----------------------------------------------------------------------
@@ -166,16 +166,16 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc assertEqual_numeric export;
   dcl-pi *n opdesc;
-    expected   zoned(63: 20) options(*exact) const;
-    actual     zoned(63: 20) options(*exact) const;
-    message    like(msgText_t) options(*nopass: *omit) const;
+    expected zoned(63: 20) options(*exact) const;
+    actual   zoned(63: 20) options(*exact) const;
+    message  like(msgText_t) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s msg like(msgText_t);
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
-  if (%parms() >= %parmnum(message) and %addr(message) <> *NULL and
+  if (%parms() >= %parmnum(message) and %addr(message) <> *null and
       %trim(message) <> '');
     msg = %trim(message) + ': ';
   endif;
@@ -196,16 +196,16 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc assertEqual_float export;
   dcl-pi *n opdesc;
-    expected   float(8) options(*exact) const;
-    actual     float(8) options(*exact) const;
-    message    like(msgText_t) options(*nopass: *omit) const;
+    expected float(8) options(*exact) const;
+    actual   float(8) options(*exact) const;
+    message  like(msgText_t) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s msg like(msgText_t);
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
-  if (%parms() >= %parmnum(message) and %addr(message) <> *NULL and
+  if (%parms() >= %parmnum(message) and %addr(message) <> *null and
       %trim(message) <> '');
     msg = %trim(message) + ': ';
   endif;
@@ -226,16 +226,16 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc assertEqual_date export;
   dcl-pi *n opdesc;
-    expected   date const;
-    actual     date const;
-    message    like(msgText_t) options(*nopass: *omit) const;
+    expected date const;
+    actual   date const;
+    message  like(msgText_t) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s msg like(msgText_t);
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
-  if (%parms() >= %parmnum(message) and %addr(message) <> *NULL and
+  if (%parms() >= %parmnum(message) and %addr(message) <> *null and
       %trim(message) <> '');
     msg = %trim(message) + ': ';
   endif;
@@ -256,16 +256,16 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc assertEqual_time export;
   dcl-pi *n opdesc;
-    expected   time const;
-    actual     time const;
-    message    like(msgText_t) options(*nopass: *omit) const;
+    expected time const;
+    actual   time const;
+    message  like(msgText_t) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s msg like(msgText_t);
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
-  if (%parms() >= %parmnum(message) and %addr(message) <> *NULL and
+  if (%parms() >= %parmnum(message) and %addr(message) <> *null and
       %trim(message) <> '');
     msg = %trim(message) + ': ';
   endif;
@@ -286,16 +286,16 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc assertEqual_timestamp export;
   dcl-pi *n opdesc;
-    expected   timestamp(12) const;
-    actual     timestamp(12) const;
-    message    like(msgText_t) options(*nopass: *omit) const;
+    expected timestamp(12) const;
+    actual   timestamp(12) const;
+    message  like(msgText_t) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s msg like(msgText_t);
   dcl-ds logExpected likeds(logValue_t) inz;
-  dcl-ds logActual   likeds(logValue_t) inz;
+  dcl-ds logActual likeds(logValue_t) inz;
 
-  if (%parms() >= %parmnum(message) and %addr(message) <> *NULL and
+  if (%parms() >= %parmnum(message) and %addr(message) <> *null and
       %trim(message) <> '');
     msg = %trim(message) + ': ';
   endif;
@@ -320,9 +320,9 @@ end-proc;
 //    actual     ind options(*exact) const;
 //    message    like(msgText_t) options(*nopass: *omit) const;
 //  end-pi;
-//
+
 //  dcl-s msg like(msgText_t);
-//
+
 //  if (%parms() >= %parmnum(message) and %addr(message) <> *NULL);
 //    msg = message;
 //  else;
@@ -330,10 +330,10 @@ end-proc;
 //        + 'Expected ' + addQuotes(%char(expected)) + ','
 //        + ' but was ' + addQuotes(%char(actual)) + '.';
 //  endif;
-//
+
 //  doAssert(expected = actual: msg
 //           : ONE_CALL_STK_LVL_ABOVE: %proc());
-//
+
 //end-proc;
 
 //----------------------------------------------------------------------
@@ -341,19 +341,19 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc assertThat export;
   dcl-pi *n opdesc;
-    pExpected  pointer const;
-    pActual    pointer const;
-    matcher    pointer(*proc) const;
-    message    like(msgText_t) options(*nopass: *omit) const;
+    pExpected pointer const;
+    pActual   pointer const;
+    matcher   pointer(*proc) const;
+    message   like(msgText_t) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s pMatcherCallback pointer(*proc);
   dcl-pr matcherCallback ind extproc(pMatcherCallback);
-    pExpected    pointer const;
-    pActual      pointer const;
-    message      like(msgText_t);
-    logExpected  like(logValue_t.value);
-    logActual    like(logValue_t.value);
+    pExpected   pointer const;
+    pActual     pointer const;
+    message     like(msgText_t);
+    logExpected like(logValue_t.value);
+    logActual   like(logValue_t.value);
   end-pr;
 
   dcl-s logExpectedValue like(logValue_t.value);
@@ -371,7 +371,7 @@ dcl-proc assertThat export;
   if (matcherMessage <> '');
     msg = matcherMessage;
   else;
-    if (%parms() >= %parmnum(message) and %addr(message) <> *NULL);
+    if (%parms() >= %parmnum(message) and %addr(message) <> *null);
       msg = message;
     else;
       msg = NO_MSG_TEXT;

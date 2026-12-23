@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Job Log Reader.
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain;
+ctl-opt nomain;
 /include qinclude,H_SPEC
 
 //----------------------------------------------------------------------
@@ -39,7 +39,7 @@ ctl-opt NoMain;
 //----------------------------------------------------------------------
 
 dcl-ds hMsgInfo_t qualified template;
-  pMsgInfo    pointer;
+  pMsgInfo pointer;
 end-ds;
 
 dcl-c FIELD_SIZE 4;
@@ -54,7 +54,7 @@ dcl-pr hasField ind extproc(*dclcase);
 end-pr;
 
 dcl-pr prepareRead ind extproc(*dclcase);
-  io_hReader  likeds(hJobLogReader_t);
+  io_hReader likeds(hJobLogReader_t);
 end-pr;
 
 dcl-pr setMsgQName ind extproc(*dclcase);
@@ -76,8 +76,8 @@ end-pr;
 //----------------------------------------------------------------------
 dcl-proc JobLogReader_init export;
   dcl-pi *n likeds(hJobLogReader_t);
-    i_direction  varchar(10) const;
-    i_msgQ       varchar(10) const options(*nopass);
+    i_direction varchar(10) const;
+    i_msgQ      varchar(10) options(*nopass) const;
   end-pi;
 
   dcl-s msgQ like(i_msgQ);
@@ -124,12 +124,12 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc JobLogReader_addField export;
   dcl-pi *n int(10);
-    io_hReader    likeds(hJobLogReader_t);
-    i_fieldId     int(10) const;
+    io_hReader likeds(hJobLogReader_t);
+    i_fieldId  int(10) const;
   end-pi;
 
   dcl-ds hReader likeds(hJobLogReader_t) based(pHReader);
-  dcl-s  fieldID int(10) based(pFieldID);
+  dcl-s fieldID int(10) based(pFieldID);
 
   pHReader = %addr(io_hReader);
 
@@ -177,9 +177,9 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc JobLogReader_read export;
   dcl-pi *n ind;
-    io_hReader   likeds(hJobLogReader_t);
-    i_callback   pointer(*proc) const;
-    i_pUserData  pointer options(*nopass) const;
+    io_hReader  likeds(hJobLogReader_t);
+    i_callback  pointer(*proc) const;
+    i_pUserData pointer options(*nopass) const;
   end-pi;
 
   dcl-s pUserData like(i_pUserData);
@@ -188,11 +188,11 @@ dcl-proc JobLogReader_read export;
 
   dcl-s pCallback pointer(*proc);
   dcl-pr callback ind extproc(pCallback);
-    i_hMsgInfo    pointer      const;
-    i_pUserData   pointer      const;
-    i_msgId       char(7)      const;
+    i_hMsgInfo    pointer const;
+    i_pUserData   pointer const;
+    i_msgId       char(7) const;
     i_msgText     varchar(132) const;
-    i_msgSentTime timestamp    const;
+    i_msgSentTime timestamp const;
   end-pr;
 
   dcl-s oljl0100_buffer char(8192);
@@ -232,7 +232,7 @@ dcl-proc JobLogReader_read export;
 
   pCallback = i_callback;
 
-  dow 1=1;
+  dow (1=1);
     if (hReader.currMsgCnt > listInfo.totalRcdCnt);
       leave;
     endif;
@@ -270,25 +270,25 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc JobLogReader_getMsg export;
   dcl-pi *n ind;
-    i_msgKey     char(4) const;
-    i_callback   pointer(*proc) const;
-    i_pUserData  pointer options(*nopass) const;
-    i_fieldId01  int(10) options(*nopass) const;
-    i_fieldId02  int(10) options(*nopass) const;
-    i_fieldId03  int(10) options(*nopass) const;
-    i_fieldId04  int(10) options(*nopass) const;
-    i_fieldId05  int(10) options(*nopass) const;
-    i_fieldId06  int(10) options(*nopass) const;
-    i_fieldId07  int(10) options(*nopass) const;
-    i_fieldId08  int(10) options(*nopass) const;
-    i_fieldId09  int(10) options(*nopass) const;
-    i_fieldId10  int(10) options(*nopass) const;
-    i_fieldId11  int(10) options(*nopass) const;
-    i_fieldId12  int(10) options(*nopass) const;
-    i_fieldId13  int(10) options(*nopass) const;
-    i_fieldId14  int(10) options(*nopass) const;
-    i_fieldId15  int(10) options(*nopass) const;
-    i_fieldId16  int(10) options(*nopass) const;
+    i_msgKey    char(4) const;
+    i_callback  pointer(*proc) const;
+    i_pUserData pointer options(*nopass) const;
+    i_fieldId01 int(10) options(*nopass) const;
+    i_fieldId02 int(10) options(*nopass) const;
+    i_fieldId03 int(10) options(*nopass) const;
+    i_fieldId04 int(10) options(*nopass) const;
+    i_fieldId05 int(10) options(*nopass) const;
+    i_fieldId06 int(10) options(*nopass) const;
+    i_fieldId07 int(10) options(*nopass) const;
+    i_fieldId08 int(10) options(*nopass) const;
+    i_fieldId09 int(10) options(*nopass) const;
+    i_fieldId10 int(10) options(*nopass) const;
+    i_fieldId11 int(10) options(*nopass) const;
+    i_fieldId12 int(10) options(*nopass) const;
+    i_fieldId13 int(10) options(*nopass) const;
+    i_fieldId14 int(10) options(*nopass) const;
+    i_fieldId15 int(10) options(*nopass) const;
+    i_fieldId16 int(10) options(*nopass) const;
   end-pi;
 
   dcl-ds hReader likeds(hJobLogReader_t);
@@ -371,7 +371,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc JobLogReader_getMsgInfo export;
   dcl-pi *n likeds(jl_rd_msgInfo_t);
-    i_hMsgInfo   pointer const;
+    i_hMsgInfo pointer const;
   end-pi;
 
   dcl-ds msgInfoRtn likeds(jl_rd_msgInfo_t);
@@ -456,9 +456,9 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc JobLogReader_getCharValue export;
   dcl-pi *n varchar(3000);
-    i_hMsgInfo   pointer const;
-    i_fieldId    int(10) const;
-    i_dftValue   varchar(256) options(*nopass) const;
+    i_hMsgInfo pointer const;
+    i_fieldId  int(10) const;
+    i_dftValue varchar(256) options(*nopass) const;
   end-pi;
 
   dcl-s value varchar(3000);
@@ -524,7 +524,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc prepareRead;
   dcl-pi *n ind;
-    io_hReader  likeds(hJobLogReader_t);
+    io_hReader likeds(hJobLogReader_t);
   end-pi;
 
   dcl-ds hReader likeds(hJobLogReader_t) based(pHReader);

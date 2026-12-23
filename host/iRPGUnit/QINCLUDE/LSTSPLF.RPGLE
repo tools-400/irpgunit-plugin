@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - List Spooled Files.
 // ==========================================================================
@@ -15,36 +15,36 @@
 // Handle of a spooled file lister. Its fields are used by module
 // LSTSPLF only.
 dcl-ds hSplfLister_t qualified template;
-  qJob            likeds(Job_t);
-  splfNm          char(10);
-  currSplFCnt     int(10);
-  sizeFilterInfo  int(10);
-  sortInfo        likeds(sortInfo_t);
-  data            char(1024);
-  filterInfo      likeds(OSPF0200_t) overlay(data);
+  qJob           likeds(Job_t);
+  splfNm         char(10);
+  currSplFCnt    int(10);
+  sizeFilterInfo int(10);
+  sortInfo       likeds(sortInfo_t);
+  data           char(1024);
+  filterInfo     likeds(OSPF0200_t) overlay(data);
 end-ds;
 
 dcl-pr sl_ls_callback ind;
-  i_hSplf       pointer       const;
-  i_pUserData   pointer       const;
-  i_splfNm      char(10)      const;
-  i_qJob        likeds(Job_t) const;
-  i_splFNbr     int(10)       const;
-  i_fileStatus  char(10)      const;
+  i_hSplf      pointer const;
+  i_pUserData  pointer const;
+  i_splfNm     char(10) const;
+  i_qJob       likeds(Job_t) const;
+  i_splFNbr    int(10) const;
+  i_fileStatus char(10) const;
 end-pr;
 
-dcl-c SL_STS_CLOSED     '*CLOSED';
-dcl-c SL_STS_DEFERRED   '*DEFERRED';
-dcl-c SL_STS_SENDING    '*SENDING';
-dcl-c SL_STS_FINISHED   '*FINISHED';
-dcl-c SL_STS_HELD       '*HELD';
-dcl-c SL_STS_MESSAGE    '*MESSAGE';
-dcl-c SL_STS_OPEN       '*OPEN';
-dcl-c SL_STS_PENDING    '*PENDING';
-dcl-c SL_STS_PRINTER    '*PRINTER';
-dcl-c SL_STS_READY      '*READY';
-dcl-c SL_STS_SAVED      '*SAVED';
-dcl-c SL_STS_WRITING    '*WRITING';
+dcl-c SL_STS_CLOSED '*CLOSED';
+dcl-c SL_STS_DEFERRED '*DEFERRED';
+dcl-c SL_STS_SENDING '*SENDING';
+dcl-c SL_STS_FINISHED '*FINISHED';
+dcl-c SL_STS_HELD '*HELD';
+dcl-c SL_STS_MESSAGE '*MESSAGE';
+dcl-c SL_STS_OPEN '*OPEN';
+dcl-c SL_STS_PENDING '*PENDING';
+dcl-c SL_STS_PRINTER '*PRINTER';
+dcl-c SL_STS_READY '*READY';
+dcl-c SL_STS_SAVED '*SAVED';
+dcl-c SL_STS_WRITING '*WRITING';
 
 ///
 // Initialize Spooled File Lister
@@ -61,8 +61,8 @@ dcl-c SL_STS_WRITING    '*WRITING';
 ///
 dcl-pr SplFLister_init likeds(hSplfLister_t) extproc('LSTSPLF_SplFLister_init');
   i_qJob   likeds(Job_t) options(*nopass) const;
-  i_splfNm char(10)      options(*nopass) const;
-  i_usrDta char(10)      options(*nopass) const;
+  i_splfNm char(10) options(*nopass) const;
+  i_usrDta char(10) options(*nopass) const;
 end-pr;
 
 ///

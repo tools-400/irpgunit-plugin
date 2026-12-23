@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Program message handling.
 // ==========================================================================
@@ -43,11 +43,11 @@ ctl-opt nomain;
 //----------------------------------------------------------------------
 
 dcl-pr jobLogCallback ind extproc('jobLogCallback');
-  i_hmsginfo      pointer const;
-  i_puserdata     pointer const;
-  i_msgid         char(7) const;
-  i_msgtext       varchar(132) const;
-  i_msgsenttime   timestamp const;
+  i_hmsginfo    pointer const;
+  i_puserdata   pointer const;
+  i_msgid       char(7) const;
+  i_msgtext     varchar(132) const;
+  i_msgsenttime timestamp const;
 end-pr;
 
 //----------------------------------------------------------------------
@@ -55,8 +55,8 @@ end-pr;
 //----------------------------------------------------------------------
 
 dcl-ds g_status qualified;
-  lastStsMsg   like(msgText_t) inz;
-  prevStsMsg   like(msgText_t) inz;
+  lastStsMsg like(msgText_t) inz;
+  prevStsMsg like(msgText_t) inz;
 end-ds;
 
 
@@ -68,7 +68,7 @@ end-ds;
 // Receives the message data of an escape program message.
 //----------------------------------------------------------------------
 dcl-proc rcvExcpMsgInfo export;
-  dcl-pi *N likeds(msg_t);
+  dcl-pi *n likeds(msg_t);
   end-pi;
 
   dcl-ds msg likeds(msg_t);
@@ -84,8 +84,8 @@ end-proc;
 // Receives the message data of a program message.
 //----------------------------------------------------------------------
 dcl-proc rcvMsgData export;
-  dcl-pi *N char(256);
-    msgType   char(10) const;
+  dcl-pi *n char(256);
+    msgType char(10) const;
   end-pi;
 
   dcl-ds msg likeds(msg_t);
@@ -101,8 +101,8 @@ end-proc;
 // Receives the message text of a program message.
 //----------------------------------------------------------------------
 dcl-proc rcvMsgTxt export;
-  dcl-pi *N like(msgText_t);
-    msgType   char(10) const;
+  dcl-pi *n like(msgText_t);
+    msgType char(10) const;
   end-pi;
 
   dcl-ds msg likeds(msg_t);
@@ -118,13 +118,13 @@ end-proc;
 // Receives a program message.
 //----------------------------------------------------------------------
 dcl-proc rcvPgmMsg export;
-  dcl-pi *N likeds(msg_t);
-    msgType      char(10) const;
-    callStkCnt   int(10) const options(*nopass);
+  dcl-pi *n likeds(msg_t);
+    msgType    char(10) const;
+    callStkCnt int(10) options(*nopass) const;
   end-pi;
 
   // Safe value for the NoPass parameter callStkCnt.
-  dcl-s safeCallStkCnt  like(callStkCnt);
+  dcl-s safeCallStkCnt like(callStkCnt);
 
   // Buffer for message info.
   dcl-s rawMsgBuf char(32767);
@@ -142,7 +142,7 @@ dcl-proc rcvPgmMsg export;
   dcl-ds msg likeds(msg_t);
   dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);
 
-  if %parms() > 1;
+  if (%parms() > 1);
     safeCallStkCnt = callStkCnt;
   else;
     safeCallStkCnt = 0;
@@ -214,12 +214,12 @@ dcl-proc rcvPgmMsg export;
 end-proc;
 
 dcl-proc jobLogCallback;
-  dcl-pi *N ind;
-    i_hmsginfo      pointer const;
-    i_puserdata     pointer const;
-    i_msgid         char(7) const;
-    i_msgtext       varchar(132) const;
-    i_msgsenttime   timestamp const;
+  dcl-pi *n ind;
+    i_hmsginfo    pointer const;
+    i_puserdata   pointer const;
+    i_msgid       char(7) const;
+    i_msgtext     varchar(132) const;
+    i_msgsenttime timestamp const;
   end-pi;
 
   dcl-ds msg likeds(msg_t) based(i_puserdata);
@@ -248,9 +248,9 @@ end-proc;
 // Send an validation error message. Used by validity checker programs.
 //----------------------------------------------------------------------
 dcl-proc sndVldChkMsg export;
-  dcl-pi *N;
-    msg          like(msgText_t) const;
-    callStkCnt   int(10) const;
+  dcl-pi *n;
+    msg        like(msgText_t) const;
+    callStkCnt int(10) const;
   end-pi;
 
   dcl-s lenMsg int(10);
@@ -289,8 +289,8 @@ end-proc;
 // Send a completion message. See prototype.
 //----------------------------------------------------------------------
 dcl-proc sndCompMsg export;
-  dcl-pi *N;
-    msg   like(msgText_t) const;
+  dcl-pi *n;
+    msg like(msgText_t) const;
   end-pi;
 
   dcl-s lenMsg int(10);
@@ -317,10 +317,10 @@ end-proc;
 // Send an escape message. See prototype.
 //----------------------------------------------------------------------
 dcl-proc sndEscapeMsg export;
-  dcl-pi *N;
-    msg          like(msgText_t) const;
-    callStkCnt   int(10) const;
-    o_msgKey     char(4) options(*nopass);
+  dcl-pi *n;
+    msg        like(msgText_t) const;
+    callStkCnt int(10) const;
+    o_msgKey   char(4) options(*nopass);
   end-pi;
 
   dcl-s lenMsg int(10);
@@ -356,10 +356,10 @@ end-proc;
 // Send an escape message to a procedure. See prototype.
 //----------------------------------------------------------------------
 dcl-proc sndEscapeMsgToProcedure export;
-  dcl-pi *N;
-    msg         like(msgText_t) const;
-    procedure   varchar(256) const  options(*omit);
-    o_msgKey    char(4) options(*nopass);
+  dcl-pi *n;
+    msg       like(msgText_t) const;
+    procedure varchar(256) options(*omit) const;
+    o_msgKey  char(4) options(*nopass);
   end-pi;
 
   dcl-s lenMsg int(10);
@@ -398,8 +398,8 @@ end-proc;
 // Send an escape message to the caller. See prototype.
 //----------------------------------------------------------------------
 dcl-proc sndEscapeMsgToCaller export;
-  dcl-pi *N;
-    msg   like(msgText_t) const;
+  dcl-pi *n;
+    msg like(msgText_t) const;
   end-pi;
 
   sndEscapeMsg( msg : two_call_stk_lvl_above );
@@ -411,7 +411,7 @@ end-proc;
 // Send an escape message above control boundary. See prototype.
 //----------------------------------------------------------------------
 dcl-proc sndEscapeMsgAboveCtlBdy export;
-  dcl-pi *N;
+  dcl-pi *n;
     msg like(msgText_t) const;
   end-pi;
 
@@ -439,7 +439,7 @@ end-proc;
 // Send an information message to the caller. See prototype.
 //----------------------------------------------------------------------
 dcl-proc sndInfoMsg export;
-  dcl-pi *N;
+  dcl-pi *n;
     msg like(msgText_t) const;
   end-pi;
 
@@ -467,8 +467,8 @@ end-proc;
 // Send a status message.
 //----------------------------------------------------------------------
 dcl-proc sndStsMsg export;
-  dcl-pi *N;
-    msg   like(msgText_t) const;
+  dcl-pi *n;
+    msg like(msgText_t) const;
   end-pi;
 
   dcl-s lenMsg int(10);
@@ -478,7 +478,7 @@ dcl-proc sndStsMsg export;
   g_status.prevStsMsg = g_status.lastStsMsg;
   g_status.lastStsMsg = msg;
 
-  lenMsg = %len(%trimR(msg));
+  lenMsg = %len(%trimr(msg));
 
   // CPDA0FF with severity 40.
   qmhsndpm( 'CPDA0FF' :
@@ -498,7 +498,7 @@ end-proc;
 // Restores the previous status message.
 //----------------------------------------------------------------------
 dcl-proc rstStsMsg export;
-  dcl-pi *N;
+  dcl-pi *n;
   end-pi;
 
   dcl-s msg like(msgText_t);
@@ -517,7 +517,7 @@ end-proc;
 // Forgets the status messages sent so far. See prototype.
 //----------------------------------------------------------------------
 dcl-proc clrStsMsgHistory export;
-  dcl-pi *N;
+  dcl-pi *n;
   end-pi;
 
   clear g_status;
@@ -529,14 +529,14 @@ end-proc;
 // Retrieves the message key of the latest message in the job log.
 //----------------------------------------------------------------------
 dcl-proc getHighestMsgKey export;
-  dcl-pi *N char(4);
+  dcl-pi *n char(4);
   end-pi;
 
   dcl-s msg varchar(128) inz('getHighestMsgKey');
   dcl-s msgKey char(4);
   dcl-ds rawmsgbuf qualified;
-    bytRet   int(10);
-    bytAvl   int(10);
+    bytRet int(10);
+    bytAvl int(10);
   end-ds;
   dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);
 
@@ -571,18 +571,18 @@ end-proc;
 // Retrieves the latest escape message between 'highMsgKey' and NOW.
 //----------------------------------------------------------------------
 dcl-proc getLatestEscMsg export;
-  dcl-pi *N likeds(msg_t);
-    lowMsgKey   char(4) value;
-    doRmvM#sg   ind value;
+  dcl-pi *n likeds(msg_t);
+    lowMsgKey char(4) value;
+    doRmvM#sg ind value;
   end-pi;
 
   dcl-ds msg likeds(msg_t);
 
   // The message reference key.
-  dcl-s lowKey          int(10) based(pLowKey);
+  dcl-s lowKey int(10) based(pLowKey);
 
   dcl-ds highMsgKey qualified inz;
-    intValue   int(10);
+    intValue int(10);
   end-ds;
 
   // Big enough for replacement data, message, message help and sender
@@ -696,19 +696,19 @@ dcl-proc caller export;
   end-pi;
 
   //  Return value
-  dcl-s procedure       varchar(256) inz;
+  dcl-s procedure varchar(256) inz;
 
   //  Fields for optional parameters
-  dcl-s module  like(o_module  ) inz;
-  dcl-s program like(o_program ) inz;
-  dcl-s stmtID  like(o_stmtID  ) inz;
-  dcl-s offset  like(i_offset  ) inz(0);
+  dcl-s module like(o_module) inz;
+  dcl-s program like(o_program) inz;
+  dcl-s stmtID like(o_stmtID) inz;
+  dcl-s offset like(i_offset) inz(0);
 
   //  Local constants
-  dcl-c cTEXT_MSG const('Who is before me?');
+  dcl-c cTEXT_MSG 'Who is before me?';
 
   //  Helper fields QMHSNDPM/QMHRCVPM
-  dcl-ds qMsgF likeds(object_t)  inz;
+  dcl-ds qMsgF likeds(object_t) inz;
   dcl-s msgKey char(4) inz;
   dcl-ds errCode likeds(errorCode_t) inz;
   dcl-ds callStkEQ qualified;
@@ -723,7 +723,7 @@ dcl-proc caller export;
 
   // Get optional input parameters ...
   // .. i_offset
-  if (%parms() >= %parmnum(i_offset) and %addr(i_offset) <> *NULL);
+  if (%parms() >= %parmnum(i_offset) and %addr(i_offset) <> *null);
     offset = i_offset;
   endif;
 
@@ -761,7 +761,7 @@ dcl-proc caller export;
                         + rcvm0300.rplDataLenR
                         + rcvm0300.msgLenR
                         + rcvm0300.msgHlpLenR;
-    procedure = %trimR(sndInf.rcvProcNm);
+    procedure = %trimr(sndInf.rcvProcNm);
     module = sndInf.rcvModNm;
     program = sndInf.rcvPgmNm;
     stmtID = sndInf.rcvPgmSttNb(1);

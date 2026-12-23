@@ -1,5 +1,5 @@
-**FREE
-/if not defined (IRPGUNIT_PGMMSG)
+**free
+/if not defined(IRPGUNIT_PGMMSG)
 /define IRPGUNIT_PGMMSG
 
 ///
@@ -279,7 +279,7 @@ end-pr;
 ///
 // Send message to current call stack entry.
 ///
-dcl-c THIS_CALL_STK_LVL      0;
+dcl-c THIS_CALL_STK_LVL 0;
 
 ///
 // Send message to previous call stack entry.

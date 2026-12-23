@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test LIBL.
 // ==========================================================================
@@ -19,7 +19,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -31,12 +31,12 @@ ctl-opt NoMain Option(*SrcStmt);
 /copy qinclude,TYPES_H
 
 dcl-pr LIBLC extproc('LIBLC');
-  curLib    char(10);
-  usrLibl   char(2750);
+  curLib  char(10);
+  usrLibl char(2750);
 end-pr;
 
 dcl-pr system int(10) extproc('system');
-  i_clCommand   pointer value options(*string);
+  i_clCommand pointer options(*string) value;
 end-pr;
 
 dcl-s EXCP_MSGID char(7) import('_EXCP_MSGID');
@@ -119,8 +119,8 @@ dcl-proc testGetLibl export;
   endfor;
 
   for i = liblData.libL.numE + 1 to MAX_NUM_LIB;
-     assert(liblData.libL.lib(i) = '':
-       'Library list entry ' + %char(i) + ' should be empty');
+    assert(liblData.libL.lib(i) = '':
+      'Library list entry ' + %char(i) + ' should be empty');
   endfor;
 
   assert(liblData.curLib = expected.curLib:

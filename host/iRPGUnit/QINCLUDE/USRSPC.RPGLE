@@ -1,5 +1,5 @@
-**FREE
-/if not defined (IRPGUNIT_USRSPC)
+**free
+/if not defined(IRPGUNIT_USRSPC)
 /define IRPGUNIT_USRSPC
 // ==========================================================================
 //  iRPGUnit - User Space Utilities.

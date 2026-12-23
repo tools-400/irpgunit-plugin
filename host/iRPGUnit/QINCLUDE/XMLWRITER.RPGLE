@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - XML File Writer.
 // ==========================================================================
@@ -175,7 +175,7 @@ end-pr;
 // Produces an empty XML element.
 ///
 dcl-pr emptyXmlElement like(xmlName_t) extproc('XMLWRITER_emptyXmlElement');
-  name   like(xmlName_t) value;
+  name like(xmlName_t) value;
 end-pr;
 
 ///

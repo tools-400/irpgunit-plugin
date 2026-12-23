@@ -1,4 +1,4 @@
-**FREE
+**free
 // ===================================================================
 //  iRPGUnit - Create iRPGUnit Meta Data.
 // ===================================================================
@@ -20,21 +20,20 @@
 // >>END-PRE-COMPILER<<
 // ===================================================================
 /include qinclude,H_SPEC
-ctl-opt DFTACTGRP(*NO) ACTGRP(*NEW);
+ctl-opt dftactgrp(*no) actgrp(*new);
 /define COPYRIGHT_DSPEC
 /include qinclude,COPYRIGHT
 // ===================================================================
 dcl-f QAFDMBRL usropn extfile(g_outfile);
 
-dcl-f QBUILD usage(*update:*delete:*output)
-      usropn rename(QBUILD: FQBUILD) extfile(g_srcfile)
-      extmbr(g_srcmbr  );
+dcl-f QBUILD usage(*update: *delete: *output) usropn rename(QBUILD: FQBUILD) extfile(g_srcfile)
+  extmbr(g_srcmbr);
 
-dcl-s g_outfile       varchar(20) inz('QTEMP/#CRTMBRD');
-dcl-s g_srcfile       varchar(20) inz;
-dcl-s g_srcmbr        varchar(10) inz('A_METADATA');
-//
-dcl-s g_copybooks     varchar(20) inz;
+dcl-s g_outfile varchar(20) inz('QTEMP/#CRTMBRD');
+dcl-s g_srcfile varchar(20) inz;
+dcl-s g_srcmbr varchar(10) inz('A_METADATA');
+
+dcl-s g_copybooks varchar(20) inz;
 
 // ------------------------------------
 //  External Prototypes
@@ -42,9 +41,9 @@ dcl-s g_copybooks     varchar(20) inz;
 
 //  ... Execute Command (QCMDEXC) API
 dcl-pr QCMDEXC extpgm('QCMDEXC');
-  i_cmd           char(32702) const  options(*varsize);
-  i_length        packed(15:5) const;
-  i_IGCprcCtrl    char(3) const  options(*nopass);
+  i_cmd        char(32702) options(*varsize) const;
+  i_length     packed(15: 5) const;
+  i_IGCprcCtrl char(3) options(*nopass) const;
 end-pr;
 
 dcl-c QCMDEXC_IGC 'IGC';
@@ -57,45 +56,45 @@ dcl-c LEFT_MARGIN 13;
 dcl-c LEFT_INDENT 26;
 dcl-c TARGET_LIB '&TARGETLIB';
 
-dcl-s g_header        char(80) dim(21) ctdata;
+dcl-s g_header char(80) dim(21) ctdata;
 
 // ------------------------------------
 //  Prototypes
 // ------------------------------------
 dcl-pr PGM_ENTRY_POINT extpgm('#CRTMBRD');
-  gi_lib          char(10) const  options(*nopass);
-  go_release      char(20) options(*nopass);
+  gi_lib     char(10) options(*nopass) const;
+  go_release char(20) options(*nopass);
 end-pr;
 
 dcl-pr main extproc('main');
-  i_lib           varchar(10) const;
-  o_release       char(20);
+  i_lib     varchar(10) const;
+  o_release char(20);
 end-pr;
 
 //  Executes the DSPFD command for a given file and library.
 dcl-pr File_exportMemberList extproc('File_exportMemberList');
-  i_lib           varchar(10) const;
-  i_file          varchar(10) const;
+  i_lib  varchar(10) const;
+  i_file varchar(10) const;
 end-pr;
 
 //  Appends a record to QBUILD.
 dcl-pr SrcMbr_write extproc('SrcMbr_write');
-  i_text          varchar(100) const   options(*varsize);
-  i_spaces        int(10) const;
+  i_text   varchar(100) options(*varsize) const;
+  i_spaces int(10) const;
 end-pr;
 
 //  Appends command CHGPFM to the output source member.
 dcl-pr SrcMbr_appendCmdChgPfm extproc('SrcMbr_appendCmdChgPfm');
-  i_file          char(10) const;
-  i_lib           char(10) const;
-  i_mbr           char(10) const;
-  i_type          char(10) const;
-  i_text          char(50) const;
+  i_file char(10) const;
+  i_lib  char(10) const;
+  i_mbr  char(10) const;
+  i_type char(10) const;
+  i_text char(50) const;
 end-pr;
 
 //  Appends command MONMSG to the output source member.
 dcl-pr SrcMbr_appendCmdMonMsg extproc('SrcMbr_appendCmdMonMsg');
-  i_msgId         char(7) const;
+  i_msgId char(7) const;
 end-pr;
 
 //  Appends and empty line to the output source member.
@@ -104,36 +103,36 @@ end-pr;
 
 //  Doubles a single quote.
 dcl-pr doubleQuotes varchar(100) extproc('doubleQuotes');
-  i_text          char(50) const;
+  i_text char(50) const;
 end-pr;
 
 //  Sends a message to QCMD
 dcl-pr sndMsg extproc('sndMsg');
-  i_text          varchar(128) value;
+  i_text varchar(128) value;
 end-pr;
 
 //===============================================================*
 //  Program Entry Point
 //===============================================================*
 dcl-pi PGM_ENTRY_POINT;
-  gi_lib          char(10) const  options(*nopass);
-  go_release      char(20) options(*nopass);
+  gi_lib     char(10) options(*nopass) const;
+  go_release char(20) options(*nopass);
 end-pi;
 
-  dcl-s release char(20) inz;
-  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+dcl-s release char(20) inz;
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  if (%parms() >= 1);
-    main(%trim(gi_lib): release);
-  else;
-    main('*LIBL': release);
-  endif;
+if (%parms() >= 1);
+  main(%trim(gi_lib): release);
+else;
+  main('*LIBL': release);
+endif;
 
-  if (%parms() >= 2);
-    go_release = release;
-  endif;
+if (%parms() >= 2);
+  go_release = release;
+endif;
 
-  *inlr = *on;
+*inlr = *on;
 
 //===============================================================*
 //  *** private ***
@@ -141,44 +140,44 @@ end-pi;
 //===============================================================*
 dcl-proc sndMsg;
   dcl-pi *n;
-    i_text          varchar(128) value;
+    i_text varchar(128) value;
   end-pi;
 
   //  Return value
-  dcl-s pBuffer         pointer inz;
+  dcl-s pBuffer pointer inz;
 
   //  Local fields
-  dcl-s msgKey          char(4) inz;
+  dcl-s msgKey char(4) inz;
 
-  dcl-ds qMsgF qualified            inz;
-    name            char(10);
-    lib             char(10);
+  dcl-ds qMsgF qualified inz;
+    name char(10);
+    lib  char(10);
   end-ds;
 
-  dcl-ds errCode qualified            inz;
-    bytPrv          int(10);
-    bytAvl          int(10);
-    excID           char(7);
-    reserved        char(1);
-    excDta          char(256);
+  dcl-ds errCode qualified inz;
+    bytPrv   int(10);
+    bytAvl   int(10);
+    excID    char(7);
+    reserved char(1);
+    excDta   char(256);
   end-ds;
 
   //  Send Program Message (QMHSNDPM) API
-  dcl-pr QMHSNDPM        extpgm('QMHSNDPM');
-    i_msgID         char(7) const;
-    i_qMsgF         char(20) const;
-    i_msgData       char(32767) const  options(*varsize );
-    i_length        int(10) const;
-    i_msgType       char(10) const;
-    i_callStkE      char(32767) const  options(*varsize );
-    i_callStkC      int(10) const;
-    o_msgKey        char(4);
-    io_ErrCode      char(32767) options(*varsize );
-    i_lenStkE       int(10) const  options(*nopass  );
-    i_callStkEQ     char(20) const  options(*nopass  );
-    i_wait          int(10) const  options(*nopass  );
-    i_callStkEDT    char(10) const  options(*nopass  );
-    i_ccsid         int(10) const  options(*nopass  );
+  dcl-pr QMHSNDPM extpgm('QMHSNDPM');
+    i_msgID      char(7) const;
+    i_qMsgF      char(20) const;
+    i_msgData    char(32767) options(*varsize) const;
+    i_length     int(10) const;
+    i_msgType    char(10) const;
+    i_callStkE   char(32767) options(*varsize) const;
+    i_callStkC   int(10) const;
+    o_msgKey     char(4);
+    io_ErrCode   char(32767) options(*varsize);
+    i_lenStkE    int(10) options(*nopass) const;
+    i_callStkEQ  char(20) options(*nopass) const;
+    i_wait       int(10) options(*nopass) const;
+    i_callStkEDT char(10) options(*nopass) const;
+    i_ccsid      int(10) options(*nopass) const;
   end-pr;
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -200,116 +199,116 @@ end-proc;
 //===============================================================*
 dcl-proc main;
   dcl-pi *n;
-    i_lib           varchar(10) const;
-    o_release       char(20);
+    i_lib     varchar(10) const;
+    o_release char(20);
   end-pi;
 
   //  Helper fields
-  dcl-s isFirstRcd      ind inz(*ON);
-  dcl-s x               int(10) inz;
-  dcl-s cmd             varchar(1024) inz;
+  dcl-s isFirstRcd ind inz(*on);
+  dcl-s x int(10) inz;
+  dcl-s cmd varchar(1024) inz;
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-   // Do until everything is done or an error occured
-   monitor;
+  // Do until everything is done or an error occured
+  monitor;
 
-     // Check existance of output file and clear its content
-     monitor;
-       cmd = 'CHKOBJ OBJ(' + g_outfile + ') OBJTYPE(*FILE)';
-       qcmdexc(cmd: %len(cmd));
-       cmd = 'CLRPFM FILE(' + g_outfile + ')';
-       qcmdexc(cmd: %len(cmd));
-     on-error;
-     endmon;
+    // Check existance of output file and clear its content
+    monitor;
+      cmd = 'CHKOBJ OBJ(' + g_outfile + ') OBJTYPE(*FILE)';
+      qcmdexc(cmd: %len(cmd));
+      cmd = 'CLRPFM FILE(' + g_outfile + ')';
+      qcmdexc(cmd: %len(cmd));
+    on-error;
+    endmon;
 
-     // Check existance of output source member
-     g_srcfile = %trim(i_lib) + '/QBUILD';
+    // Check existance of output source member
+    g_srcfile = %trim(i_lib) + '/QBUILD';
 
-     monitor;
-       cmd = 'CHKOBJ OBJ(' + g_srcfile + ') +
-                 OBJTYPE(*FILE) MBR(' + g_srcmbr + ')';
-       qcmdexc(cmd: %len(cmd));
-       cmd = 'CLRPFM FILE(' + g_srcfile + ') MBR(' + g_srcmbr + ')';
-       qcmdexc(cmd: %len(cmd));
-     on-error;
-       cmd = 'ADDPFM FILE(' + g_srcfile + ') MBR(' + g_srcmbr + ')';
-       qcmdexc(cmd: %len(cmd));
-     endmon;
+    monitor;
+      cmd = 'CHKOBJ OBJ(' + g_srcfile + ') +
+                OBJTYPE(*FILE) MBR(' + g_srcmbr + ')';
+      qcmdexc(cmd: %len(cmd));
+      cmd = 'CLRPFM FILE(' + g_srcfile + ') MBR(' + g_srcmbr + ')';
+      qcmdexc(cmd: %len(cmd));
+    on-error;
+      cmd = 'ADDPFM FILE(' + g_srcfile + ') MBR(' + g_srcmbr + ')';
+      qcmdexc(cmd: %len(cmd));
+    endmon;
 
-     cmd = 'CHGPFM FILE(' + g_srcfile + ') MBR(' + g_srcmbr + ') +
-             TEXT(' + QUOTE + 'iRPGUnit - Apply source member''''s metadata.' + QUOTE + ') +
-             SRCTYPE(CLLE)';
-     qcmdexc(cmd: %len(cmd));
+    cmd = 'CHGPFM FILE(' + g_srcfile + ') MBR(' + g_srcmbr + ') +
+            TEXT(' + QUOTE + 'iRPGUnit - Apply source member''''s metadata.' + QUOTE + ') +
+            SRCTYPE(CLLE)';
+    qcmdexc(cmd: %len(cmd));
 
-     // Get member list into output file
-     File_exportMemberList(i_lib: 'QBND');
-     File_exportMemberList(i_lib: 'QBUILD');
-     File_exportMemberList(i_lib: 'QCMD');
-     File_exportMemberList(i_lib: 'QINCLUDE');
-     File_exportMemberList(i_lib: 'QLLIST' );
-     File_exportMemberList(i_lib: 'QMISC' );
-     File_exportMemberList(i_lib: 'QPNLGRP' );
-     File_exportMemberList(i_lib: 'QSRC' );
-     File_exportMemberList(i_lib: 'QSYSINC' );
-     File_exportMemberList(i_lib: 'QTESTCASES' );
-     File_exportMemberList(i_lib: 'QUNITTEST' );
+    // Get member list into output file
+    File_exportMemberList(i_lib: 'QBND');
+    File_exportMemberList(i_lib: 'QBUILD');
+    File_exportMemberList(i_lib: 'QCMD');
+    File_exportMemberList(i_lib: 'QINCLUDE');
+    File_exportMemberList(i_lib: 'QLLIST' );
+    File_exportMemberList(i_lib: 'QMISC' );
+    File_exportMemberList(i_lib: 'QPNLGRP' );
+    File_exportMemberList(i_lib: 'QSRC' );
+    File_exportMemberList(i_lib: 'QSYSINC' );
+    File_exportMemberList(i_lib: 'QTESTCASES' );
+    File_exportMemberList(i_lib: 'QUNITTEST' );
 
-     // Write source member ...
-     open QBUILD;
-     clear FQBUILD;
+    // Write source member ...
+    open QBUILD;
+    clear FQBUILD;
 
-     // ... header
-     for x = 1 to %elem(g_header);
-       SrcMbr_write(g_header(x): 0);
-     endfor;
+    // ... header
+    for x = 1 to %elem(g_header);
+      SrcMbr_write(g_header(x): 0);
+    endfor;
 
-     SrcMbr_write('PGM        PARM(&TARGETLIB)': LEFT_MARGIN);
-     SrcMbr_write('': 0);
+    SrcMbr_write('PGM        PARM(&TARGETLIB)': LEFT_MARGIN);
+    SrcMbr_write('': 0);
 
-     // ... commands
-     open QAFDMBRL;
+    // ... commands
+    open QAFDMBRL;
 
-     setll 1 QAFDMBRL;
-     dow (%found(QAFDMBRL));
-       read QAFDMBRL;
-       if (%eof(QAFDMBRL));
-         leave;
-       endif;
+    setll 1 QAFDMBRL;
+    dow (%found(QAFDMBRL));
+      read QAFDMBRL;
+      if (%eof(QAFDMBRL));
+        leave;
+      endif;
 
-       if (isFirstRcd);
-         SrcMbr_write('DCL VAR(' + TARGET_LIB + ') +
-                         TYPE(*CHAR) LEN(10) VALUE(' + %trim(MLLIB) + ')': LEFT_MARGIN);
+      if (isFirstRcd);
+        SrcMbr_write('DCL VAR(' + TARGET_LIB + ') +
+                        TYPE(*CHAR) LEN(10) VALUE(' + %trim(MLLIB) + ')': LEFT_MARGIN);
 
-         SrcMbr_write('': 0);
+        SrcMbr_write('': 0);
 
-         SrcMbr_write('CHGVAR VAR(' + TARGET_LIB + ') +
-                         VALUE(' + TARGET_LIB + ')': LEFT_MARGIN);
+        SrcMbr_write('CHGVAR VAR(' + TARGET_LIB + ') +
+                        VALUE(' + TARGET_LIB + ')': LEFT_MARGIN);
 
-         SrcMbr_write('MONMSG MSGID(MCH3601) EXEC(SNDPGMMSG MSGID(CPF9898) +': LEFT_MARGIN);
-         SrcMbr_write('MSGF(QCPFMSG) MSGDTA(''Target library +': LEFT_INDENT);
-         SrcMbr_write('parameter required.'') MSGTYPE(*ESCAPE))': LEFT_INDENT);
-         SrcMbr_write('': 0);
+        SrcMbr_write('MONMSG MSGID(MCH3601) EXEC(SNDPGMMSG MSGID(CPF9898) +': LEFT_MARGIN);
+        SrcMbr_write('MSGF(QCPFMSG) MSGDTA(''Target library +': LEFT_INDENT);
+        SrcMbr_write('parameter required.'') MSGTYPE(*ESCAPE))': LEFT_INDENT);
+        SrcMbr_write('': 0);
 
-         isFirstRcd = *OFF;
-       endif;
+        isFirstRcd = *off;
+      endif;
 
-       SrcMbr_appendCmdChgPfm(MLFILE: TARGET_LIB: MLNAME: MLSEU2: MLMTXT);
-       SrcMbr_appendCmdMonMsg('CPF3288');
-       SrcMbr_appendEmptyLine();
-     enddo;
+      SrcMbr_appendCmdChgPfm(MLFILE: TARGET_LIB: MLNAME: MLSEU2: MLMTXT);
+      SrcMbr_appendCmdMonMsg('CPF3288');
+      SrcMbr_appendEmptyLine();
+    enddo;
 
-     close QAFDMBRL;
+    close QAFDMBRL;
 
-     // ... footer
-     SrcMbr_write('ENDPGM': LEFT_MARGIN);
+    // ... footer
+    SrcMbr_write('ENDPGM': LEFT_MARGIN);
 
-     close QBUILD;
+    close QBUILD;
 
-     release = RPGUNIT_VERSION;
+    release = RPGUNIT_VERSION;
 
-   on-error;
-     sndMsg('*** Unexpected error! ***');
-   endmon;
+  on-error;
+    sndMsg('*** Unexpected error! ***');
+  endmon;
 
 end-proc;
 
@@ -318,11 +317,11 @@ end-proc;
 //===============================================================*
 dcl-proc File_exportMemberList;
   dcl-pi *n;
-    i_lib           varchar(10) const;
-    i_file          varchar(10) const;
+    i_lib  varchar(10) const;
+    i_file varchar(10) const;
   end-pi;
 
-  dcl-s cmd             varchar(1024) inz;
+  dcl-s cmd varchar(1024) inz;
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
   // Get member list into output file
@@ -339,12 +338,12 @@ end-proc;
 //===============================================================*
 dcl-proc SrcMbr_write;
   dcl-pi *n;
-    i_text          varchar(100) const   options(*varsize);
-    i_spaces        int(10) const;
+    i_text   varchar(100) options(*varsize) const;
+    i_spaces int(10) const;
   end-pi;
 
   //  Helper fields
-  dcl-s spaces          char(100) inz;
+  dcl-s spaces char(100) inz;
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
   SRCSEQ = SRCSEQ + 1;
@@ -360,16 +359,16 @@ end-proc;
 //===============================================================*
 dcl-proc SrcMbr_appendCmdChgPfm;
   dcl-pi *n;
-    i_file          char(10) const;
-    i_lib           char(10) const;
-    i_mbr           char(10) const;
-    i_type          char(10) const;
-    i_text          char(50) const;
+    i_file char(10) const;
+    i_lib  char(10) const;
+    i_mbr  char(10) const;
+    i_type char(10) const;
+    i_text char(50) const;
   end-pi;
 
   //  Helper fields
-  dcl-s line            char(80) inz;
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+  dcl-s line char(80) inz;
+  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
   line = 'CHGPFM     FILE(' + %trim(i_lib) + '/' + %trim(i_file) + ') +';
   SrcMbr_write(line: LEFT_MARGIN);
@@ -390,11 +389,11 @@ end-proc;
 //===============================================================*
 dcl-proc SrcMbr_appendCmdMonMsg;
   dcl-pi *n;
-    i_msgId         char(7) const;
+    i_msgId char(7) const;
   end-pi;
 
   //  Helper fields
-  dcl-s line            char(80) inz;
+  dcl-s line char(80) inz;
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
   line = 'MONMSG     MSGID(' + %trim(i_msgId) + ') ';
@@ -420,17 +419,17 @@ end-proc;
 //===============================================================*
 dcl-proc doubleQuotes;
   dcl-pi *n varchar(100);
-    i_text          char(50) const;
+    i_text char(50) const;
   end-pi;
 
   //  Return value
-  dcl-s text            varchar(100) inz;
+  dcl-s text varchar(100) inz;
 
   //  Helper fields
-  dcl-s x               int(10) inz;
+  dcl-s x int(10) inz;
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  for x = 1 to %len(%trimR(i_text));
+  for x = 1 to %len(%trimr(i_text));
     if (%subst(i_text: x: 1) = QUOTE);
       text = text + QUOTE + QUOTE;
     else;

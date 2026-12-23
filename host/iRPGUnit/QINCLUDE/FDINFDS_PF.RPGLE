@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  File information data structure: PrtF files.
 // ==========================================================================
@@ -8,6 +8,6 @@
 //  which accompanies this distribution, and is available at
 //  http://www.eclipse.org/legal/cpl-v10.html
 // ==========================================================================
-/DEFINE fileInfDS_prtF
-/include qinclude,FDINFDS                   File information data structures
-/UNDEFINE fileInfDS_prtf
+/define fileInfDS_prtF
+/include qinclude,FDINFDS File information data structures
+/undefine fileInfDS_prtf

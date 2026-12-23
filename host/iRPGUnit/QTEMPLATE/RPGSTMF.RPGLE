@@ -35,15 +35,15 @@
 //    *NoDebugIO     - Do not generate breakpoints for input and
 //                     output specifications. Optional but useful.
 //=====================================================================
-ctl-opt NoMain Option(*SrcStmt : *NoDebugIO);
+ctl-opt nomain option(*srcstmt: *nodebugio);
 dcl-f QSYSPRT printer(80) oflind(*in70) usropn;
 
 /if defined(IRPGUNIT_STMF)
-/include qinclude/TESTCASE.RPGLE            iRPGUnit Test Suite
-/include qinclude/SDS.RPGLE                 Program status data structure
+/include qinclude/TESTCASE.RPGLE iRPGUnit Test Suite
+/include qinclude/SDS.RPGLE Program status data structure
 /else
-/include qinclude,TESTCASE.RPGLE            iRPGUnit Test Suite
-/include qinclude,SDS.RPGLE                 Program status data structure
+/include qinclude,TESTCASE.RPGLE iRPGUnit Test Suite
+/include qinclude,SDS.RPGLE Program status data structure
 /endif
 
 // ------------------------------------------------------------
@@ -59,9 +59,9 @@ end-ds;
 // ------------------------------------------------------------
 
 dcl-ds g_status qualified;
-  srcSeq int(10);
+  srcSeq  int(10);
   srcSeq2 int(10);
-  sql likeds(sql_status_t) inz(*likeds);
+  sql     likeds(sql_status_t) inz(*likeds);
 end-ds;
 
 // ============================================================
@@ -79,7 +79,7 @@ end-proc;
 // ============================================================
 dcl-proc print;
   dcl-pi *n extproc(*dclcase);
-    text varchar(128) value options(*nopass);
+    text varchar(128) options(*nopass) value;
   end-pi;
 
   dcl-ds lineOutput len(80);
@@ -125,11 +125,11 @@ end-proc;
 // ------------------------------------------------------------
 dcl-proc isSQLError;
   dcl-pi *n ind extproc(*dclcase);
-    i_state   char(5) const;
+    i_state char(5) const;
   end-pi;
 
   dcl-ds sqlState qualified;
-    class char(2);
+    class     char(2);
     qualifier char(3);
   end-ds;
 
@@ -148,7 +148,7 @@ dcl-proc isSQLError;
     return *off;
 
   // SQL code 01: Warning
-  When (sqlState.class = '01');
+  when (sqlState.class = '01');
     // Valid warning SQLSTATEs returned by an SQL routine.
     // Also used for RAISE_ERROR and SIGNAL.
     if (sql.ignSQLWarn);
@@ -158,7 +158,7 @@ dcl-proc isSQLError;
     endif;
 
   // SQL code 02: No data
-  When (sqlState = '02000');
+  when (sqlState = '02000');
     return *off;
 
   other;
@@ -233,8 +233,8 @@ dcl-proc testWhatever_1 export;
 
   print('Executing:       * testWhatever_1()');
 
-// Run
-assert(sds.pgmName = 'TEMPLATE': 'Name of the test suite should be ''TEMPLATE''');
+  // Run
+  assert(sds.pgmName = 'TEMPLATE': 'Name of the test suite should be ''TEMPLATE''');
 
 // Place your assertions here.
 
@@ -248,10 +248,10 @@ dcl-proc testWhatever_2 export;
 
   print('Executing:       * testWhatever_2()');
 
-// Run
+  // Run
 
-// Place your assertions here.
-assert(sds.excData = '': 'There should be no exception data in SDS');
+  // Place your assertions here.
+  assert(sds.excData = '': 'There should be no exception data in SDS');
 
 end-proc;
 

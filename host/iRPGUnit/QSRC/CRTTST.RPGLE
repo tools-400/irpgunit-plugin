@@ -67,8 +67,8 @@ end-ds;
 // Names of the compile listings deleted by DLTSPLF(*YES):
 // test program + modules (objectArray_t)
 dcl-ds dltSplfUserData_t qualified template;
-  numNames  int(10);
-  name      char(10) dim(52);
+  numNames int(10);
+  name     char(10) dim(52);
 end-ds;
 
 // Debug views of SQL sources: DBGVIEW of the SQL precompiler and DBGVIEW,
@@ -243,17 +243,17 @@ dcl-proc crtTst export;
   monitor;
 
     select;
-    when text = '*SRCMBRTXT';
+    when (text = '*SRCMBRTXT');
       if (isStmf(localSrcStmf));
         textRslv = '';
       else;
         textRslv = SrcMbr_getDescription(qSrcFile: srcMbrRslv);
       endif;
-    when text = '*BLANK';
+    when (text = '*BLANK');
       textRslv = '';
-    when text = '*DEFAULT';
+    when (text = '*DEFAULT');
       textRslv = 'RPGUnit - Test Case';
-    when not startsWith('RPGUnit' : text);
+    when (not startsWith('RPGUnit' : text));
       textRslv = 'RPGUnit - ' + text;
     other;
       textRslv = text;
@@ -550,8 +550,8 @@ dcl-proc crtRpgMod;
   cmd = getCrtRpgModCmd(testpgm: srcFile: srcMbr: srcStmf: coption: dbgview:
                         prpgppopt: poption: compileOpt: compilerParams: targetRls:
                         define: incDir: tgtCcsid: srcCcsid);
-                        sndCmdToJobLog(cmd);
-                        qcmdexc(cmd: %len(cmd));
+  sndCmdToJobLog(cmd);
+  qcmdexc(cmd: %len(cmd));
 
 end-proc;
 
@@ -697,7 +697,7 @@ dcl-proc deleteModulesAndSpooledFiles export;
       monitor;
         qcmdexc(cmd: %len(cmd));
       on-error;
-        // Delete the other modules and the compile listings anyway.
+      // Delete the other modules and the compile listings anyway.
       endmon;
     endif;
   endfor;
@@ -750,7 +750,7 @@ dcl-proc deleteSplfCallback;
 
   qcmdexc(cmd: %len(cmd));
 
-return *on;
+  return *on;
 
 end-proc;
 
@@ -802,7 +802,7 @@ dcl-proc crtSrvPgm;
 
   cmd = getCrtSrvPgmCmd(testPgm: bndSrvPgmWithRU: bndDir: module
                         :bOption : export_all: actGrp: text: linkerParams: targetRls);
- sndInfoMsg( cmd );
+  sndInfoMsg( cmd );
   qcmdexc( cmd : %len(cmd) );
 
   compMsgData = rcvMsgData( '*COMP' );
@@ -845,7 +845,7 @@ dcl-proc getCrtSrvPgmCmd export;
   // append arbitrary compile parameters
   cmd += serializeArbitraryParams(lnkParm);
 
-  if export <> *blank;
+  if (export <> *blank);
     cmd += 'EXPORT(' + %trim(export) + ') ';
   endif;
 
@@ -1123,8 +1123,8 @@ dcl-proc serializeObjectArray;
   dcl-s i int(10);
 
 
-  if array.size = 0;
-  return '';
+  if (array.size = 0);
+    return '';
   endif;
 
   serialized = %trim(headtoken) + '(';
@@ -1138,7 +1138,7 @@ dcl-proc serializeObjectArray;
 
   serialized += ') ';
 
-return serialized;
+  return serialized;
 
 end-proc;
 
@@ -1151,7 +1151,7 @@ dcl-proc serializeObjectName export;
   // Serialized object name.
   dcl-s serialized like(serializedObject_t) inz('');
 
-  if object.lib <> *blank;
+  if (object.lib <> *blank);
     serialized += %trim(object.lib) + '/';
   endif;
 
@@ -1188,7 +1188,7 @@ dcl-proc serializeOptions;
   // Counter.
   dcl-s i int(10);
 
-  if options.size = 0;
+  if (options.size = 0);
     return '';
   endif;
 
@@ -1201,7 +1201,7 @@ dcl-proc serializeOptions;
     serialized += %trim(options.option(i));
   endfor;
 
-  if options.size > 0;
+  if (options.size > 0);
     serialized += ') ';
   endif;
 
@@ -1220,8 +1220,8 @@ dcl-proc serializeDefines;
   // Counter.
   dcl-s i int(10);
 
-  if defines.size = 0;
-  return '';
+  if (defines.size = 0);
+    return '';
   endif;
 
   serialized = 'DEFINE(';
@@ -1233,7 +1233,7 @@ dcl-proc serializeDefines;
     serialized += %trim(defines.define(i));
   endfor;
 
-  if defines.size > 0;
+  if (defines.size > 0);
     serialized += ') ';
   endif;
 
@@ -1306,7 +1306,7 @@ end-proc;
 dcl-proc serializeIncDir;
   dcl-pi *n like(serializedIncDir_t) extproc(*dclcase);
     incDir  likeds(incDir_t) const;
-    maxDirs int(10) const options(*nopass);
+    maxDirs int(10) options(*nopass) const;
   end-pi;
 
   // Serialized Options.
@@ -1317,8 +1317,8 @@ dcl-proc serializeIncDir;
   dcl-s numDirs int(10);
 
 
-  if incDir.size = 1 and incDir.path(1) = '*NONE';
-  return '';
+  if (incDir.size = 1 and incDir.path(1) = '*NONE');
+    return '';
   endif;
 
   numDirs = incDir.size;
@@ -1335,7 +1335,7 @@ dcl-proc serializeIncDir;
     serialized += addQuotes(%trim(incDir.path(i)));
   endfor;
 
-  if numDirs > 0;
+  if (numDirs > 0);
     serialized += ') ';
   endif;
 
@@ -1460,11 +1460,11 @@ dcl-proc serializeString;
   // Counter.
   dcl-s i int(10);
 
-  if %len(%trimr(text)) = 0;
+  if (%len(%trimr(text)) = 0);
     return '';
   endif;
 
-  if startsWith(QUOTE: %triml(text));
+  if (startsWith(QUOTE: %triml(text)));
     serialized = %trim(headtoken) + '(' + text + ')';
     return serialized;
   endif;
@@ -1473,7 +1473,7 @@ dcl-proc serializeString;
 
   for i = 1 to %len(%trimr(text));
     serialized = serialized + %subst(text: i: 1);
-    if %subst(text: i: 1) = QUOTE;
+    if (%subst(text: i: 1) = QUOTE);
       serialized = serialized + QUOTE;
     endif;
   endfor;
@@ -1494,7 +1494,7 @@ dcl-proc serializeValue;
   // Serialized Options.
   dcl-s serialized like(serializedString_t);
 
-  if %len(%trim(value)) = 0;
+  if (%len(%trim(value)) = 0);
     return '';
   endif;
 
@@ -1513,7 +1513,7 @@ dcl-proc serializeArbitraryParams;
   // Serialized Options.
   dcl-s serialized like(serializedString_t);
 
-  if %len(%trim(value)) = 0;
+  if (%len(%trim(value)) = 0);
     return '';
   endif;
 

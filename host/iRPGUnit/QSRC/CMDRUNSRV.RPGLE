@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Command Line Toolkit.
 // ==========================================================================
@@ -79,8 +79,8 @@ end-ds;
 // Load a test suite. See prototype.
 //----------------------------------------------------------------------
 dcl-proc loadTestSuite export;
-  dcl-pi *N likeds(testSuite_t);
-    srvPgm const likeds(object_t);
+  dcl-pi *n likeds(testSuite_t);
+    srvPgm likeds(object_t) const;
   end-pi;
 
   dcl-ds testSuite likeds(testSuite_t);
@@ -105,7 +105,7 @@ on-exit;
     monitor;
       rclTestSuite( testSuite );
     on-error;
-      // Ignore errors: loading has already failed.
+    // Ignore errors: loading has already failed.
     endmon;
   endif;
 
@@ -116,7 +116,7 @@ end-proc;
 //  Return *ON on success, otherwise *OFF.
 //----------------------------------------------------------------------
 dcl-proc runTestSuite export;
-  dcl-pi *N ind;
+  dcl-pi *n ind;
     userSpace  likeds(object_t) options(*omit) const;
     qTestSuite likeds(object_t) const;
     testProcs  likeds(procNms_t) const;
@@ -295,7 +295,7 @@ on-exit;
   monitor;
     disposeSetupSuiteEvents();
   on-error;
-    // Ignore errors: the run has already failed.
+  // Ignore errors: the run has already failed.
   endmon;
 
   // Reclaim the test suite also after an exception. The end of the
@@ -305,7 +305,7 @@ on-exit;
     monitor;
       rclTestSuite( testSuite );
     on-error;
-      // Ignore errors: the run has already failed.
+    // Ignore errors: the run has already failed.
     endmon;
   endif;
 
@@ -323,7 +323,7 @@ end-proc;
 // clearAssertCounter().
 //----------------------------------------------------------------------
 dcl-proc resetRun;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
   end-pi;
 
   MemMgr_reset();
@@ -335,7 +335,7 @@ end-proc;
 // Logs the test result to a printer file.
 //----------------------------------------------------------------------
 dcl-proc writeTestReport export;
-  dcl-pi *N;
+  dcl-pi *n;
     testSuite       likeds(testSuite_t) const;
     testSuiteName   likeds(Object_t) const;
     testSuiteResult likeds(testSuiteResult_t);
@@ -402,12 +402,12 @@ dcl-proc writeTestReport export;
 
       when (abstractTestEvent.outcome = TEST_CASE_FAILURE);
         testFailureEvent = abstractTestEvent.failure;
-//        // Log confirmed failure events only. Unconfirmed
-//        // events have been monitored, e.g.:
-//        //    callp(E) assert()
-//        if (testFailureEvent.isConfirmed);
-          logFailure(testCaseResult.testName: testFailureEvent);
-//        endif;
+        //        // Log confirmed failure events only. Unconfirmed
+        //        // events have been monitored, e.g.:
+        //        //    callp(E) assert()
+        //        if (testFailureEvent.isConfirmed);
+        logFailure(testCaseResult.testName: testFailureEvent);
+      //        endif;
 
       when (abstractTestEvent.outcome = TEST_CASE_ERROR);
         runtimeErrorEvent = abstractTestEvent.error;
@@ -446,7 +446,7 @@ dcl-proc writeTestReport export;
     // Log completion message to spooled file
     logCompMsg(msg : testSuiteResult.failureCnt : testSuiteResult.errorCnt );
   on-error;
-    // nothing
+  // nothing
   endmon;
 
 end-proc;
@@ -455,14 +455,14 @@ end-proc;
 // Raise an RPGUnit error. See prototype.
 //----------------------------------------------------------------------
 dcl-proc raiseRUError export;
-  dcl-pi *N;
-    msg             varchar(256) const;
+  dcl-pi *n;
+    msg varchar(256) const;
   end-pi;
 
   monitor;
     logRuntimeError( 'Runtime error: ' + msg );
   on-error;
-    // ignore errors
+  // ignore errors
   endmon;
 
   sndEscapeMsgAboveCtlBdy( 'RPGUnit Error. ' + msg );
@@ -474,8 +474,8 @@ end-proc;
 // Create a test suite and allocate resources. See prototype.
 //----------------------------------------------------------------------
 dcl-proc crtTestSuite export;
-  dcl-pi *N likeds(testSuite_t);
-    srvPgm const likeds(object_t);
+  dcl-pi *n likeds(testSuite_t);
+    srvPgm likeds(object_t) const;
   end-pi;
 
   dcl-ds procList likeds(procList_t);
@@ -502,8 +502,8 @@ end-proc;
 // Reclaim a test suite's allocated ressources. See prototype.
 //----------------------------------------------------------------------
 dcl-proc rclTestSuite export;
-  dcl-pi *N;
-    testSuite       likeds(testSuite_t);
+  dcl-pi *n;
+    testSuite likeds(testSuite_t);
   end-pi;
 
   dcl-s numTestResults int(10);
@@ -535,9 +535,9 @@ end-proc;
 // Run a test case in a test suite. See prototype.
 //----------------------------------------------------------------------
 dcl-proc runTestCase export;
-  dcl-pi *N likeds(testCaseResult_t);
-    testSuite       const likeds(testSuite_t);
-    testIdx         int(10) const;
+  dcl-pi *n likeds(testCaseResult_t);
+    testSuite likeds(testSuite_t) const;
+    testIdx   int(10) const;
   end-pi;
 
   dcl-ds testCaseResult likeds(testCaseResult_t);
@@ -561,7 +561,7 @@ end-proc;
 // Run a test case. See prototype.
 //----------------------------------------------------------------------
 dcl-proc runTestProc export;
-  dcl-pi *N likeds(testCaseResult_t);
+  dcl-pi *n likeds(testCaseResult_t);
     testCase likeds(proc_t) const;
     setup    likeds(proc_t) const;
     tearDown likeds(proc_t) const;
@@ -616,7 +616,7 @@ on-exit;
     monitor;
       disposeTestResult(testCaseResult);
     on-error;
-      // Ignore errors: the run has already failed.
+    // Ignore errors: the run has already failed.
     endmon;
   endif;
 
@@ -733,10 +733,10 @@ end-proc;
 // Run a setup, teardown or test procedure. See prototype.
 //----------------------------------------------------------------------
 dcl-proc runProc export;
-  dcl-pi *N likeds(testCaseResult_t);
-    proc            pointer(*proc) const;
-    testCaseResult  likeds(testCaseResult_t) value;
-    procNamePrefix  like(assertProcNm_t) const;
+  dcl-pi *n likeds(testCaseResult_t);
+    proc           pointer(*proc) const;
+    testCaseResult likeds(testCaseResult_t) value;
+    procNamePrefix like(assertProcNm_t) const;
   end-pi;
 
   dcl-s assertCnt int(10);
@@ -867,7 +867,7 @@ end-proc;
 // Initializes a test result.
 //----------------------------------------------------------------------
 dcl-proc initTestResult export;
-  dcl-pi *N likeds(testCaseResult_t);
+  dcl-pi *n likeds(testCaseResult_t);
     outcome  like(outcome_t) const;
     testName like(procNm_t) const;
   end-pi;
@@ -893,7 +893,7 @@ end-proc;
 // Disposes a test result.
 //----------------------------------------------------------------------
 dcl-proc disposeTestResult export;
-  dcl-pi *N;
+  dcl-pi *n;
     testCaseResult likeds(testCaseResult_t);
     idx            int(10) options(*nopass: *omit) const;
   end-pi;
@@ -910,7 +910,7 @@ end-proc;
 // Disposes a list of test events.
 //----------------------------------------------------------------------
 dcl-proc disposeTestEvents export;
-  dcl-pi *N;
+  dcl-pi *n;
     hTestEvents pointer;
     idx         int(10) options(*nopass: *omit) const;
   end-pi;
@@ -969,7 +969,7 @@ end-proc;
 dcl-proc disposeCallstack export;
   dcl-pi *n;
     pCallstack pointer;
-    idx         int(10) options(*nopass: *omit) const;
+    idx        int(10) options(*nopass: *omit) const;
   end-pi;
 
   dcl-s ASSERT_EVENT_FAILURE_PCALLSTK_TEXT varchar(64);
@@ -988,7 +988,7 @@ end-proc;
 // Assert that at least one test case has run during execution.
 //----------------------------------------------------------------------
 dcl-proc assertHasRunAtLeastOneTestCase;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     testSuite       likeds(testSuite_t) const;
     testProcNm      like(procNm_t) const;
     testSuiteResult likeds(testSuiteResult_t);
@@ -998,7 +998,7 @@ dcl-proc assertHasRunAtLeastOneTestCase;
   dcl-ds testCaseResult likeds(testCaseResult_t) inz;
   dcl-ds errorTestEvent likeds(runtimeErrorEvent_t) inz;
 
-  if testSuiteResult.runsCnt = 0;
+  if (testSuiteResult.runsCnt = 0);
     clear excpMsgInfo;
     excpMsgInfo.id  = '';
     excpMsgInfo.txt = 'Test procedure not found.';
@@ -1024,7 +1024,7 @@ end-proc;
 // Format a test run completion message. See prototype.
 //----------------------------------------------------------------------
 dcl-proc fmtCompMsg export;
-  dcl-pi *N varchar(256);
+  dcl-pi *n varchar(256);
     testCaseCnt int(10) const;
     assertCnt   int(10) const;
     failureCnt  int(10) const;
@@ -1065,7 +1065,7 @@ end-proc;
 // (e.g., fmtWordWithCnt( 2 : 'apple' ) = '2 apples' )
 //----------------------------------------------------------------------
 dcl-proc fmtWordWithCnt;
-  dcl-pi *N varchar(256) extproc(*dclcase);
+  dcl-pi *n varchar(256) extproc(*dclcase);
     cnt  int(10) const;
     word varchar(256) const;
   end-pi;
@@ -1083,7 +1083,7 @@ end-proc;
 // Handle a test error event. See prototype.
 //----------------------------------------------------------------------
 dcl-proc handleError;
-  dcl-pi *N;
+  dcl-pi *n;
     testSuiteResult likeds(testSuiteResult_t);
   end-pi;
 
@@ -1096,7 +1096,7 @@ end-proc;
 // Handle a test failure event. See prototype.
 //----------------------------------------------------------------------
 dcl-proc handleFailure;
-  dcl-pi *N;
+  dcl-pi *n;
     testSuiteResult likeds(testSuiteResult_t);
   end-pi;
 
@@ -1109,7 +1109,7 @@ end-proc;
 // Set up the test suite. See prototype.
 //----------------------------------------------------------------------
 dcl-proc setupTestSuite;
-  dcl-pi *N like(outcome_t) extproc(*dclcase);
+  dcl-pi *n like(outcome_t) extproc(*dclcase);
     testSuite       likeds(testSuite_t) const;
     testSuiteResult likeds(testSuiteResult_t);
   end-pi;
@@ -1137,10 +1137,10 @@ dcl-proc setupTestSuite;
   isPassedOn = *on;
 
   select;
-  when testCaseResult.outcome = TEST_CASE_FAILURE;
+  when (testCaseResult.outcome = TEST_CASE_FAILURE);
     handleFailure(testSuiteResult);
     return TEST_CASE_FAILURE;
-  when testCaseResult.outcome = TEST_CASE_ERROR;
+  when (testCaseResult.outcome = TEST_CASE_ERROR);
     handleError(testSuiteResult);
     return TEST_CASE_ERROR;
   endsl;
@@ -1152,7 +1152,7 @@ on-exit;
     monitor;
       disposeTestResult(testCaseResult);
     on-error;
-      // Ignore errors: the run has already failed.
+    // Ignore errors: the run has already failed.
     endmon;
   endif;
 
@@ -1163,7 +1163,7 @@ end-proc;
 // Tear down the test suite. See prototype.
 //----------------------------------------------------------------------
 dcl-proc tearDownTestSuite;
-  dcl-pi *N like(outcome_t) extproc(*dclcase);
+  dcl-pi *n like(outcome_t) extproc(*dclcase);
     testSuite       likeds(testSuite_t) const;
     testSuiteResult likeds(testSuiteResult_t);
   end-pi;
@@ -1187,10 +1187,10 @@ dcl-proc tearDownTestSuite;
   isPassedOn = *on;
 
   select;
-  when testCaseResult.outcome = TEST_CASE_FAILURE;
+  when (testCaseResult.outcome = TEST_CASE_FAILURE);
     handleFailure(testSuiteResult);
     return TEST_CASE_FAILURE;
-  when testCaseResult.outcome = TEST_CASE_ERROR;
+  when (testCaseResult.outcome = TEST_CASE_ERROR);
     handleError(testSuiteResult);
     return TEST_CASE_ERROR;
   endsl;
@@ -1202,7 +1202,7 @@ on-exit;
     monitor;
       disposeTestResult(testCaseResult);
     on-error;
-      // Ignore errors: the run has already failed.
+    // Ignore errors: the run has already failed.
     endmon;
   endif;
 
@@ -1215,7 +1215,7 @@ end-proc;
 // a callstack of its own. setUp(), the test and tearDown() do not run.
 //----------------------------------------------------------------------
 dcl-proc skipTestCase;
-  dcl-pi *N likeds(testCaseResult_t) extproc(*dclcase);
+  dcl-pi *n likeds(testCaseResult_t) extproc(*dclcase);
     testSuite  likeds(testSuite_t) const;
     testProcNm like(procNm_t) const;
   end-pi;
@@ -1248,7 +1248,7 @@ end-proc;
 // Returns a copy of a callstack.
 //----------------------------------------------------------------------
 dcl-proc copyCallstack;
-  dcl-pi *N pointer extproc(*dclcase);
+  dcl-pi *n pointer extproc(*dclcase);
     pCallstk pointer const;
   end-pi;
 
@@ -1272,7 +1272,7 @@ end-proc;
 // the latest test case result, which is the first one of the run.
 //----------------------------------------------------------------------
 dcl-proc moveSetupSuiteLogEvents;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     testSuite likeds(testSuite_t) const;
   end-pi;
 
@@ -1321,7 +1321,7 @@ end-proc;
 // events go to the job log.
 //----------------------------------------------------------------------
 dcl-proc moveTearDownSuiteLogEvents;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     testSuite   likeds(testSuite_t) const;
     hTestEvents pointer const;
   end-pi;
@@ -1363,7 +1363,7 @@ end-proc;
 // has taken over, go to the job log.
 //----------------------------------------------------------------------
 dcl-proc disposeSetupSuiteEvents;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
   end-pi;
 
   if (g_setupSuite.hTestEvents <> *null);
@@ -1380,7 +1380,7 @@ end-proc;
 // Sends the log events of a list of test events to the job log.
 //----------------------------------------------------------------------
 dcl-proc sndLogEventsToJobLog;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     hTestEvents pointer const;
   end-pi;
 
@@ -1401,7 +1401,7 @@ end-proc;
 // Sets the index of every test event to its position in the list.
 //----------------------------------------------------------------------
 dcl-proc renumberTestEvents;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     hTestEvents pointer const;
   end-pi;
 
@@ -1421,7 +1421,7 @@ end-proc;
 // LOGLEVEL. See prototype.
 //----------------------------------------------------------------------
 dcl-proc isLogEventWritten export;
-  dcl-pi *N ind;
+  dcl-pi *n ind;
     level    char(1) const;
     logLevel like(logLevel_t) const;
   end-pi;
@@ -1444,7 +1444,7 @@ end-proc;
 // Formats a log event as a line of the report. See prototype.
 //----------------------------------------------------------------------
 dcl-proc fmtLogEventLine export;
-  dcl-pi *N varchar(1100);
+  dcl-pi *n varchar(1100);
     logEvent likeds(testLogEvent_t) const;
   end-pi;
 
@@ -1479,7 +1479,7 @@ end-proc;
 // Run the tests in a test suite. See prototype.
 //----------------------------------------------------------------------
 dcl-proc runTests export;
-  dcl-pi *N;
+  dcl-pi *n;
     testSuiteResult likeds(testSuiteResult_t);
     testSuite       likeds(testSuite_t) const;
     testProcsToRun  likeds(procNms_t) const;
@@ -1504,7 +1504,7 @@ dcl-proc runTests export;
   dow (1 <= testIdx and testIdx <= testSuite.testCasesCnt);
     testProcNm = getTestNm( testSuite : testIdx );
 
-    if isInTestProcToRun(testProcNm: testProcsToRun);
+    if (isInTestProcToRun(testProcNm: testProcsToRun));
 
       seqNbr += 1;
 
@@ -1532,7 +1532,7 @@ dcl-proc runTests export;
 
       select;
       when (testCaseResult.outcome = TEST_CASE_SUCCESS);
-        // nothing to do here
+      // nothing to do here
       when (testCaseResult.outcome = TEST_CASE_FAILURE);
         handleFailure(testSuiteResult);
       when (testCaseResult.outcome = TEST_CASE_ERROR);
@@ -1562,9 +1562,9 @@ end-proc;
 // contains a given name.
 //----------------------------------------------------------------------
 dcl-proc isInTestProcToRun;
-  dcl-pi *N ind extproc(*dclcase);
-    testProcNm      const like(procNm_t);
-    testProcsToRun  const likeds(procNms_t);
+  dcl-pi *n ind extproc(*dclcase);
+    testProcNm     like(procNm_t) const;
+    testProcsToRun likeds(procNms_t) const;
   end-pi;
 
   dcl-s i int(10);
@@ -1591,11 +1591,11 @@ end-proc;
 //  Sets the execution order of the test cases.
 //----------------------------------------------------------------------
 dcl-proc setTestRunOrder;
-  dcl-pi *N extproc(*dclcase);
-    testSuite       const likeds(testSuite_t);
-    order           char(8) const;
-    startIdx        int(10);
-    step            int(10);
+  dcl-pi *n extproc(*dclcase);
+    testSuite likeds(testSuite_t) const;
+    order     char(8) const;
+    startIdx  int(10);
+    step      int(10);
   end-pi;
 
   dcl-s firstTestIdx int(10);
@@ -1622,9 +1622,9 @@ end-proc;
 //  Sends a message of the execution status to the command line.
 //----------------------------------------------------------------------
 dcl-proc status;
-  dcl-pi *N extproc(*dclcase);
-    testSuiteNm     const like(object_t.nm);
-    testProcNm      const like(procNm_t);
+  dcl-pi *n extproc(*dclcase);
+    testSuiteNm like(object_t.nm) const;
+    testProcNm  like(procNm_t) const;
   end-pi;
 
   sndStsMsg( 'Running ' + %trimr(testSuiteNm) + ' - ' + testProcNm );
@@ -1636,9 +1636,9 @@ end-proc;
 // Check and restore library list.
 //----------------------------------------------------------------------
 dcl-proc checkAndRestoreLibl;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     mustRestoreLibl ind const;
-    savedLibl       const  likeds(liblData_t);
+    savedLibl       likeds(liblData_t) const;
   end-pi;
 
   if (mustRestoreLibl);

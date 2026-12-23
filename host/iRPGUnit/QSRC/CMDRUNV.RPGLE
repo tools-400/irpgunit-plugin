@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - RUCALLTST Validity checking program.
 // ==========================================================================
@@ -44,17 +44,17 @@ ctl-opt main(cmdRunV);
 
 // Replace all occurences of a given search argument.
 dcl-pr replace varchar(2048) extproc('replace');
-  i_string        varchar(2048) const  options(*varsize);
-  i_searchArg     varchar(512) const  options(*varsize);
-  i_replaceArg    varchar(512) const  options(*varsize);
+  i_string     varchar(2048) options(*varsize) const;
+  i_searchArg  varchar(512) options(*varsize) const;
+  i_replaceArg varchar(512) options(*varsize) const;
 end-pr;
 
 dcl-pr validateReplacementVariables varchar(256);
-  i_xmlStmf       const like(stmf_t);
+  i_xmlStmf like(stmf_t) const;
 end-pr;
 
 dcl-pr getDirectory like(stmf_t) extproc('getDirectory');
-  i_path          const like(stmf_t);
+  i_path like(stmf_t) const;
 end-pr;
 
 //----------------------------------------------------------------------
@@ -62,7 +62,7 @@ end-pr;
 //----------------------------------------------------------------------
 
 dcl-proc cmdrunv;
-  dcl-pi cmdrunv;
+  dcl-pi *n;
     gi_testSuite likeds(object_t) const;
     gi_testProcs likeds(procNms_t) const;
     gi_order     like(order_t) const;
@@ -104,9 +104,9 @@ end-proc;
 //----------------------------------------------------------------------
 
 dcl-proc validateXmlStmf export;
-  dcl-pi *N varchar(256);
-    i_xmlStmf       const like(stmf_t);
-    i_testSuite     const likeds(object_t );
+  dcl-pi *n varchar(256);
+    i_xmlStmf   like(stmf_t) const;
+    i_testSuite likeds(object_t) const;
   end-pi;
 
   dcl-s errMsg varchar(256);
@@ -168,8 +168,8 @@ dcl-proc validateXmlStmf export;
 end-proc;
 
 dcl-proc validateReplacementVariables;
-  dcl-pi *N varchar(256);
-    i_xmlStmf       const like(stmf_t);
+  dcl-pi *n varchar(256);
+    i_xmlStmf like(stmf_t) const;
   end-pi;
 
   dcl-s errMsg varchar(256);
@@ -231,9 +231,9 @@ dcl-proc validateReplacementVariables;
 end-proc;
 
 dcl-proc resolvePathVariables export;
-  dcl-pi *N like(stmf_t);
-    i_path          const like(stmf_t);
-    i_testSuite     const likeds(object_t);
+  dcl-pi *n like(stmf_t);
+    i_path      like(stmf_t) const;
+    i_testSuite likeds(object_t) const;
   end-pi;
 
   dcl-s resolvedPath like(stmf_t);
@@ -244,7 +244,7 @@ dcl-proc resolvePathVariables export;
   dcl-s size int(10);
 
   ptm = localtime(time(*null));
-  microSeconds = %subdt(%timestamp(*sys: 6): *MSECONDS);
+  microSeconds = %subdt(%timestamp(*sys: 6): *mseconds);
   size = strftime(%addr(tmpPathBuf): %size(tmpPathBuf): i_path: tm);
   resolvedPath = %subst(tmpPathBuf: 1: size);
   resolvedPath = replace(resolvedPath: '<TSTPGM>': %trimr(i_testSuite.nm));
@@ -258,10 +258,10 @@ dcl-proc resolvePathVariables export;
 end-proc;
 
 dcl-proc replace;
-  dcl-pi *N varchar(2048);
-    i_string        varchar(2048) const  options(*varsize);
-    i_searchArg     varchar(512) const  options(*varsize);
-    i_replaceArg    varchar(512) const  options(*varsize);
+  dcl-pi *n varchar(2048);
+    i_string     varchar(2048) options(*varsize) const;
+    i_searchArg  varchar(512) options(*varsize) const;
+    i_replaceArg varchar(512) options(*varsize) const;
   end-pi;
 
   dcl-s result varchar(2048);
@@ -299,8 +299,8 @@ dcl-proc replace;
 end-proc;
 
 dcl-proc getDirectory;
-  dcl-pi *N like(stmf_t);
-    i_path          const like(stmf_t);
+  dcl-pi *n like(stmf_t);
+    i_path like(stmf_t) const;
   end-pi;
 
   dcl-s tPath like(i_path);

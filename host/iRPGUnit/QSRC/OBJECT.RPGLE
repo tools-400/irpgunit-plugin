@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Object Utilities.
 // ==========================================================================
@@ -33,17 +33,17 @@ ctl-opt nomain;
 /include qinclude,ERRORCODE
 
 dcl-pr retrieveObjectDescription char(4096) extproc('retrieveObjectDescription');
-  object          const likeds(object_t);
-  objType         char(10) const;
-  format          char(8) const;
-  errorCode       likeds(errorCode_t) options(*nopass: *omit);
+  object    likeds(object_t) const;
+  objType   char(10) const;
+  format    char(8) const;
+  errorCode likeds(errorCode_t) options(*nopass: *omit);
 end-pr;
 
 dcl-pr retrieveMemberDescription char(4096) extproc('retrieveMemberDescription');
-  file            const likeds(object_t);
-  member          char(10) const;
-  format          char(8) const;
-  errorCode       likeds(errorCode_t) options(*nopass: *omit);
+  file      likeds(object_t) const;
+  member    char(10) const;
+  format    char(8) const;
+  errorCode likeds(errorCode_t) options(*nopass: *omit);
 end-pr;
 
 //----------------------------------------------------------------------
@@ -52,9 +52,9 @@ end-pr;
 //  the source code has been changed since the object has been created.
 //----------------------------------------------------------------------
 dcl-proc TestSuite_isDirty export;
-  dcl-pi *N ind;
-    srvPgm          char(10) const;
-    library         char(10) const;
+  dcl-pi *n ind;
+    srvPgm  char(10) const;
+    library char(10) const;
   end-pi;
 
   dcl-ds qSrvPgm likeds(object_t);
@@ -74,9 +74,9 @@ end-proc;
 //  Returns *ON when the specified iRPGUnit test suite does not exist.
 //----------------------------------------------------------------------
 dcl-proc TestSuite_exists export;
-  dcl-pi *N ind;
-    srvPgm          char(10) const;
-    library         char(10) const;
+  dcl-pi *n ind;
+    srvPgm  char(10) const;
+    library char(10) const;
   end-pi;
 
   dcl-ds qSrvPgm likeds(object_t);
@@ -92,9 +92,9 @@ end-proc;
 //  Resolves the object library.
 //----------------------------------------------------------------------
 dcl-proc Object_resolveLibrary export;
-  dcl-pi *N char(10);
-    object          const likeds(object_t);
-    objType         char(10) const;
+  dcl-pi *n char(10);
+    object  likeds(object_t) const;
+    objType char(10) const;
   end-pi;
 
   dcl-ds objd0100 likeds(objd0100_t) inz;
@@ -120,9 +120,9 @@ end-proc;
 //  Resolves the object library.
 //----------------------------------------------------------------------
 dcl-proc Object_getAttribute export;
-  dcl-pi *N char(10);
-    object          const likeds(object_t);
-    objType         char(10) const;
+  dcl-pi *n char(10);
+    object  likeds(object_t) const;
+    objType char(10) const;
   end-pi;
 
   dcl-ds objd0200 likeds(objd0200_t) inz;
@@ -148,24 +148,24 @@ end-proc;
 //  Returns *ON when the source member is younger than the object.
 //----------------------------------------------------------------------
 dcl-proc Object_isDirty export;
-  dcl-pi *N ind;
-    object          const likeds(object_t);
-    objType         char(10) const;
+  dcl-pi *n ind;
+    object  likeds(object_t) const;
+    objType char(10) const;
   end-pi;
 
   dcl-ds objd0300 likeds(objd0300_t) inz;
   dcl-ds apiDateTime qualified;
-    date   char(7);
-    time   char(6);
+    date char(7);
+    time char(6);
   end-ds;
   dcl-ds qSrcFile likeds(object_t);
   dcl-s srcMbr char(10);
   dcl-ds obj qualified;
-    crtDate         timestamp;
-    srcLastChgDate  timestamp;
+    crtDate        timestamp;
+    srcLastChgDate timestamp;
   end-ds;
   dcl-ds src qualified;
-    lastChgDate     timestamp;
+    lastChgDate timestamp;
   end-ds;
 
   objd0300 = retrieveObjectDescription(object: objType: 'OBJD0300');
@@ -207,10 +207,10 @@ end-proc;
 //  Returns *ON when the specified object exists, else *OFF.
 //----------------------------------------------------------------------
 dcl-proc Object_exists export;
-  dcl-pi *N ind;
-    object          const likeds(object_t);
-    objType         char(10) const;
-    mbr             char(10) const options(*nopass);
+  dcl-pi *n ind;
+    object  likeds(object_t) const;
+    objType char(10) const;
+    mbr     char(10) options(*nopass) const;
   end-pi;
 
   dcl-ds objd0100 likeds(objd0100_t) inz;
@@ -235,8 +235,8 @@ end-proc;
 //  Returns the qualified object name.
 //----------------------------------------------------------------------
 dcl-proc Object_qName export;
-  dcl-pi *N varchar(21);
-    object          const likeds(object_t);
+  dcl-pi *n varchar(21);
+    object likeds(object_t) const;
   end-pi;
 
   dcl-s qName varchar(21);
@@ -251,16 +251,16 @@ end-proc;
 //  Returns the object description of a given object.
 //----------------------------------------------------------------------
 dcl-proc retrieveObjectDescription;
-  dcl-pi *N char(4096);
-    object          const likeds(object_t);
-    objType         char(10) const;
-    format          char(8) const;
-    errorCode       likeds(errorCode_t) options(*nopass: *omit);
+  dcl-pi *n char(4096);
+    object    likeds(object_t) const;
+    objType   char(10) const;
+    format    char(8) const;
+    errorCode likeds(errorCode_t) options(*nopass: *omit);
   end-pi;
 
   dcl-ds objDesc len(4096);
-    bytRet          int(10);
-    bytAvl          int(10);
+    bytRet int(10);
+    bytAvl int(10);
   end-ds;
 
   clear objDesc;
@@ -279,16 +279,16 @@ end-proc;
 //  Returns the object description of a given object.
 //----------------------------------------------------------------------
 dcl-proc retrieveMemberDescription;
-  dcl-pi *N char(4096);
-    file            const likeds(object_t);
-    member          char(10) const;
-    format          char(8) const;
-    errorCode       likeds(errorCode_t) options(*nopass: *omit);
+  dcl-pi *n char(4096);
+    file      likeds(object_t) const;
+    member    char(10) const;
+    format    char(8) const;
+    errorCode likeds(errorCode_t) options(*nopass: *omit);
   end-pi;
 
   dcl-ds fileDesc len(4096);
-    bytRet   int(10);
-    bytAvl   int(10);
+    bytRet int(10);
+    bytAvl int(10);
   end-ds;
 
   clear fileDesc;

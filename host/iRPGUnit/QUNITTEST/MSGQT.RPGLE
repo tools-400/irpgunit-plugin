@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test Message Queue.
 // ==========================================================================
@@ -20,7 +20,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -67,9 +67,9 @@ dcl-proc setUp export;
   clear assertCntAfter;
 
   monitor;
-     runCmd('DLTMSGQ MSGQ(' + MSG_QUEUE_QNM + ')');
+    runCmd('DLTMSGQ MSGQ(' + MSG_QUEUE_QNM + ')');
   on-error;
-     // Ignore errors
+  // Ignore errors
   endmon;
 
   runCmd('CRTMSGQ MSGQ(' + MSG_QUEUE_QNM + ') +
@@ -85,9 +85,9 @@ dcl-proc tearDown export;
   runCmd('DLTMSGQ MSGQ(' + MSG_QUEUE_QNM + ')');
 
   monitor;
-     runCmd('DLTMSGF MSGF(' + MSG_FILE_QNM + ')');
+    runCmd('DLTMSGF MSGF(' + MSG_FILE_QNM + ')');
   on-error;
-     // Ignore errors, the message file exists for some tests only
+  // Ignore errors, the message file exists for some tests only
   endmon;
 
 end-proc;
@@ -107,13 +107,13 @@ dcl-proc testNoMsgInMessageQueue export;
   // Run.
 
   monitor;
-     assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
-       *omit: 'MSGQUEUET*': *omit: testStartTime);
-     fail('assertMessageQueueContains(...) should have raised a failure.');
+    assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
+      *omit: 'MSGQUEUET*': *omit: testStartTime);
+    fail('assertMessageQueueContains(...) should have raised a failure.');
   on-error;
-     // Exception message, as expected.
-     assertFailEvt = getAssertFailEvt();
-     assertCntAfter = getAssertCalled();
+    // Exception message, as expected.
+    assertFailEvt = getAssertFailEvt();
+    assertCntAfter = getAssertCalled();
   endmon;
 
   // Check.
@@ -196,13 +196,13 @@ dcl-proc testMsgTooOldInMessageQueue export;
     *omit: 'MSGQT - iRPGUnit - new': *omit: testStartTime);
 
   monitor;
-     assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
-       *omit: 'MSGQT - iRPGUnit - too old': *omit: testStartTime);
-     fail('testMsgTooOldInMessageQueue(..) should have raised a failure.');
+    assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
+      *omit: 'MSGQT - iRPGUnit - too old': *omit: testStartTime);
+    fail('testMsgTooOldInMessageQueue(..) should have raised a failure.');
   on-error;
-     // Exception message, as expected.
-     assertFailEvt = getAssertFailEvt();
-     assertCntAfter = getAssertCalled();
+    // Exception message, as expected.
+    assertFailEvt = getAssertFailEvt();
+    assertCntAfter = getAssertCalled();
   endmon;
 
   // Check.
@@ -228,14 +228,14 @@ dcl-proc testSpecialValueEmpty export;
   // Run.
 
   monitor;
-     assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
-       '*EMPTY': 'MSGQUEUET*': *omit: testStartTime);
-     fail('Other parameters must be omitted when msgId = *EMPTY');
+    assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
+      '*EMPTY': 'MSGQUEUET*': *omit: testStartTime);
+    fail('Other parameters must be omitted when msgId = *EMPTY');
   on-error;
-     // Exception message, as expected.
-     assertFailEvt = getAssertFailEvt();
-     assertCntAfter = getAssertCalled();
-     msgInfo = getMonitoredMessage();
+    // Exception message, as expected.
+    assertFailEvt = getAssertFailEvt();
+    assertCntAfter = getAssertCalled();
+    msgInfo = getMonitoredMessage();
   endmon;
 
   // Check.
@@ -265,13 +265,13 @@ dcl-proc testMsgIdNotInMessageQueue export;
   // Run.
 
   monitor;
-     assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
-       'CPF9897': *omit: *omit: testStartTime);
-     fail('assertMessageQueueContains(...) should have raised a failure.');
+    assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
+      'CPF9897': *omit: *omit: testStartTime);
+    fail('assertMessageQueueContains(...) should have raised a failure.');
   on-error;
-     // Exception message, as expected.
-     assertFailEvt = getAssertFailEvt();
-     assertCntAfter = getAssertCalled();
+    // Exception message, as expected.
+    assertFailEvt = getAssertFailEvt();
+    assertCntAfter = getAssertCalled();
   endmon;
 
   // Check.
@@ -340,12 +340,12 @@ dcl-proc testMsgIdAndTextInDiffMessages export;
 
   // Each message matches one criterion only.
   monitor;
-     assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
-       'CPF9897': 'MSGQT - older message without ID': *omit: testStartTime);
-     fail('assertMessageQueueContains(...) should have raised a failure.');
+    assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
+      'CPF9897': 'MSGQT - older message without ID': *omit: testStartTime);
+    fail('assertMessageQueueContains(...) should have raised a failure.');
   on-error;
-     // Exception message, as expected.
-     assertFailEvt = getAssertFailEvt();
+    // Exception message, as expected.
+    assertFailEvt = getAssertFailEvt();
   endmon;
 
   // Check.
@@ -368,12 +368,12 @@ dcl-proc testEmptyWithNewMessage export;
   // Run.
 
   monitor;
-     assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
-       '*EMPTY': *omit: *omit: testStartTime);
-     fail('assertMessageQueueContains(...) should have raised a failure.');
+    assertMessageQueueContains(MSG_QUEUE_NM: MSG_QUEUE_LB:
+      '*EMPTY': *omit: *omit: testStartTime);
+    fail('assertMessageQueueContains(...) should have raised a failure.');
   on-error;
-     // Exception message, as expected.
-     assertFailEvt = getAssertFailEvt();
+    // Exception message, as expected.
+    assertFailEvt = getAssertFailEvt();
   endmon;
 
   // Check.
@@ -513,9 +513,9 @@ dcl-proc crtMsgFileWithHelp;
   dcl-s i int(10);
 
   monitor;
-     runCmd('DLTMSGF MSGF(' + MSG_FILE_QNM + ')');
+    runCmd('DLTMSGF MSGF(' + MSG_FILE_QNM + ')');
   on-error;
-     // Ignore errors
+  // Ignore errors
   endmon;
 
   runCmd('CRTMSGF MSGF(' + MSG_FILE_QNM + ') +
@@ -541,18 +541,18 @@ end-proc;
 
 dcl-proc sndQueueMsgWithId;
   dcl-pi *n extproc(*dclcase);
-    queueNm   char(10) const;
-    queueLb   char(10) const;
-    msgId     char(7) const;
-    msgData   varchar(256) const;
-    qMsgF     char(20) options(*nopass) const;
+    queueNm char(10) const;
+    queueLb char(10) const;
+    msgId   char(7) const;
+    msgData varchar(256) const;
+    qMsgF   char(20) options(*nopass) const;
   end-pi;
 
   // Send Nonprogram Message (SNDPGMMSG cannot be run by QCMDEXC)
   dcl-pr qmhsndm extpgm('QMHSNDM');
     msgId      char(7) const;
     qMsgF      char(20) const;
-    msgData    char(256) const options(*varsize);
+    msgData    char(256) options(*varsize) const;
     lenMsgData int(10) const;
     msgType    char(10) const;
     qMsgQ      char(20) const;
@@ -581,9 +581,9 @@ end-proc;
 
 dcl-proc sndQueueMsg;
   dcl-pi *n extproc(*dclcase);
-    queueNm   char(10) const;
-    queueLb   char(10) const;
-    text      varchar(256) const;
+    queueNm char(10) const;
+    queueLb char(10) const;
+    text    varchar(256) const;
   end-pi;
 
   dcl-s cmd varchar(1024);

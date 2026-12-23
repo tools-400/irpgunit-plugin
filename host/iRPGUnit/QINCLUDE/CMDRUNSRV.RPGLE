@@ -1,4 +1,4 @@
-**FREE
+**free
 /if defined(IRPGUNIT_CMDRUNSRV)
 /eof
 /endif
@@ -148,7 +148,7 @@ end-pr;
 // @return test suite
 ///
 dcl-pr crtTestSuite likeds(testSuite_t) extproc('CMDRUNSRV_crtTestSuite');
-  srvPgm const likeds(object_t);
+  srvPgm likeds(object_t) const;
 end-pr;
 
 ///
@@ -191,9 +191,9 @@ end-pr;
 // @return Test result
 ///
 dcl-pr runProc likeds(testCaseResult_t) extproc('CMDRUNSRV_runProc');
-  proc            pointer(*proc) const;
-  result          likeds(testCaseResult_t) value;
-  procNamePrefix  like(assertProcNm_t) const;
+  proc           pointer(*proc) const;
+  result         likeds(testCaseResult_t) value;
+  procNamePrefix like(assertProcNm_t) const;
 end-pr;
 
 ///

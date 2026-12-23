@@ -1,4 +1,4 @@
-**FREE
+**free
 //*
 // \brief Linked List Implementation
 //
@@ -93,8 +93,8 @@
 
 
 
-ctl-opt NOMAIN;
-ctl-opt COPYRIGHT('Copyright (c) 2007-2011 Mihael Schmidt. All rights reserved.');
+ctl-opt nomain;
+ctl-opt copyright('Copyright (c) 2007-2011 Mihael Schmidt. All rights reserved.');
 
 
 //-------------------------------------------------------------------------
@@ -126,12 +126,12 @@ ctl-opt COPYRIGHT('Copyright (c) 2007-2011 Mihael Schmidt. All rights reserved.'
 // \return Pointer to the list
 ///
 dcl-proc list_create export;
-  dcl-pi *N pointer;
+  dcl-pi *n pointer;
   end-pi;
 
-  dcl-s listPtr         pointer;
+  dcl-s listPtr pointer;
   dcl-ds header likeds(tmpl_header) based(listPtr);
-  dcl-s heapId          int(10);
+  dcl-s heapId int(10);
   cee_createHeap(heapId : *omit : *omit : *omit : *omit);
 
   // allocate memory for list header
@@ -167,8 +167,8 @@ end-proc;
 // \param Pointer to the list
 ///
 dcl-proc list_dispose export;
-  dcl-pi *N;
-    listPtr   pointer;
+  dcl-pi *n;
+    listPtr pointer;
   end-pi;
   dcl-ds header likeds(tmpl_header) based(listPtr);
   if (listPtr = *null);
@@ -209,25 +209,22 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_add export;
-  dcl-pi *N ind;
-    listPtr    pointer const;
-    ptrValue   pointer const;
-    length     uns(10) const;
-    pos        uns(10) const options(*nopass);
+  dcl-pi *n ind;
+    listPtr  pointer const;
+    ptrValue pointer const;
+    length   uns(10) const;
+    pos      uns(10) options(*nopass) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
-  dcl-s nextEntryPtr    pointer;
-  dcl-ds nextEntry likeds(tmpl_entry)
-  based(nextEntryPtr);
-  dcl-s prevEntryPtr    pointer;
-  dcl-ds prevEntry likeds(tmpl_entry)
-  based(prevEntryPtr);
-  dcl-s newEntryPtr     pointer;
-  dcl-ds newEntry likeds(tmpl_entry)
-  based(newEntryPtr);
-  dcl-s tmpPtr          pointer;
-  dcl-s retVal          ind inz(*on);
+  dcl-s nextEntryPtr pointer;
+  dcl-ds nextEntry likeds(tmpl_entry) based(nextEntryPtr);
+  dcl-s prevEntryPtr pointer;
+  dcl-ds prevEntry likeds(tmpl_entry) based(prevEntryPtr);
+  dcl-s newEntryPtr pointer;
+  dcl-ds newEntry likeds(tmpl_entry) based(newEntryPtr);
+  dcl-s tmpPtr pointer;
+  dcl-s retVal ind inz(*on);
   if (%parms() = 4);
 
     if (isLinkedListImpl(listPtr));
@@ -241,12 +238,12 @@ dcl-proc list_add export;
         if (nextEntry.prevE <> *null);
           prevEntryPtr = nextEntry.prevE;
         else;
-          // must be the start of the list (which has no previous entry)
+        // must be the start of the list (which has no previous entry)
         endif;
 
-        //
+
         // create new entry
-        //
+
 
         // alloc memory for this entry
         cee_getStorage(header.heapId:%size(tmpl_entry):newEntryPtr:*omit);
@@ -307,21 +304,19 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addFirst export;
-  dcl-pi *N ind;
-    listPtr    pointer;
-    valuePtr   pointer const;
-    length     uns(10) const;
+  dcl-pi *n ind;
+    listPtr  pointer;
+    valuePtr pointer const;
+    length   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
-  dcl-s newEntryPtr     pointer;
-  dcl-ds newEntry likeds(tmpl_entry)
-  based(newEntryPtr);
-  dcl-s nextEntryPtr    pointer;
-  dcl-ds nextEntry likeds(tmpl_entry)
-  based(nextEntryPtr);
-  dcl-s tmpPtr          pointer;
-  dcl-s retVal          ind inz(*on);
+  dcl-s newEntryPtr pointer;
+  dcl-ds newEntry likeds(tmpl_entry) based(newEntryPtr);
+  dcl-s nextEntryPtr pointer;
+  dcl-ds nextEntry likeds(tmpl_entry) based(nextEntryPtr);
+  dcl-s tmpPtr pointer;
+  dcl-s retVal ind inz(*on);
   if (isLinkedListImpl(listPtr));
 
     //
@@ -375,26 +370,24 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addLast export;
-  dcl-pi *N ind;
-    listPtr    pointer const;
-    valuePtr   pointer const;
-    length     uns(10) const;
+  dcl-pi *n ind;
+    listPtr  pointer const;
+    valuePtr pointer const;
+    length   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
-  dcl-s newEntryPtr     pointer;
-  dcl-ds newEntry likeds(tmpl_entry)
-  based(newEntryPtr);
-  dcl-s prevEntryPtr    pointer;
-  dcl-ds prevEntry likeds(tmpl_entry)
-  based(prevEntryPtr);
-  dcl-s tmpPtr          pointer;
-  dcl-s retVal          ind inz(*on);
+  dcl-s newEntryPtr pointer;
+  dcl-ds newEntry likeds(tmpl_entry) based(newEntryPtr);
+  dcl-s prevEntryPtr pointer;
+  dcl-ds prevEntry likeds(tmpl_entry) based(prevEntryPtr);
+  dcl-s tmpPtr pointer;
+  dcl-s retVal ind inz(*on);
   if (isLinkedListImpl(listPtr));
 
-    //
+
     // create new entry
-    //
+
 
     // alloc memory for this entry
     cee_getStorage(header.heapId:%size(tmpl_entry):newEntryPtr:*omit);
@@ -445,14 +438,14 @@ end-proc;
 //         *off = not all or none elements added
 ///
 dcl-proc list_addAll export;
-  dcl-pi *N ind;
-    listPtr      pointer const;
-    srcListPtr   pointer const;
+  dcl-pi *n ind;
+    listPtr    pointer const;
+    srcListPtr pointer const;
   end-pi;
 
-  dcl-s retVal          ind inz(*on);
+  dcl-s retVal ind inz(*on);
   dcl-ds header likeds(tmpl_header) based(srcListPtr);
-  dcl-s entryPtr        pointer;
+  dcl-s entryPtr pointer;
   dcl-ds entry likeds(tmpl_entry) based(entryPtr);
   if (isLinkedListImpl(listPtr) and
       isLinkedLIstImpl(srcListPtr));
@@ -494,57 +487,55 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_remove export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n ind;
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
-  //
+
   dcl-ds header likeds(tmpl_header) based(listPtr);
-  dcl-s ptr             pointer;
+  dcl-s ptr pointer;
   dcl-ds entry likeds(tmpl_entry) based(ptr);
-  dcl-s nextEntryPtr    pointer;
-  dcl-ds nextEntry likeds(tmpl_entry)
-  based(nextEntryPtr);
-  dcl-s prevEntryPtr    pointer;
-  dcl-ds prevEntry likeds(tmpl_entry)
-  based(prevEntryPtr);
-  dcl-s retVal          ind inz(*on);
+  dcl-s nextEntryPtr pointer;
+  dcl-ds nextEntry likeds(tmpl_entry) based(nextEntryPtr);
+  dcl-s prevEntryPtr pointer;
+  dcl-ds prevEntry likeds(tmpl_entry) based(prevEntryPtr);
+  dcl-s retVal ind inz(*on);
 
   if (isLinkedListImpl(listPtr));
 
-  // check if the position is outside of the list
-  if (index < 0 or index > header.size -1);
-  return *off;
-  endif;
+    // check if the position is outside of the list
+    if (index < 0 or index > header.size -1);
+      return *off;
+    endif;
 
-  ptr = getListEntryDs(listPtr : index);
-  if (ptr = *null);
-  return *off;
-  endif;
+    ptr = getListEntryDs(listPtr : index);
+    if (ptr = *null);
+      return *off;
+    endif;
 
-  nextEntryPtr = entry.nextE;
-  prevEntryPtr = entry.prevE;
+    nextEntryPtr = entry.nextE;
+    prevEntryPtr = entry.prevE;
 
-  if (prevEntryPtr <> *null);
-  prevEntry.nextE = nextEntryPtr;
-  endif;
+    if (prevEntryPtr <> *null);
+      prevEntry.nextE = nextEntryPtr;
+    endif;
 
-  if (nextEntryPtr <> *null);
-  nextEntry.prevE = prevEntryPtr;
-  endif;
+    if (nextEntryPtr <> *null);
+      nextEntry.prevE = prevEntryPtr;
+    endif;
 
-  // free memory
-  cee_freeStorage(entry.value : *omit);
-  cee_freeStorage(ptr : *omit);
+    // free memory
+    cee_freeStorage(entry.value : *omit);
+    cee_freeStorage(ptr : *omit);
 
-  // update header
-  header.size -= 1;
-  if (nextEntryPtr = *null);
-  header.lastEntry = prevEntryPtr;
-  endif;
-  if (prevEntryPtr = *null);
-  header.firstEntry = nextEntryPtr;
-  endif;
+    // update header
+    header.size -= 1;
+    if (nextEntryPtr = *null);
+      header.lastEntry = prevEntryPtr;
+    endif;
+    if (prevEntryPtr = *null);
+      header.firstEntry = nextEntryPtr;
+    endif;
 
   endif;
 
@@ -566,8 +557,8 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_removeFirst export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
+  dcl-pi *n ind;
+    listPtr pointer const;
   end-pi;
 
   return list_remove(listPtr : 0);
@@ -588,15 +579,15 @@ end-proc;
 //         *off = error (escape message)
 ///
 dcl-proc list_removeLast export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
+  dcl-pi *n ind;
+    listPtr pointer const;
   end-pi;
-  //
+
   dcl-ds header likeds(tmpl_header) based(listPtr);
   dcl-s retVal ind inz(*off);
 
   if (isLinkedListImpl(listPtr));
-  retVal = list_remove(listPtr : header.size - 1);
+    retVal = list_remove(listPtr : header.size - 1);
   endif;
 
   return retVal;
@@ -617,15 +608,15 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_clear export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
+  dcl-pi *n ind;
+    listPtr pointer const;
   end-pi;
   //
   dcl-ds header likeds(tmpl_header) based(listPtr);
-  dcl-s tmpPtr          pointer;
-  dcl-s ptr             pointer;
+  dcl-s tmpPtr pointer;
+  dcl-s ptr pointer;
   dcl-ds entry likeds(tmpl_entry) based(ptr);
-  dcl-s retVal          ind inz(*off);
+  dcl-s retVal ind inz(*off);
   if (isLinkedListImpl(listPtr));
 
     ptr = header.lastEntry;
@@ -673,8 +664,8 @@ end-proc;
 // \deprecated Use <em>list_iterate</em> instead.
 ///
 dcl-proc list_getNext export;
-  dcl-pi *N pointer;
-    listPtr   pointer const;
+  dcl-pi *n pointer;
+    listPtr pointer const;
   end-pi;
 
   return list_iterate(listPtr);
@@ -696,14 +687,14 @@ end-proc;
 // \return Pointer to entry or *nll if no more entries in list
 ///
 dcl-proc list_iterate export;
-  dcl-pi *N pointer;
-    listPtr   pointer const;
+  dcl-pi *n pointer;
+    listPtr pointer const;
   end-pi;
   //
   dcl-ds header likeds(tmpl_header) based(listPtr);
-  dcl-s entryPtr        pointer;
+  dcl-s entryPtr pointer;
   dcl-ds entry likeds(tmpl_entry) based(entryPtr);
-  dcl-s retVal          pointer;
+  dcl-s retVal pointer;
   if (isLinkedListImpl(listPtr));
 
     if (header.iteration + 1 = header.size);
@@ -745,8 +736,8 @@ end-proc;
 // \return Pointer to entry or *null if no more entries in list
 ///
 dcl-proc list_getPrev export;
-  dcl-pi *N pointer;
-    listPtr   pointer const;
+  dcl-pi *n pointer;
+    listPtr pointer const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -802,8 +793,8 @@ end-proc;
 // \deprecated Use <em>list_resetIteration</em> instead.
 ///
 dcl-proc list_abortIteration export;
-  dcl-pi *N;
-    listPtr   pointer const;
+  dcl-pi *n;
+    listPtr pointer const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -823,8 +814,8 @@ end-proc;
 // \param Pointer to the list
 ///
 dcl-proc list_resetIteration export;
-  dcl-pi *N;
-    listPtr   pointer const;
+  dcl-pi *n;
+    listPtr pointer const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -854,11 +845,11 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_replace export;
-  dcl-pi *N ind;
-    listPtr       pointer const;
-    ptrValue      pointer const;
-    lengthValue   uns(10) const;
-    index         uns(10) const;
+  dcl-pi *n ind;
+    listPtr     pointer const;
+    ptrValue    pointer const;
+    lengthValue uns(10) const;
+    index       uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -867,20 +858,20 @@ dcl-proc list_replace export;
   dcl-s retVal ind inz(*on);
   if (isLinkedListImpl(listPtr));
 
-  // check if the position is outside of the list
-  if (index < 0 or index > header.size -1);
-  return *off;
-  endif;
+    // check if the position is outside of the list
+    if (index < 0 or index > header.size -1);
+      return *off;
+    endif;
 
-  entryPtr = getListEntryDs(listPtr : index);
-  entry.length = lengthValue + 1;
-  cee_reallocateStorage(entry.value : lengthValue + 1 : *omit); // +1 for the null byte
+    entryPtr = getListEntryDs(listPtr : index);
+    entry.length = lengthValue + 1;
+    cee_reallocateStorage(entry.value : lengthValue + 1 : *omit); // +1 for the null byte
 
-  // copy value to the list entry
-  memcpy(ptrValue : entry.value : lengthValue);
+    // copy value to the list entry
+    memcpy(ptrValue : entry.value : lengthValue);
 
-  // set null to the last byte
-  memcpy(entry.value + lengthValue : %addr(hexNull) : 1);
+    // set null to the last byte
+    memcpy(entry.value + lengthValue : %addr(hexNull) : 1);
   endif;
 
   return retVal;
@@ -903,10 +894,10 @@ end-proc;
 //         *off = list does not contain value
 ///
 dcl-proc list_contains export;
-  dcl-pi *N ind;
-    listPtr       pointer const;
-    valuePtr      pointer const;
-    valueLength   uns(10) const;
+  dcl-pi *n ind;
+    listPtr     pointer const;
+    valuePtr    pointer const;
+    valueLength uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -946,19 +937,19 @@ end-proc;
 //         *off = list is not empty
 ///
 dcl-proc list_isEmpty export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
+  dcl-pi *n ind;
+    listPtr pointer const;
   end-pi;
   //
   dcl-ds header likeds(tmpl_header) based(listPtr);
   dcl-s retVal ind;
   if (isLinkedListImpl(listPtr));
 
-  if (header.size = 0);
-    retVal = *on;
-  else;
-    retVal = *off;
-  endif;
+    if (header.size = 0);
+      retVal = *on;
+    else;
+      retVal = *off;
+    endif;
 
   endif;
 
@@ -982,9 +973,9 @@ end-proc;
 //         entry at that position
 ///
 dcl-proc list_get export;
-  dcl-pi *N pointer;
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n pointer;
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1022,8 +1013,8 @@ end-proc;
 //         *null if the list is empty or an error occured
 ///
 dcl-proc list_getFirst export;
-  dcl-pi *N pointer;
-    listPtr   pointer const;
+  dcl-pi *n pointer;
+    listPtr pointer const;
   end-pi;
 
   dcl-s retVal pointer inz(*null);
@@ -1049,8 +1040,8 @@ end-proc;
 //         *null if the list is empty or an error occured
 ///
 dcl-proc list_getLast export;
-  dcl-pi *N pointer;
-    listPtr   pointer const;
+  dcl-pi *n pointer;
+    listPtr pointer const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1079,10 +1070,10 @@ end-proc;
 // \return index of the entry or -1 if entry not in list
 ///
 dcl-proc list_indexOf export;
-  dcl-pi *N int(10);
-  listPtr       pointer const;
-  valuePtr      pointer const;
-  valueLength   uns(10) const;
+  dcl-pi *n int(10);
+    listPtr     pointer const;
+    valuePtr    pointer const;
+    valueLength uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1127,10 +1118,10 @@ end-proc;
 // \return index of the entry or -1 if entry not in list
 ///
 dcl-proc list_lastIndexOf export;
-  dcl-pi *N int(10);
-    listPtr       pointer const;
-    valuePtr      pointer const;
-    valueLength   uns(10) const;
+  dcl-pi *n int(10);
+    listPtr     pointer const;
+    valuePtr    pointer const;
+    valueLength uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1177,11 +1168,11 @@ end-proc;
 //
 ///
 dcl-proc list_toCharArray export;
-  dcl-pi *N;
-    listPtr    pointer const;
-    arrayPtr   pointer const;
-    count      uns(10) const;
-    length     uns(10) const;
+  dcl-pi *n;
+    listPtr  pointer const;
+    arrayPtr pointer const;
+    count    uns(10) const;
+    length   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1236,8 +1227,8 @@ end-proc;
 //         *off = is no linked list implementation (escape message)
 ///
 dcl-proc isLinkedListImpl export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
+  dcl-pi *n ind;
+    listPtr pointer const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1249,8 +1240,8 @@ dcl-proc isLinkedListImpl export;
       isList = *off;
     endif;
 
-    on-error *all;
-      isList = *off;
+  on-error *all;
+    isList = *off;
   endmon;
 
   if (not isList);
@@ -1272,8 +1263,8 @@ end-proc;
 // \param Message id
 ///
 dcl-proc sendEscapeMessage export;
-  dcl-pi *N;
-    id   int(10) const;
+  dcl-pi *n;
+    id int(10) const;
   end-pi;
 
   dcl-pr sendProgramMessage extpgm('QMHSNDPM');
@@ -1318,9 +1309,9 @@ end-proc;
 // \return Pointer to list entry or *null
 ///
 dcl-proc getListEntryDs export;
-  dcl-pi *N pointer;
-    listPtr   pointer const;
-    pos       int(10) const;
+  dcl-pi *n pointer;
+    listPtr pointer const;
+    pos     int(10) const;
   end-pi;
 
   dcl-s i int(10);
@@ -1329,26 +1320,26 @@ dcl-proc getListEntryDs export;
   dcl-ds entry likeds(tmpl_entry) based(entryPtr);
   monitor;
     if (pos < header.size / 2);
-    // walk through the list from the start to the end
-    entryPtr = header.firstEntry;
-    for i = 0 to pos-1;
-      if (entryPtr = *null);
-        leave;
-      endif;
+      // walk through the list from the start to the end
+      entryPtr = header.firstEntry;
+      for i = 0 to pos-1;
+        if (entryPtr = *null);
+          leave;
+        endif;
 
-      entryPtr = entry.nextE;
-    endfor;
+        entryPtr = entry.nextE;
+      endfor;
 
     else;
-    // walk through the list from the end to the start
-    entryPtr = header.lastEntry;
-    for i = header.size -1 downto pos + 1;
-      if (entryPtr = *null);
-        leave;
-      endif;
+      // walk through the list from the end to the start
+      entryPtr = header.lastEntry;
+      for i = header.size -1 downto pos + 1;
+        if (entryPtr = *null);
+          leave;
+        endif;
 
-      entryPtr = entry.prevE;
-    endfor;
+        entryPtr = entry.prevE;
+      endfor;
 
     endif;
 
@@ -1372,7 +1363,7 @@ end-proc;
 // \return number of elements in the list or -1 if an error occurs
 ///
 dcl-proc list_size export;
-  dcl-pi *N uns(10);
+  dcl-pi *n uns(10);
     listPtr pointer const;
   end-pi;
 
@@ -1400,10 +1391,10 @@ end-proc;
 // \return new list
 ///
 dcl-proc list_sublist export;
-  dcl-pi *N pointer;
-    listPtr      pointer const;
-    startIndex   uns(10) const;
-    length       uns(10) const options(*nopass);
+  dcl-pi *n pointer;
+    listPtr    pointer const;
+    startIndex uns(10) const;
+    length     uns(10) options(*nopass) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1474,9 +1465,9 @@ end-proc;
 // \param Number positions to rotate list
 ///
 dcl-proc list_rotate export;
-  dcl-pi *N;
-    listPtr     pointer const;
-    rotatePos   int(10) const;
+  dcl-pi *n;
+    listPtr   pointer const;
+    rotatePos int(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1535,10 +1526,10 @@ end-proc;
 // \param List item to swap
 ///
 dcl-proc list_swap export;
-  dcl-pi *N ind;
-    listPtr    pointer const;
-    itemPos1   uns(10) const;
-    itemPos2   uns(10) const;
+  dcl-pi *n ind;
+    listPtr  pointer const;
+    itemPos1 uns(10) const;
+    itemPos2 uns(10) const;
   end-pi;
   if (isLinkedListImpl(listPtr));
     return internal_swap(listPtr : itemPos1 : itemPos2);
@@ -1549,12 +1540,12 @@ end-proc;
 
 
 dcl-proc internal_swap export;
-  dcl-pi *N ind;
-    listPtr    pointer const;
-    itemPos1   uns(10) const options(*omit);
-    itemPos2   uns(10) const options(*omit);
-    itemPtr1   pointer const options(*nopass);
-    itemPtr2   pointer const options(*nopass);
+  dcl-pi *n ind;
+    listPtr  pointer const;
+    itemPos1 uns(10) options(*omit) const;
+    itemPos2 uns(10) options(*omit) const;
+    itemPtr1 pointer options(*nopass) const;
+    itemPtr2 pointer options(*nopass) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1592,77 +1583,77 @@ dcl-proc internal_swap export;
     entryPtr1 = getListEntryDs(listPtr : itemPos1);
     entryPtr2 = getListEntryDs(listPtr : itemPos2);
 
-    elseif (%parms() = 5);
-      entryPtr1 = itemPtr1;
-      entryPtr2 = itemPtr2;
-    else;
-      return *off;
-    endif;
+  elseif (%parms() = 5);
+    entryPtr1 = itemPtr1;
+    entryPtr2 = itemPtr2;
+  else;
+    return *off;
+  endif;
 
-    // check if the entries are valid
-    if (entryPtr1 <> *null and entryPtr2 <> *null);
-      entryPtr1P = entry1.prevE;
-      entryPtr1N = entry1.nextE;
-      entryPtr2P = entry2.prevE;
-      entryPtr2N = entry2.nextE;
-
-
-      // check if the two nodes are neighbouring nodes
-      if (entry1.nextE = entryPtr2);
-        entry1.nextE = entry2.nextE;
-        entry2.nextE = entryPtr1;
-
-        entry2.prevE = entry1.prevE;
-        entry1.prevE = entryPtr2;
-
-        if (entryPtr1P <> *null);
-          entry1P.nextE = entryPtr2;
-        endif;
-
-        if (entryPtr2N <> *null);
-          entry2N.prevE = entryPtr1;
-        endif;
-
-      elseif (entry1.prevE = entryPtr2); // neighbouring nodes (other way round)
-        entry2.nextE = entry1.nextE;
-        entry1.nextE = entryPtr2;
-
-        entry1.prevE = entry2.prevE;
-        entry2.prevE = entryPtr1;
+  // check if the entries are valid
+  if (entryPtr1 <> *null and entryPtr2 <> *null);
+    entryPtr1P = entry1.prevE;
+    entryPtr1N = entry1.nextE;
+    entryPtr2P = entry2.prevE;
+    entryPtr2N = entry2.nextE;
 
 
-        if (entryPtr1N <> *null);
-          entry1N.prevE = entryPtr2;
-        endif;
+    // check if the two nodes are neighbouring nodes
+    if (entry1.nextE = entryPtr2);
+      entry1.nextE = entry2.nextE;
+      entry2.nextE = entryPtr1;
 
-        if (entryPtr2P <> *null);
-          entry2P.nextE = entryPtr1;
-        endif;
+      entry2.prevE = entry1.prevE;
+      entry1.prevE = entryPtr2;
 
-      else; // no neighbours
-        tmpPtr = entry1.nextE;
-        entry1.nextE = entry2.nextE;
-        entry2.nextE = tmpPtr;
+      if (entryPtr1P <> *null);
+        entry1P.nextE = entryPtr2;
+      endif;
 
-        tmpPtr = entry1.prevE;
-        entry1.prevE = entry2.prevE;
-        entry2.prevE = tmpPtr;
+      if (entryPtr2N <> *null);
+        entry2N.prevE = entryPtr1;
+      endif;
 
-        if (entryPtr1P <> *null);
-          entry1P.nextE = entryPtr2;
-        endif;
+    elseif (entry1.prevE = entryPtr2); // neighbouring nodes (other way round)
+      entry2.nextE = entry1.nextE;
+      entry1.nextE = entryPtr2;
 
-        if (entryPtr1N <> *null);
-          entry1N.prevE = entryPtr2;
-        endif;
+      entry1.prevE = entry2.prevE;
+      entry2.prevE = entryPtr1;
 
-        if (entryPtr2P <> *null);
-          entry2P.nextE = entryPtr1;
-        endif;
 
-        if (entryPtr2N <> *null);
-          entry2N.prevE = entryPtr1;
-        endif;
+      if (entryPtr1N <> *null);
+        entry1N.prevE = entryPtr2;
+      endif;
+
+      if (entryPtr2P <> *null);
+        entry2P.nextE = entryPtr1;
+      endif;
+
+    else; // no neighbours
+      tmpPtr = entry1.nextE;
+      entry1.nextE = entry2.nextE;
+      entry2.nextE = tmpPtr;
+
+      tmpPtr = entry1.prevE;
+      entry1.prevE = entry2.prevE;
+      entry2.prevE = tmpPtr;
+
+      if (entryPtr1P <> *null);
+        entry1P.nextE = entryPtr2;
+      endif;
+
+      if (entryPtr1N <> *null);
+        entry1N.prevE = entryPtr2;
+      endif;
+
+      if (entryPtr2P <> *null);
+        entry2P.nextE = entryPtr1;
+      endif;
+
+      if (entryPtr2N <> *null);
+        entry2N.prevE = entryPtr1;
+      endif;
 
     endif;
 
@@ -1716,15 +1707,15 @@ end-proc;
 // \param Pointer to user data (optional)
 ///
 dcl-proc list_foreach export;
-  dcl-pi *N;
-    listPtr    pointer const;
-    procPtr    pointer(*proc) const;
-    userData   pointer const options(*nopass);
+  dcl-pi *n;
+    listPtr  pointer const;
+    procPtr  pointer(*proc) const;
+    userData pointer options(*nopass) const;
   end-pi;
 
-  dcl-pr foreachProc extproc(procPtr);
+  dcl-pr foreachProc extproc(procptr);
     valuePtr pointer const;
-    userData pointer const options(*nopass);
+    userData pointer options(*nopass) const;
   end-pr;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1776,21 +1767,19 @@ end-proc;
 // \return character representation of all list items
 ///
 dcl-proc list_toString export;
-  dcl-pi *N varchar(65535);
-    listPtr         pointer const;
-    pSeparator      varchar(1) const  options(*omit:*nopass);
-    pEnclosing      varchar(100) const  options(*nopass);
-    pEnclosingEnd   varchar(100) const  options(*nopass);
+  dcl-pi *n varchar(65535);
+    listPtr       pointer const;
+    pSeparator    varchar(1) options(*omit: *nopass) const;
+    pEnclosing    varchar(100) options(*nopass) const;
+    pEnclosingEnd varchar(100) options(*nopass) const;
   end-pi;
 
-  dcl-s noSeparator     ind inz(*off);
-  dcl-s separator       char(1) inz(',');
-  dcl-s enclosingStart
-  varchar(100);
-  dcl-s enclosingEnd
-  varchar(100);
-  dcl-s valuePtr        pointer;
-  dcl-s retVal          varchar(65535);
+  dcl-s noSeparator ind inz(*off);
+  dcl-s separator char(1) inz(',');
+  dcl-s enclosingStart varchar(100);
+  dcl-s enclosingEnd varchar(100);
+  dcl-s valuePtr pointer;
+  dcl-s retVal varchar(65535);
   if (isLinkedListImpl(listPtr));
 
     // check if separator is passed
@@ -1853,21 +1842,21 @@ end-proc;
 // \return Pointer to the filled list
 ///
 dcl-proc list_split export;
-  dcl-pi *N pointer opdesc;
-    pString      char(65535) const options(*varsize);
-    pSeparator   char(1) const options(*nopass);
+  dcl-pi *n pointer opdesc;
+    pString    char(65535) options(*varsize) const;
+    pSeparator char(1) options(*nopass) const;
   end-pi;
 
-  dcl-s descType  int(10);
-  dcl-s dataType  int(10);
+  dcl-s descType int(10);
+  dcl-s dataType int(10);
   dcl-s descInfo1 int(10);
   dcl-s descInfo2 int(10);
-  dcl-s length    int(10);
+  dcl-s length int(10);
 
-  dcl-s list      pointer;
-  dcl-s token     pointer;
+  dcl-s list pointer;
+  dcl-s token pointer;
   dcl-s separator char(1) inz(';');
-  dcl-s string    char(65535) inz(*blank);
+  dcl-s string char(65535) inz(*blank);
   cee_getOpDescInfo(1: descType: dataType: descInfo1: descInfo2: length: *omit);
   string = %subst(pString: 1: length);
 
@@ -1896,8 +1885,8 @@ end-proc;
 // \param Pointer to the list
 ///
 dcl-proc list_reverse export;
-  dcl-pi *N;
-    listPtr   pointer const;
+  dcl-pi *n;
+    listPtr pointer const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1933,8 +1922,8 @@ end-proc;
 // \return Pointer to te new list
 ///
 dcl-proc list_copy export;
-  dcl-pi *N pointer;
-    listPtr   pointer const;
+  dcl-pi *n pointer;
+    listPtr pointer const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -1976,10 +1965,10 @@ end-proc;
 // \return number of copies of passed value in the list
 ///
 dcl-proc list_frequency export;
-  dcl-pi *N uns(10);
-    listPtr       pointer const;
-    valuePtr      pointer const;
-    valueLength   uns(10) const;
+  dcl-pi *n uns(10);
+    listPtr     pointer const;
+    valuePtr    pointer const;
+    valueLength uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -2028,17 +2017,17 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addString export;
-  dcl-pi *N ind opdesc;
-    listPtr   pointer const;
-    value     char(65535) const options(*varsize);
-    index     uns(10) const options(*nopass);
+  dcl-pi *n ind opdesc;
+    listPtr pointer const;
+    value   char(65535) options(*varsize) const;
+    index   uns(10) options(*nopass) const;
   end-pi;
 
-  dcl-s descType  int(10);
-  dcl-s dataType  int(10);
+  dcl-s descType int(10);
+  dcl-s dataType int(10);
   dcl-s descInfo1 int(10);
   dcl-s descInfo2 int(10);
-  dcl-s length    int(10);
+  dcl-s length int(10);
 
   dcl-s string char(65535) inz(*blank);
   cee_getOpDescInfo(2: descType: dataType: descInfo1: descInfo2: length: *omit);
@@ -2077,10 +2066,10 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addInteger export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    value     int(10) const;
-    index     uns(10) const options(*nopass);
+  dcl-pi *n ind;
+    listPtr pointer const;
+    value   int(10) const;
+    index   uns(10) options(*nopass) const;
   end-pi;
 
   dcl-s integer int(10);
@@ -2119,10 +2108,10 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addLong export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    value     int(20) const;
-    index     uns(10) const options(*nopass);
+  dcl-pi *n ind;
+    listPtr pointer const;
+    value   int(20) const;
+    index   uns(10) options(*nopass) const;
   end-pi;
 
   dcl-s local int(20);
@@ -2161,10 +2150,10 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addShort export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    value     int(5) const;
-    index     uns(10) const options(*nopass);
+  dcl-pi *n ind;
+    listPtr pointer const;
+    value   int(5) const;
+    index   uns(10) options(*nopass) const;
   end-pi;
 
   dcl-s local int(5);
@@ -2203,10 +2192,10 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addFloat export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    value     float(4) const;
-    index     uns(10) const options(*nopass);
+  dcl-pi *n ind;
+    listPtr pointer const;
+    value   float(4) const;
+    index   uns(10) options(*nopass) const;
   end-pi;
 
   dcl-s local float(4);
@@ -2245,10 +2234,10 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addDouble export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    value     float(8) const;
-    index     uns(10) const options(*nopass);
+  dcl-pi *n ind;
+    listPtr pointer const;
+    value   float(8) const;
+    index   uns(10) options(*nopass) const;
   end-pi;
 
   dcl-s local float(8);
@@ -2287,10 +2276,10 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addBoolean export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    value     ind const;
-    index     uns(10) const options(*nopass);
+  dcl-pi *n ind;
+    listPtr pointer const;
+    value   ind const;
+    index   uns(10) options(*nopass) const;
   end-pi;
 
   dcl-s local ind;
@@ -2329,13 +2318,13 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addDecimal export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    value     packed(15:5) const;
-    index     uns(10) const options(*nopass);
+  dcl-pi *n ind;
+    listPtr pointer const;
+    value   packed(15: 5) const;
+    index   uns(10) options(*nopass) const;
   end-pi;
 
-  dcl-s local packed(15:5);
+  dcl-s local packed(15: 5);
   local = value;
 
   if (%parms() = 2);
@@ -2371,10 +2360,10 @@ end-proc;
 //         *off = error
 ///
 dcl-proc list_addDate export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    value     date const;
-    index     uns(10) const options(*nopass);
+  dcl-pi *n ind;
+    listPtr pointer const;
+    value   date const;
+    index   uns(10) options(*nopass) const;
   end-pi;
 
   dcl-s local date;
@@ -2404,9 +2393,9 @@ end-proc;
 // \return Character string of the specified position
 ///
 dcl-proc list_getString export;
-  dcl-pi *N char(65535);
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n char(65535);
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -2453,9 +2442,9 @@ end-proc;
 // \return Integer value of the specified position
 ///
 dcl-proc list_getInteger export;
-  dcl-pi *N int(10);
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n int(10);
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -2506,9 +2495,9 @@ end-proc;
 // \return Short value of the specified position
 ///
 dcl-proc list_getShort export;
-  dcl-pi *N int(5);
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n int(5);
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -2559,9 +2548,9 @@ end-proc;
 // \return Long value of the specified position
 ///
 dcl-proc list_getLong export;
-  dcl-pi *N int(20);
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n int(20);
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
   //
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -2612,9 +2601,9 @@ end-proc;
 // \return Float value of the specified position
 ///
 dcl-proc list_getFloat export;
-  dcl-pi *N float(4);
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n float(4);
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -2665,9 +2654,9 @@ end-proc;
 // \return Double value of the specified position
 ///
 dcl-proc list_getDouble export;
-  dcl-pi *N float(8);
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n float(8);
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -2718,9 +2707,9 @@ end-proc;
 // \return Boolean value of the specified position
 ///
 dcl-proc list_getBoolean export;
-  dcl-pi *N ind;
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n ind;
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -2771,16 +2760,16 @@ end-proc;
 // \return Packed decimal value of the specified position
 ///
 dcl-proc list_getDecimal export;
-  dcl-pi *N packed(15:5);
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n packed(15: 5);
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
   dcl-s entryPtr pointer;
   dcl-ds entry likeds(tmpl_entry) based(entryPtr);
-  dcl-s temp packed(15:5) based(entry.value);
-  dcl-s testVar packed(15:5);
+  dcl-s temp packed(15: 5) based(entry.value);
+  dcl-s testVar packed(15: 5);
   if (isLinkedListImpl(listPtr));
     // check if list is empty or the position is outside of the list
     if (header.size = 0);
@@ -2824,9 +2813,9 @@ end-proc;
 // \return Date value of the specified position
 ///
 dcl-proc list_getDate export;
-  dcl-pi *N date;
-    listPtr   pointer const;
-    index     uns(10) const;
+  dcl-pi *n date;
+    listPtr pointer const;
+    index   uns(10) const;
   end-pi;
 
   dcl-ds header likeds(tmpl_header) based(listPtr);
@@ -2875,7 +2864,7 @@ end-proc;
 // \throws CPF9898 Position out of bounds
 ///
 dcl-proc list_removeRange export;
-  dcl-pi *N;
+  dcl-pi *n;
     listPtr         pointer const;
     index           uns(10) const;
     pNumberElements uns(10) const;
@@ -2917,13 +2906,13 @@ end-proc;
 // \param Procedure pointer to the sort procedure
 ///
 dcl-proc list_sort export;
-  dcl-pi *N;
-    listPtr         pointer const;
-    sortAlgorithm   pointer(*proc) const;
+  dcl-pi *n;
+    listPtr       pointer const;
+    sortAlgorithm pointer(*proc) const;
   end-pi;
 
   dcl-pr sort extproc(sortAlgorithm);
-    listPtr   pointer const;
+    listPtr pointer const;
   end-pr;
   if (isLinkedListImpl(listPtr));
     sort(listPtr);
@@ -2945,14 +2934,13 @@ end-proc;
 // \param Skip duplicates (default: *off)
 ///
 dcl-proc list_merge export;
-  dcl-pi *N;
+  dcl-pi *n;
     destList        pointer const;
     sourceList      pointer const;
-    pSkipDuplicates ind const options(*nopass);
+    pSkipDuplicates ind options(*nopass) const;
   end-pi;
 
-  dcl-s skipDuplicates
-  ind inz(*off);
+  dcl-s skipDuplicates ind inz(*off);
   dcl-ds header likeds(tmpl_header) based(sourceList);
   dcl-s entryPtr pointer;
   dcl-ds entry likeds(tmpl_entry) based(entryPtr);

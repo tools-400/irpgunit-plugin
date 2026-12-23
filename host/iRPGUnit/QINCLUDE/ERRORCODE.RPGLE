@@ -1,5 +1,5 @@
-**FREE
-/if not defined (irpgunit_errorcode)
+**free
+/if not defined(irpgunit_errorcode)
 /define irpgunit_errorcode
 
 // ==========================================================================
@@ -19,26 +19,25 @@
 dcl-ds errorCode_t qualified template;
   // Bytestprovided. The number of bytes that the calling application
   // provides for the error code.
-  bytPrv          int(10) inz(%size(errorCode_t));
+  bytPrv     int(10) inz(%size(errorCode_t));
   // Bytes available. The length of the error information available to
   // the API to return, in bytes. If this is 0, no error was detected an
   // none of the fields that follow this field in the structure are chand.
-  bytAvl          int(10) inz(0);
+  bytAvl     int(10) inz(0);
   // Exception ID. The identifier for the message for the error conditio
-  excID           char(7);
+  excID      char(7);
   // Reserved
-  reserved_1      char(1);
+  reserved_1 char(1);
   // Exception data
-  excDta          char(240);
+  excDta     char(240);
 end-ds;
 
 // Error Code data structure to force error message percolation.
-dcl-ds percolateErrors_t
-       qualified template;
+dcl-ds percolateErrors_t qualified template;
   // No bytes provided. If an error occurs, an exception is returned to e caller
   // to indicate that the requested function failed.
-  bytPrv          int(10) inz(0);
-  bytAvl          int(10) inz(0);
+  bytPrv int(10) inz(0);
+  bytAvl int(10) inz(0);
 end-ds;
 
 /endif

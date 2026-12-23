@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Job Log Reader.
 // ==========================================================================
@@ -13,38 +13,38 @@
 
 // Handle of a job log reader. Its fields are used by module JOBLOG only.
 dcl-ds hJobLogReader_t qualified template;
-  isPrepared ind;
-  fldSlcSize int(10);
-  msgQ       varchar(10);
-  currMsgCnt int(10);
-  data       char(1024);
+  isPrepared  ind;
+  fldSlcSize  int(10);
+  msgQ        varchar(10);
+  currMsgCnt  int(10);
+  data        char(1024);
   fieldSelect likeds(fldSelect_QGYOLJBL_t) overlay(data);
 end-ds;
 
 dcl-ds jl_rd_msgInfo_t qualified template;
-  severity   int(10);
-  id         char(7);
-  type       char(10);
-  key        char(4);
-  file       char(10);
-  lib        char(10);
-  sndTime    timestamp;
-  threadId   char(8);
-  timeZone   char(10);
+  severity int(10);
+  id       char(7);
+  type     char(10);
+  key      char(4);
+  file     char(10);
+  lib      char(10);
+  sndTime  timestamp;
+  threadId char(8);
+  timeZone char(10);
 end-ds;
 
 dcl-pr jl_rd_callback ind;
-  i_hMsgInfo    pointer      const;
-  i_pUserData   pointer      const;
-  i_msgId       char(7)      const;
+  i_hMsgInfo    pointer const;
+  i_pUserData   pointer const;
+  i_msgId       char(7) const;
   i_msgText     varchar(132) const;
-  i_msgSentTime timestamp    const;
+  i_msgSentTime timestamp const;
 end-pr;
 
-dcl-c JL_RD_NEXT     '*NEXT';
+dcl-c JL_RD_NEXT '*NEXT';
 dcl-c JL_RD_PREVIOUS '*PRV';
-dcl-c JL_RD_MSG_EXT  '*EXT';
-dcl-c JL_RD_MSG_ALL  '*';
+dcl-c JL_RD_MSG_EXT '*EXT';
+dcl-c JL_RD_MSG_ALL '*';
 
 ///
 // Initialize Job Log Reader Instance
@@ -129,25 +129,25 @@ end-pr;
 // @return Success indicator (*ON=message found and processed, *OFF=message not found)
 ///
 dcl-pr JobLogReader_getMsg ind extproc('JOBLOG_JobLogReader_getMsg');
-  i_msgKey     char(4) const;
-  i_callback   pointer(*proc) const;
-  i_pUserData  pointer options(*nopass) const;
-  i_fieldId01  int(10) options(*nopass) const;
-  i_fieldId02  int(10) options(*nopass) const;
-  i_fieldId03  int(10) options(*nopass) const;
-  i_fieldId04  int(10) options(*nopass) const;
-  i_fieldId05  int(10) options(*nopass) const;
-  i_fieldId06  int(10) options(*nopass) const;
-  i_fieldId07  int(10) options(*nopass) const;
-  i_fieldId08  int(10) options(*nopass) const;
-  i_fieldId09  int(10) options(*nopass) const;
-  i_fieldId10  int(10) options(*nopass) const;
-  i_fieldId11  int(10) options(*nopass) const;
-  i_fieldId12  int(10) options(*nopass) const;
-  i_fieldId13  int(10) options(*nopass) const;
-  i_fieldId14  int(10) options(*nopass) const;
-  i_fieldId15  int(10) options(*nopass) const;
-  i_fieldId16  int(10) options(*nopass) const;
+  i_msgKey    char(4) const;
+  i_callback  pointer(*proc) const;
+  i_pUserData pointer options(*nopass) const;
+  i_fieldId01 int(10) options(*nopass) const;
+  i_fieldId02 int(10) options(*nopass) const;
+  i_fieldId03 int(10) options(*nopass) const;
+  i_fieldId04 int(10) options(*nopass) const;
+  i_fieldId05 int(10) options(*nopass) const;
+  i_fieldId06 int(10) options(*nopass) const;
+  i_fieldId07 int(10) options(*nopass) const;
+  i_fieldId08 int(10) options(*nopass) const;
+  i_fieldId09 int(10) options(*nopass) const;
+  i_fieldId10 int(10) options(*nopass) const;
+  i_fieldId11 int(10) options(*nopass) const;
+  i_fieldId12 int(10) options(*nopass) const;
+  i_fieldId13 int(10) options(*nopass) const;
+  i_fieldId14 int(10) options(*nopass) const;
+  i_fieldId15 int(10) options(*nopass) const;
+  i_fieldId16 int(10) options(*nopass) const;
 end-pr;
 
 ///
@@ -179,7 +179,7 @@ end-pr;
 // @return Character value of the specified field or default value if not found
 ///
 dcl-pr JobLogReader_getCharValue varchar(3000) extproc('JOBLOG_JobLogReader_getCharValue');
-  i_hMsgInfo  pointer const;
-  i_fieldId   int(10) const;
-  i_dftValue  varchar(256) options(*nopass) const;
+  i_hMsgInfo pointer const;
+  i_fieldId  int(10) const;
+  i_dftValue varchar(256) options(*nopass) const;
 end-pr;

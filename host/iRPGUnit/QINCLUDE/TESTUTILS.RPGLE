@@ -1,5 +1,5 @@
-**FREE
-/if not defined (IRPGUNIT_TESTUTILS)
+**free
+/if not defined(IRPGUNIT_TESTUTILS)
 /define IRPGUNIT_TESTUTILS
 // ==========================================================================
 //  iRPGUnit - Utilities.

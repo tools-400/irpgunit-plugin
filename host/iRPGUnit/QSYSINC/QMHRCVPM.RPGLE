@@ -1,9 +1,9 @@
-**FREE
-//
+**free
+
 // Receive Program Message API prototype.
-//
+
 // http://publib.boulder.ibm.com/iseries/v5r2/ic2924/index.htm?info/apis/QMHRCVPM.HTM
-//
+
 
 dcl-pr qmhrcvpm extpgm('QMHRCVPM');
   msgInfo    char(32767) options(*varsize);
@@ -16,10 +16,10 @@ dcl-pr qmhrcvpm extpgm('QMHRCVPM');
   waitTime   int(10) const;
   msgAction  char(10) const;
   errorCode  char(32767) options(*varsize) noopt;
-  lenStkE    int(10) options(*nopass) const;     // | optGrp 1
-  callStkEQ  char(20) options(*nopass) const;    // |
-  callStkEDT char(10) options(*nopass) const;    // | optGrp 2
-  ccsid      int(10) options(*nopass) const;     // |
+  lenStkE    int(10) options(*nopass) const; // | optGrp 1
+  callStkEQ  char(20) options(*nopass) const; // |
+  callStkEDT char(10) options(*nopass) const; // | optGrp 2
+  ccsid      int(10) options(*nopass) const; // |
 end-pr;
 
 dcl-ds rcvm0200hdr qualified template;
@@ -43,7 +43,7 @@ dcl-ds rcvm0200hdr qualified template;
   rcvPgmSttNb           char(4);
   sendingType           char(1);
   rcvType               char(1);
-  *N                    char(1);
+  *n                    char(1);
   ccsidCnvStsIndForTxt  int(10);
   ccsidCnvStsIndForData int(10);
   alertOpt              char(9);
@@ -111,9 +111,9 @@ dcl-ds rcvm0300sender qualified template;
   lenLngRcvProcNm  int(10);
   mSecs            char(6);
   sndUsrPrf        char(10);
-  //   char(*)   Long sending program name
-  //   char(*)   Long sending procedure name
-  //   char(*)   Long receiving procedure name
+//   char(*)   Long sending program name
+//   char(*)   Long sending procedure name
+//   char(*)   Long receiving procedure name
 end-ds;
 
 //----------------------------------------------------------------------
@@ -122,29 +122,29 @@ end-ds;
 
 // Format Name:
 
-dcl-c BRIEF_MSG_INFO                 'RCVM0100'; // - brief message information format
-dcl-c EXTENDED_MSG_INFO              'RCVM0200'; // - extended format
-dcl-c ALL_MSG_INFO_WITH_SENDER_INFO  'RCVM0300'; // - most detailed format
+dcl-c BRIEF_MSG_INFO 'RCVM0100'; // - brief message information format
+dcl-c EXTENDED_MSG_INFO 'RCVM0200'; // - extended format
+dcl-c ALL_MSG_INFO_WITH_SENDER_INFO 'RCVM0300'; // - most detailed format
 
 /if not defined(THIS_CALL_STK_ENT)
 /define THIS_CALL_STK_ENT
 // The current call stack entry.
-dcl-c THIS_CALL_STK_ENT  '*';
+dcl-c THIS_CALL_STK_ENT '*';
 /endif
 
 // No message key.
-dcl-c NO_MSG_KEY  '';
+dcl-c NO_MSG_KEY '';
 
 // Do not wait for receiving the message.
-dcl-c NO_WAIT     0;
+dcl-c NO_WAIT 0;
 
 // Message action:
 // - keep the message in the message queue and mark it as an old message
-dcl-c KEEP_UNCHANGED  '*SAME';
+dcl-c KEEP_UNCHANGED '*SAME';
 
 // - keep the message in the message queue and mark it as an old message
-dcl-c MARK_AS_OLD     '*OLD';
+dcl-c MARK_AS_OLD '*OLD';
 
 // - remove the message after receiving it
-dcl-c REMOVE_MSG      '*REMOVE';
+dcl-c REMOVE_MSG '*REMOVE';
 

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Operational Desc. for Cobol.
 // ==========================================================================
@@ -17,7 +17,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -33,42 +33,42 @@ ctl-opt NoMain Option(*SrcStmt);
 // assert() prototypes old style, new style
 // and brand new style with 'opdesc' (v4).
 dcl-pr assert_v3_oldStyle extproc('assert');
-  condition       ind const;
-  msgIfFalse      like(OldMsg_t) options(*nopass) const;
+  condition  ind const;
+  msgIfFalse like(OldMsg_t) options(*nopass) const;
 end-pr;
 
 dcl-pr assert_v3_newStyle extproc('assert');
-  condition       ind const;
-  msgIfFalse      varchar(16384) options(*varsize: *nopass) const;
+  condition  ind const;
+  msgIfFalse varchar(16384) options(*varsize: *nopass) const;
 end-pr;
 
 dcl-pr assert_v4_fix_length extproc('assert') opdesc;
-  condition       ind const;
-  msgIfFalse      char(16384) options(*varsize: *nopass) const;
+  condition  ind const;
+  msgIfFalse char(16384) options(*varsize: *nopass) const;
 end-pr;
 
 dcl-pr assert_v4_varying_length extproc('assert') opdesc;
-  condition       ind const;
-  msgIfFalse      varchar(16384) options(*varsize: *nopass) const;
+  condition  ind const;
+  msgIfFalse varchar(16384) options(*varsize: *nopass) const;
 end-pr;
 
 // aEqual() prototypes with and without 'opdesc'.
 dcl-pr aEqual_v3 extproc('aEqual');
-  expected        char(32565) const;
-  actual          char(32565) const;
-  fieldName       varchar(64) options(*nopass: *omit) const;
+  expected  char(32565) const;
+  actual    char(32565) const;
+  fieldName varchar(64) options(*nopass: *omit) const;
 end-pr;
 
 dcl-pr aEqual_v4_fix_length extproc('aEqual') opdesc;
-  expected        char(32565) const;
-  actual          char(32565) const;
-  fieldName       char(64) options(*nopass: *omit) const;
+  expected  char(32565) const;
+  actual    char(32565) const;
+  fieldName char(64) options(*nopass: *omit) const;
 end-pr;
 
 dcl-pr aEqual_varying_length extproc('aEqual') opdesc;
-  expected        varchar(32565) const;
-  actual          varchar(32565) const;
-  fieldName       varchar(64) options(*nopass: *omit) const;
+  expected  varchar(32565) const;
+  actual    varchar(32565) const;
+  fieldName varchar(64) options(*nopass: *omit) const;
 end-pr;
 
 //----------------------------------------------------------------------

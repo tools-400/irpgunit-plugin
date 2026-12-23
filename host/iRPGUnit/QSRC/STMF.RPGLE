@@ -1,4 +1,4 @@
-**FREE
+**free
 ///
 // ==========================================================================
 //  iRPGunit - Stream File Utilities.
@@ -56,7 +56,7 @@ dcl-proc Stmf_getCurrentDirectory export;
   dcl-s dirBuff char(4096);
   dcl-s currDir like(ifsStmf_t);
 
-  if (getcwd(dirBuff: %size(dirBuff)) = *NULL);
+  if (getcwd(dirBuff: %size(dirBuff)) = *null);
     sndEscapeMsgAboveCtlBdy('Error: Could not get current directory.');
   endif;
 
@@ -71,7 +71,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc Stmf_resolvePath export;
   dcl-pi *n like(ifsStmf_t);
-    stmf   like(ifsStmf_t) const;
+    stmf like(ifsStmf_t) const;
   end-pi;
 
   dcl-s resolvedPath like(ifsStmf_t);
@@ -98,7 +98,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc Stmf_exists export;
   dcl-pi *n ind;
-    stmf   like(ifsStmf_t) const;
+    stmf like(ifsStmf_t) const;
   end-pi;
 
   dcl-s exists ind;
@@ -122,7 +122,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc Stmf_getLastChgDate export;
   dcl-pi *n timestamp;
-    stmf   like(ifsStmf_t) const;
+    stmf like(ifsStmf_t) const;
   end-pi;
 
   dcl-s lastChgDate timestamp;
@@ -149,7 +149,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc Stmf_getCcsid export;
   dcl-pi *n like(ccsid_t);
-    stmf   like(ifsStmf_t) const;
+    stmf like(ifsStmf_t) const;
   end-pi;
 
   dcl-s ccsid like(ccsid_t);
@@ -176,7 +176,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc Stmf_getType export;
   dcl-pi *n varchar(10);
-    stmf   like(ifsStmf_t) const;
+    stmf like(ifsStmf_t) const;
   end-pi;
 
   dcl-s fileExtension varchar(10);
@@ -204,7 +204,7 @@ end-proc;
 
 dcl-proc convertEpochDate;
   dcl-pi *n timestamp extproc(*dclcase);
-    epochTime   int(10) const;
+    epochTime int(10) const;
   end-pi;
 
   dcl-s tmStmp timestamp;
@@ -221,11 +221,11 @@ dcl-proc convertEpochDate;
 
   if (localtime_r(epochTime: time) <> *null);
     if (strftime(%addr(ftimest): %size(ftimest): %trim(ftimef): time) > 0);
-       tmStmp=%timestamp(ftimest.date + '-' + ftimest.time + '.000000');
+      tmStmp=%timestamp(ftimest.date + '-' + ftimest.time + '.000000');
     endif;
   endif;
 
- return tmStmp;
+  return tmStmp;
 
 
 end-proc;

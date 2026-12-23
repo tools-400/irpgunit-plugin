@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Extract Test Cases.
 // ==========================================================================
@@ -56,7 +56,7 @@ end-pr;
 ///
 dcl-pr getTestSuite likeds(testSuite_t) extproc('EXTTST_getTestSuite');
   procNmList likeds(procNmList_t) const;
-  isCobol    ind const options(*nopass);
+  isCobol    ind options(*nopass) const;
 end-pr;
 
 ///

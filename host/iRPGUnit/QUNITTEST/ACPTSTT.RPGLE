@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Acceptance tests.
 // ==========================================================================
@@ -19,7 +19,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -40,15 +40,15 @@ ctl-opt NoMain Option(*SrcStmt);
 //----------------------------------------------------------------------
 
 // Constants for the 'run' procedure.
-dcl-c errorExpected const(*on);
-dcl-c noError const(*off);
+dcl-c errorExpected *on;
+dcl-c noError *off;
 
 //----------------------------------------------------------------------
 //   Global Variables
 //----------------------------------------------------------------------
 
 // Message text.
-dcl-s msgTxt  char(256);
+dcl-s msgTxt char(256);
 dcl-s numRows int(10);
 
 //----------------------------------------------------------------------
@@ -243,7 +243,7 @@ dcl-proc testError export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-s testStartTime   timestamp;
+  dcl-s testStartTime timestamp;
   dcl-s i int(10);
 
   if (TestSuite_isDirty('TESTPGM06': 'QTEMP'));
@@ -1297,7 +1297,7 @@ dcl-proc testOptionsExact export;
   end-pi;
 
   dcl-s i int(10);
-  dcl-s count           int(10) inz(1406);
+  dcl-s count int(10) inz(1406);
 
   monitor;
     runCmd('RUCRTRPG TSTPGM(QTEMP/TESTPGM20) +
@@ -1320,7 +1320,7 @@ dcl-proc testErrorInAPI export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-s testStartTime   timestamp;
+  dcl-s testStartTime timestamp;
   dcl-s i int(10);
 
   if (TestSuite_isDirty('TESTPGM22': 'QTEMP'));
@@ -1370,21 +1370,21 @@ end-proc;
 
 dcl-proc run;
   dcl-pi *n extproc(*dclcase);
-    cmd             varchar(32767) const;
-    errorExpected   ind const options(*NoPass);
-    msgType         char(10) const options(*NoPass);
-    msgTxt          char(256) options(*NoPass);
+    cmd           varchar(32767) const;
+    errorExpected ind options(*nopass) const;
+    msgType       char(10) options(*nopass) const;
+    msgTxt        char(256) options(*nopass);
   end-pi;
 
 
-  if %parms >= 2 and errorExpected;
+  if (%parms >= 2 and errorExpected);
     callp(e) qcmdexc( cmd: %len(cmd) );
     assert( %error: 'Expected error missing');
   else;
     qcmdexc( cmd: %len(cmd) );
   endif;
 
-  if %parms >= 4;
+  if (%parms >= 4);
     msgTxt = rcvMsgTxt( msgType );
   endif;
 

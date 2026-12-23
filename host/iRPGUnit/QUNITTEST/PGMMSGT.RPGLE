@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test PGMMSG.
 // ==========================================================================
@@ -20,7 +20,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -74,7 +74,7 @@ dcl-proc procWithError;
 
   return (1 / zero); // statement in error
 
-end-proc procWithError;
+end-proc;
 
 
 //----------------------------------------------------------------------
@@ -118,7 +118,7 @@ dcl-proc test_rcvExcpMsgInfo export;
     procWithError();
     fail('procWithError() did not raise an error.');
   on-error;
-     // Success.
+  // Success.
   endmon;
 
   excpMsgInfo = rcvExcpMsgInfo();
@@ -145,7 +145,7 @@ dcl-proc test_rcvExcpMsgInfo export;
     msgKey = getHighestMsgKey();
     aEqual('75': excpMsgInfo.qSndStmt.specNb); // IFS Compile
   on-error;
-    getLatestEscMsg(msgKey: *ON);
+    getLatestEscMsg(msgKey: *on);
     aEqual('7500': excpMsgInfo.qSndStmt.specNb); // QSYS Compile
   endmon;
 
@@ -162,7 +162,7 @@ dcl-proc test_sndEscapeMsgToCaller export;
     callsndEscapeMsgToCaller();
     fail('sndEscapeMsgToCaller() did not raise an exception.');
   on-error;
-     // Success.
+  // Success.
   endmon;
 
   excpMsgInfo = rcvExcpMsgInfo();
@@ -230,7 +230,7 @@ dcl-proc test_monitorMessage export;
 
   // receive message info again
   // and remove message
-  msgInfo2 = getMonitoredMessage(*ON);
+  msgInfo2 = getMonitoredMessage(*on);
 
   // Step 3
 
@@ -285,7 +285,7 @@ dcl-proc test_monitorMessage export;
     msgKey = getHighestMsgKey();
     aEqual('75': msgInfo4.specNb); // IFS Compile
   on-error;
-    getLatestEscMsg(msgKey: *ON);
+    getLatestEscMsg(msgKey: *on);
     aEqual('7500': msgInfo4.specNb); // QSYS Compile
   endmon;
 
@@ -397,9 +397,9 @@ dcl-proc dltMsgFile;
   end-pi;
 
   monitor;
-     runCmd('DLTMSGF MSGF(QTEMP/PGMMSGTF)');
+    runCmd('DLTMSGF MSGF(QTEMP/PGMMSGTF)');
   on-error;
-     // Ignore errors
+  // Ignore errors
   endmon;
 
 end-proc;
@@ -416,15 +416,15 @@ dcl-proc sndEscapeMsgOfMsgFile;
 
   // Send Program Message (local prototype)
   dcl-pr sndPgmMsgApi extpgm('QMHSNDPM');
-    msgID           char(7) const;
-    qMsgF           char(20) const;
-    msgData         char(256) const options(*varsize);
-    msgDataLen      int(10) const;
-    msgType         char(10) const;
-    callStkEnt      char(10) const;
-    callStkCnt      int(10) const;
-    msgKey          char(4);
-    error           char(8);
+    msgID      char(7) const;
+    qMsgF      char(20) const;
+    msgData    char(256) options(*varsize) const;
+    msgDataLen int(10) const;
+    msgType    char(10) const;
+    callStkEnt char(10) const;
+    callStkCnt int(10) const;
+    msgKey     char(4);
+    error      char(8);
   end-pr;
 
   dcl-s msgKey char(4);

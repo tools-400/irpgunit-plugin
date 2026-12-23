@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Tag Test Service Program.
 // ==========================================================================
@@ -41,23 +41,23 @@ ctl-opt nomain;
 // \brief main procedure
 ///
 dcl-proc tagTstSrvPgm export;
-  dcl-pi *N;
-    qsrvpgm         likeds(object_t) const;
-    qsrcfile        likeds(object_t) const;
-    srcMbr          like(srcMbr_t.mbr) const;
-    srcStmf         like(ifsStmf_t) const;
+  dcl-pi *n;
+    qsrvpgm  likeds(object_t) const;
+    qsrcfile likeds(object_t) const;
+    srcMbr   like(srcMbr_t.mbr) const;
+    srcStmf  like(ifsStmf_t) const;
   end-pi;
 
   dcl-s rtnLib char(10);
 
   dcl-ds objInfo qualified;
-    keys        int(10);
-    type        int(10);
-    length      int(10);
-    attribute   char(30);
+    keys      int(10);
+    type      int(10);
+    length    int(10);
+    attribute char(30);
   end-ds;
 
-  dcl-s lastChgDate     timestamp;
+  dcl-s lastChgDate timestamp;
   dcl-ds errorCode likeds(errorCode_t) inz(*likeds);
 
   clear errorCode;
@@ -98,8 +98,8 @@ end-proc;
 
 
 dcl-proc isStmf;
-  dcl-pi *N ind extproc(*dclcase);
-    stmf   const like(ifsStmf_t);
+  dcl-pi *n ind extproc(*dclcase);
+    stmf like(ifsStmf_t) const;
   end-pi;
 
   if (stmf <> '');

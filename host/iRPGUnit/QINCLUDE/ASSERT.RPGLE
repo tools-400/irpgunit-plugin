@@ -1,5 +1,5 @@
-**FREE
-/if not defined (IRPGUNIT_ASSERT)
+**free
+/if not defined(IRPGUNIT_ASSERT)
 /define IRPGUNIT_ASSERT
 // ==========================================================================
 //  iRPGUnit - Assertion Facilities.
@@ -41,8 +41,8 @@ end-pr;
 //                       if set to *on, otherwise continues.
 ///
 dcl-pr registerStartPgm extproc('ASSERT_registerStartPgm');
-  lib char(10) const;
-  pgm char(10) const;
+  lib          char(10) const;
+  pgm          char(10) const;
   isJUnitStyle ind const;
 end-pr;
 
@@ -93,10 +93,10 @@ end-pr;
 // @return the value formatted for logging
 ///
 dcl-pr getLogValue likeds(logValue_t) extproc('ASSERT_getLogValue');
-  value    like(assertString_t) options(*varsize) const;
-  dataType like(dataType_t) const;
+  value      like(assertString_t) options(*varsize) const;
+  dataType   like(dataType_t) const;
   assertProc like(assertProcNm_t) const;
-  maxLength int(10) const options(*nopass); // for self-test
+  maxLength  int(10) options(*nopass) const; // for self-test
 end-pr;
 
 ///
@@ -107,7 +107,7 @@ end-pr;
 // @return '*on' if 'boolean' is True, otherwise '*off'
 ///
 dcl-pr toInd varchar(10) extproc('ASSERT_toInd');
-  boolean  ind const;
+  boolean ind const;
 end-pr;
 
 ///

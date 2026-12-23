@@ -1,4 +1,4 @@
-**FREE
+**free
 /if defined(libl)
 /eof
 /endif
@@ -34,7 +34,7 @@ end-pr;
 // @return Library list data structure with loaded configuration
 ///
 dcl-pr loadLibL likeds(liblData_t) extproc('LIBL_loadLibL');
-  qJobD const likeds(object_t);
+  qJobD likeds(object_t) const;
 end-pr;
 
 ///
@@ -45,7 +45,7 @@ end-pr;
 // @param libldata - Library list data structure containing saved configuration
 ///
 dcl-pr restoreLibL extproc('LIBL_restoreLibL');
-  libLData const likeds(liblData_t);
+  libLData likeds(liblData_t) const;
 end-pr;
 
 ///
@@ -58,7 +58,7 @@ end-pr;
 ///
 dcl-pr changeLibL extproc('LIBL_changeLibL');
   curLib char(10) const;
-  libL   const likeds(libl_t);
+  libL   likeds(libl_t) const;
 end-pr;
 
 ///

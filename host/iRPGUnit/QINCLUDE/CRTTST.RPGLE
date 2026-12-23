@@ -208,8 +208,7 @@ end-pr;
 // @param testPgm   - Test program, whose compile listings are deleted
 // @param modules   - Created modules
 ///
-dcl-pr deleteModulesAndSpooledFiles
-       extproc('CRTTST_deleteModulesAndSpooledFiles');
+dcl-pr deleteModulesAndSpooledFiles extproc('CRTTST_deleteModulesAndSpooledFiles');
   dltSplf   ind const;
   dltMod    ind const;
   startTime timestamp const;

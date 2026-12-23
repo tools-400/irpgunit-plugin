@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test EXTTST.
 // ==========================================================================
@@ -19,7 +19,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -517,9 +517,9 @@ dcl-proc return_SETUP_then_TEST_1;
   assert('dummy' = mockProcNmListHandle: 'Wrong ProcNmList handle');
 
   select;
-  when g_mockProcIdx = 1;
+  when (g_mockProcIdx = 1);
     return 'SETUP';
-  when g_mockProcIdx = 2;
+  when (g_mockProcIdx = 2);
     return 'TEST_1';
   other;
     fail('Unreachable code');

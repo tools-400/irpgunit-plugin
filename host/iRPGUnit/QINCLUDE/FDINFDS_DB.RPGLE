@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  File information data structure: physical files.
 // ==========================================================================
@@ -8,6 +8,6 @@
 //  which accompanies this distribution, and is available at
 //  http://www.eclipse.org/legal/cpl-v10.html
 // ==========================================================================
-/DEFINE fileInfDS_DB
-/COPY RPGUNITY1,FDINFDS                       File information data structures
-/UNDEFINE fileInfDS_DB
+/define fileInfDS_DB
+/copy RPGUNITY1,FDINFDS File information data structures
+/undefine fileInfDS_DB

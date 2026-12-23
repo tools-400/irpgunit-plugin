@@ -1,4 +1,4 @@
-**FREE
+**free
 /if not defined(IRPGUNIT_CVTHC)
 /define IRPGUNIT_CVTHC
 

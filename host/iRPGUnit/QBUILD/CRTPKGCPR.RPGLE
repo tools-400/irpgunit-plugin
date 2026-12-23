@@ -1,4 +1,4 @@
-**FREE
+**free
 // ===================================================================
 //  iRPGUnit - Update Copyright Information
 // ===================================================================
@@ -20,66 +20,66 @@
 // >>END-PRE-COMPILER<<
 // ===================================================================
 /include qinclude,H_SPEC
-ctl-opt DFTACTGRP(*NO) ACTGRP(*NEW);
+ctl-opt dftactgrp(*no) actgrp(*new);
 // ===================================================================
 
-dcl-f QSRC DISK(512) usage(*update:*delete) usropn extfile(g_extFile)
-      extmbr(g_member) infds(g_srcInfo);
+dcl-f QSRC disk(512) usage(*update: *delete) usropn extfile(g_extFile) extmbr(g_member)
+  infds(g_srcInfo);
 
-dcl-s g_extFile       char(21);
-dcl-s g_member        char(10);
+dcl-s g_extFile char(21);
+dcl-s g_member char(10);
 dcl-ds g_srcInfo likeds(srcInfo_t);
 
 dcl-ds srcInfo_t qualified based(pTemplate);
-  file            char(10) pos(83);
-  lib             char(10);
-  rcdLen          int(5) pos(125);
-  mbr             char(10) pos(129);
-  recNo           int(10) pos(397);
+  file   char(10) pos(83);
+  lib    char(10);
+  rcdLen int(5) pos(125);
+  mbr    char(10) pos(129);
+  recNo  int(10) pos(397);
 end-ds;
 
 dcl-ds srcLine_t qualified based(pTemplate);
-  seq             zoned(6);
-  date            zoned(6);
-  data            char(500);
+  seq  zoned(6);
+  date zoned(6);
+  data char(500);
 end-ds;
 
 /copy qsysinc,regex
 
 // Replace function
 dcl-pr replace extproc('replace');
-  i_file          char(10) const;
-  i_lib           char(10) const;
-  i_mbr           char(10) const;
-  i_cbReplace     pointer(*proc) const;
+  i_file      char(10) const;
+  i_lib       char(10) const;
+  i_mbr       char(10) const;
+  i_cbReplace pointer(*proc) const;
 end-pr;
 
 // Replace *EUR and *ISO dates.
 dcl-pr replaceDates ind extproc('replaceDates');
-  io_srcLine      likeds(srcLine_t);
-  i_srcInfo       const likeds(srcInfo_t);
+  io_srcLine likeds(srcLine_t);
+  i_srcInfo  likeds(srcInfo_t) const;
 end-pr;
 
 // Replace callback
 
-dcl-s g_cbReplace     pointer(*proc);
+dcl-s g_cbReplace pointer(*proc);
 dcl-pr cbReplace ind extproc(g_cbReplace);
-  io_srcLine      likeds(srcLine_t);
-  i_srcInfo       const likeds(srcInfo_t);
+  io_srcLine likeds(srcLine_t);
+  i_srcInfo  likeds(srcInfo_t) const;
 end-pr;
 
 dcl-pr open extproc('open');
-  i_file          char(10) const;
-  i_lib           char(10) const;
-  i_mbr           char(10) const;
+  i_file char(10) const;
+  i_lib  char(10) const;
+  i_mbr  char(10) const;
 end-pr;
 
 dcl-pr close extproc('close');
 end-pr;
 
 dcl-pr CRTPKGCPR extpgm('CRTPKGCPR');
-  gi_lib          char(10) const;
-  go_date         char(10);
+  gi_lib  char(10) const;
+  go_date char(10);
 end-pr;
 
 dcl-s g_now timestamp;
@@ -88,15 +88,15 @@ dcl-s g_now timestamp;
 // Program Entry Point
 //===============================================================*
 dcl-pi CRTPKGCPR;
-  gi_lib          char(10) const;
-  go_date         char(10);
+  gi_lib  char(10) const;
+  go_date char(10);
 end-pi;
 
 g_now = %timestamp();
 
 replace('QINCLUDE': gi_lib: 'COPYRIGHT': %paddr('replaceDates'));
 
-go_date = %char(%date(g_now): *EUR);
+go_date = %char(%date(g_now): *eur);
 
 *inlr = *on;
 
@@ -105,10 +105,10 @@ go_date = %char(%date(g_now): *EUR);
 //===============================================================*
 dcl-proc replace;
   dcl-pi *n;
-    i_file          char(10) const;
-    i_lib           char(10) const;
-    i_mbr           char(10) const;
-    i_cbReplace     pointer(*proc) const;
+    i_file      char(10) const;
+    i_lib       char(10) const;
+    i_mbr       char(10) const;
+    i_cbReplace pointer(*proc) const;
   end-pi;
 
   dcl-ds srcLine likeds(srcLine_t) inz;
@@ -135,24 +135,24 @@ end-proc;
 //===============================================================*
 dcl-proc replaceDates;
   dcl-pi *n ind;
-    io_srcLine      likeds(srcLine_t);
-    i_srcInfo       const likeds(srcInfo_t);
+    io_srcLine likeds(srcLine_t);
+    i_srcInfo  likeds(srcInfo_t) const;
   end-pi;
 
-  dcl-s isDirty         ind;
+  dcl-s isDirty ind;
 
-  dcl-s date_eur        char(10);
-  dcl-s date_iso        char(10);
-  dcl-s date_year       char(4);
+  dcl-s date_eur char(10);
+  dcl-s date_iso char(10);
+  dcl-s date_year char(4);
 
-  dcl-s length          int(10);
+  dcl-s length int(10);
 
   dcl-ds hRegex_eur likeds(regex_t) inz;
   dcl-ds hRegex_iso likeds(regex_t) inz;
   dcl-ds hRegex_year likeds(regex_t) inz;
-  dcl-s rc              int(10);
-  dcl-s cflags          int(10);
-  dcl-s nmatch          uns(10) inz(2);
+  dcl-s rc int(10);
+  dcl-s cflags int(10);
+  dcl-s nmatch uns(10) inz(2);
   dcl-ds regmatch likeds(regmatch_t) dim(2) inz;
 
   isDirty = *off;
@@ -160,11 +160,11 @@ dcl-proc replaceDates;
   length = i_srcInfo.rcdLen -
            (%size(io_srcLine.seq) + %size(io_srcLine.date));
 
-  date_eur = %char(%date(g_now): *EUR);
-  date_iso = %char(%date(g_now): *ISO);
-  date_year = %char(%subdt(g_now: *YEARS));
+  date_eur = %char(%date(g_now): *eur);
+  date_iso = %char(%date(g_now): *iso);
+  date_year = %char(%subdt(g_now: *years));
 
-  dou '1';
+  dou ('1');
 
     // Compile regular expressions
 
@@ -248,11 +248,11 @@ end-proc;
 // Open file member.
 //===============================================================*
 dcl-proc open;
-dcl-pi *n;
-  i_file          char(10) const;
-  i_lib           char(10) const;
-  i_mbr           char(10) const;
-end-pi;
+  dcl-pi *n;
+    i_file char(10) const;
+    i_lib  char(10) const;
+    i_mbr  char(10) const;
+  end-pi;
 
   callp close();
 

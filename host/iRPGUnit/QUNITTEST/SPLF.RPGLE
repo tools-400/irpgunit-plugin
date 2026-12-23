@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - ACPTSTT Unit Test Helper.
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Exported Procedures
@@ -44,11 +44,11 @@ ctl-opt NoMain Option(*SrcStmt);
 
 // SNA Character String (in spool files).
 // - New Line
-dcl-c NULL const(x'00');
-dcl-c NL const(x'15');
-dcl-c PP const(x'34');
-dcl-c CR const(x'0D');
-dcl-c FF const(x'0C');
+dcl-c NULL x'00';
+dcl-c NL x'15';
+dcl-c PP x'34';
+dcl-c CR x'0D';
+dcl-c FF x'0C';
 
 //----------------------------------------------------------------------
 //   Templates
@@ -71,19 +71,19 @@ end-ds;
 
 // Spool file.
 dcl-ds splf qualified;
-  qJob            likeds(QlfJobNm_t);
-  name            char(10);
-  usrData         char(10);
-  number          int(10);
-  usrSpcNm        likeds(Object_t);
-  lineCounter     int(10);
-  pUsrSpc         pointer;
+  qJob        likeds(QlfJobNm_t);
+  name        char(10);
+  usrData     char(10);
+  number      int(10);
+  usrSpcNm    likeds(Object_t);
+  lineCounter int(10);
+  pUsrSpc     pointer;
   // - Handle
-  hdl             int(10) inz(-1);
+  hdl         int(10) inz(-1);
   // - Print Data User Space Current Position Pointer
-  bufPos_p        pointer;
+  bufPos_p    pointer;
   // - Print Data User Space End Pointer
-  usrSpcEnd_p     pointer;
+  usrSpcEnd_p pointer;
 end-ds;
 
 //----------------------------------------------------------------------
@@ -128,7 +128,7 @@ dcl-proc dltSplfs export;
   dcl-pi *n int(10);
     splfNm  like(UsrNm_t) value;
     usrData char(10) value;
-    since   timestamp const options(*nopass);
+    since   timestamp options(*nopass) const;
   end-pi;
 
   dcl-ds hLister likeds(hSplfLister_t);
@@ -151,12 +151,12 @@ end-proc;
 
 dcl-proc listSplfCallback export;
   dcl-pi *n ind extproc(*dclcase);
-    i_hSplF       pointer const;
-    i_pUserData   pointer const;
-    i_name        char(10) const;
-    i_qJob        likeds(Job_t) const;
-    i_splFNbr     int(10) const;
-    i_status      varchar(10) const;
+    i_hSplF     pointer const;
+    i_pUserData pointer const;
+    i_name      char(10) const;
+    i_qJob      likeds(Job_t) const;
+    i_splFNbr   int(10) const;
+    i_status    varchar(10) const;
   end-pi;
 
   dcl-ds userData likeds(userData_t) based(i_pUserData);
@@ -304,11 +304,10 @@ dcl-proc rtvJobUsrNm;
   // Job attributes.
   dcl-ds jobAttribs likeds(dsRTVC0100);
   // Job attribute keys.
-  dcl-s attribKeys int(10) Dim(1);
+  dcl-s attribKeys int(10) dim(1);
   // Current user profile name job attribute entry.
   dcl-ds usrNmEnt likeds(dsRTVC0100Ent);
-  dcl-ds percolateErrors likeds(percolateErrors_t)
-  inz(*likeds);
+  dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);
 
   attribKeys(1) = CUR_USR_NM;
 
@@ -320,15 +319,15 @@ dcl-proc rtvJobUsrNm;
            percolateErrors);
 
   if (jobAttribs.attribCnt <> 1);
-     fail('QWCRTVCA returned an unexpected number of job attributes');
+    fail('QWCRTVCA returned an unexpected number of job attributes');
   endif;
 
   usrNmEnt = jobAttribs.attribEnts;
 
-  if (usrNmEnt.key <> CUR_USR_NM) or
-     (usrNmEnt.dataType <> 'C') or
-     (usrNmEnt.dataLen <> 10);
-     fail('QWCRTVA returned an unexpected attribute format');
+  if ((usrNmEnt.key <> CUR_USR_NM) or
+      (usrNmEnt.dataType <> 'C') or
+      (usrNmEnt.dataLen <> 10));
+    fail('QWCRTVA returned an unexpected attribute format');
   endif;
 
   return usrNmEnt.data;
@@ -337,20 +336,19 @@ end-proc;
 
 
 dcl-proc rtvLatestSplf;
-  dcl-pi *N likeds(SplfId_t);
-    usrNm           const like(UsrNm_t);
-    usrData         char(10) const;
+  dcl-pi *n likeds(SplfId_t);
+    usrNm   like(UsrNm_t) const;
+    usrData char(10) const;
   end-pi;
 
   // Retrieve only one record.
-  dcl-c ONE_RECORD const(1);
+  dcl-c ONE_RECORD 1;
   // Retrieve spool files from all jobs.
-  dcl-c ALL_JOBS const(*blank);
+  dcl-c ALL_JOBS *blank;
   // Do not retrieve any record.
-  dcl-c NO_RETRIEVAL const(*zero);
+  dcl-c NO_RETRIEVAL *zero;
   // The entire list is build synchronously.
-  dcl-c BUILD_ENTIRE_LIST_SYNCHRONOUSLY
-        const(-1);
+  dcl-c BUILD_ENTIRE_LIST_SYNCHRONOUSLY -1;
   // Latest spool file id.
   dcl-ds latestSplfId likeds(SplfId_t);
   // Latest spool file info from QGYOLSPL API.
@@ -358,9 +356,9 @@ dcl-proc rtvLatestSplf;
   // Open list information for QGYOLSPL API.
   dcl-ds listInfo likeds(dsOpnList);
   // Open list handle.
-  dcl-s opnListHdl      like(dsOpnList.rqsHdl);
+  dcl-s opnListHdl like(dsOpnList.rqsHdl);
   // Last spool file record index.
-  dcl-s lastRcdIdx      int(10);
+  dcl-s lastRcdIdx int(10);
   // Spool file sorting information.
   dcl-ds sortInfo likeds(SortInfo_t);
 
@@ -368,7 +366,7 @@ dcl-proc rtvLatestSplf;
   dcl-ds filterInfo qualified;
     usrNmCnt    int(10) inz(1);
     usrNm       char(10);
-    *N          char(2) inz(x'00');
+    *n          char(2) inz(x'00');
     outqNmCnt   int(10) inz(1);
     outqNm      char(10) inz('*ALL');
     outqLibNm   char(10) inz(*blank);
@@ -376,10 +374,10 @@ dcl-proc rtvLatestSplf;
     usrData     char(10);
     statusCnt   int(10) inz(1);
     splfStatus  char(10) inz('*READY');
-    *N          char(2) inz(x'00');
+    *n          char(2) inz(x'00');
     deviceNmCnt int(10) inz(1);
     deviceNm    char(10) inz('*ALL');
-    *N          char(2) inz(x'00');
+    *n          char(2) inz(x'00');
   end-ds;
 
   dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);
@@ -442,8 +440,8 @@ end-proc;
 
 dcl-proc rtvSplfHdl;
   dcl-pi *n likeds(SplfId_t) extproc(*dclcase);
-    splfNm    char(10) const;
-    usrData   char(10) const;
+    splfNm  char(10) const;
+    usrData char(10) const;
   end-pi;
 
   // Latest spool file handle.
@@ -480,21 +478,21 @@ end-proc;
 
 dcl-proc splfLineStartsWith export;
   dcl-pi *n;
-    expString   varchar(256) const;
+    expString varchar(256) const;
   end-pi;
 
-  dcl-s line            varchar(256);
+  dcl-s line varchar(256);
 
   line = getNextLine();
   assertEqual( expString : %subst(line: 1: %len(expString)) );
 
 
-  end-proc;
+end-proc;
 
 
 dcl-proc splfContains export;
   dcl-pi *n;
-    expString   varchar(256) const;
+    expString varchar(256) const;
   end-pi;
 
   dcl-s line varchar(256);

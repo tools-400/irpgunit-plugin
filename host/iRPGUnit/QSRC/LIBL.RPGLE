@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Library list Utilities.
 // ==========================================================================
@@ -42,14 +42,14 @@ ctl-opt nomain;
 //----------------------------------------------------------------------
 
 dcl-proc getLibl export;
-  dcl-pi *N likeds(liblData_t   );
+  dcl-pi *n likeds(liblData_t);
   end-pi;
 
-  dcl-s i               int(10);
+  dcl-s i int(10);
   dcl-ds libldata likeds(liblData_t);
   dcl-ds apiinfo qualified;
-    bytRet  int(10);
-    bytAvl  int(10);
+    bytRet int(10);
+    bytAvl int(10);
   end-ds;
   dcl-ds jobi0700 likeds(jobi0700_t) based(pjobi0700);
   dcl-s liblE char(11) based(plible);
@@ -91,21 +91,19 @@ end-proc;
 
 
 dcl-proc loadLibl export;
-  dcl-pi *N likeds(liblData_t   );
-    qJobD           const  likeds(object_t  );
+  dcl-pi *n likeds(liblData_t);
+    qJobD likeds(object_t) const;
   end-pi;
 
-  dcl-s i               int(10);
+  dcl-s i int(10);
   dcl-ds libldata likeds(liblData_t);
   dcl-ds apiinfo qualified;
-    bytRet          int(10);
-    bytAvl          int(10);
+    bytRet int(10);
+    bytAvl int(10);
   end-ds;
   dcl-ds jobd0100 likeds(jobd0100_t) based(pjobd0100);
-  dcl-s lible           char(11) based(plible);
-  dcl-ds percolateErrors
-         likeds(percolateErrors_t)
-  inz(*likeds);
+  dcl-s lible char(11) based(plible);
+  dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);
 
   qwdrjobd(
         apiinfo: %size(apiinfo): 'JOBD0100': qJobD: percolateErrors);
@@ -144,16 +142,16 @@ end-proc;
 
 
 dcl-proc restoreLibl export;
-  dcl-pi *N;
-    libldata        const  likeds(liblData_t);
+  dcl-pi *n;
+    libldata likeds(liblData_t) const;
   end-pi;
 
-  dcl-s i               int(10) inz;
+  dcl-s i int(10) inz;
 
   dcl-ds inllibl qualified;
-    nume            int(10) pos(1) inz;
-    lib             char(11) dim(250) pos(5) inz;
-    libs            char(2750) pos(5);
+    nume int(10) pos(1) inz;
+    lib  char(11) dim(250) pos(5) inz;
+    libs char(2750) pos(5);
   end-ds;
   dcl-ds percolateErrors likeds(percolateErrors_t) inz(*likeds);
 
@@ -168,12 +166,12 @@ end-proc;
 
 
 dcl-proc changeLibl export;
-  dcl-pi *N;
-    curlib          char(10) const;
-    libl            const  likeds(libl_t);
+  dcl-pi *n;
+    curlib char(10) const;
+    libl   likeds(libl_t) const;
   end-pi;
 
-  dcl-s i               int(10);
+  dcl-s i int(10);
   dcl-ds libldata likeds(liblData_t) inz;
 
   libldata.curlib = curlib;
@@ -189,10 +187,10 @@ end-proc;
 
 
 dcl-proc setTestSuiteLibl export;
-  dcl-pi *N              ind;
-    libl            value likeds(libl_t);
-    jobD            value likeds(object_t);
-    testpgmlib      char(10) value;
+  dcl-pi *n ind;
+    libl       likeds(libl_t) value;
+    jobD       likeds(object_t) value;
+    testpgmlib char(10) value;
   end-pi;
 
   dcl-ds loadedlibl likeds(liblData_t);
@@ -230,7 +228,7 @@ end-proc;
 // library list of a job description with INLLIBL(*SYSVAL).
 //----------------------------------------------------------------------
 dcl-proc getUsrLiblSysVal;
-  dcl-pi *N likeds(libl_t) extproc(*dclcase);
+  dcl-pi *n likeds(libl_t) extproc(*dclcase);
   end-pi;
 
   // Retrieve System Values (QWCRSVAL) API

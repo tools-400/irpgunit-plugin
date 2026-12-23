@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Logging Facilities for CMDRUN.
 // ==========================================================================
@@ -53,8 +53,8 @@ end-pr;
 // @param failure - Detailed failure information including assertion details
 ///
 dcl-pr logFailure extproc('CMDRUNLOG_logFailure');
-  testnm      like(procNm_t) const;
-  failure     likeds(testFailureEvent_t) const;
+  testnm  like(procNm_t) const;
+  failure likeds(testFailureEvent_t) const;
 end-pr;
 
 ///
@@ -68,10 +68,10 @@ end-pr;
 // @param errors   - Number of errors of the test suite
 ///
 dcl-pr logSkipped extproc('CMDRUNLOG_logSkipped');
-  testnm      like(procNm_t) const;
-  skip        likeds(testSkipEvent_t) const;
-  failures    int(10) const;
-  errors      int(10) const;
+  testnm   like(procNm_t) const;
+  skip     likeds(testSkipEvent_t) const;
+  failures int(10) const;
+  errors   int(10) const;
 end-pr;
 
 ///
@@ -170,8 +170,8 @@ end-pr;
 // The path is printed in quotes and continued on additional lines if required.
 ///
 dcl-pr logStmfPath extproc('CMDRUNLOG_logStmfPath');
-    label varchar(80) value;
-    path  like(stmf_t) value;
+  label varchar(80) value;
+  path  like(stmf_t) value;
 end-pr;
 
 ///

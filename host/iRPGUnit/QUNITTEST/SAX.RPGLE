@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - SAX Parser Unit Test Helper.
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -200,9 +200,9 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc testsuiteHandler;
   dcl-pi *n int(10) extproc(*dclcase);
-    pElement  pointer const;
-    event     int(10) value;
-    elemName  like(saxElemName_t) options(*varsize);
+    pElement pointer const;
+    event    int(10) value;
+    elemName like(saxElemName_t) options(*varsize);
   end-pi;
 
   dcl-ds testsuite likeds(saxTestSuite_t) based(pTestsuite);
@@ -424,8 +424,8 @@ dcl-proc failureHandler;
       failureAssertion.elementText = getElementValue();
     when (event = *XML_END_ATTR); // 26
       select;
-//      when (g_sax.attrName = 'outcome');
-//        failureAssertion.attr_outcome = g_sax.attrValue;
+      //      when (g_sax.attrName = 'outcome');
+      //        failureAssertion.attr_outcome = g_sax.attrValue;
       when (g_sax.attrName = 'message');
         failureAssertion.attr_message = g_sax.attrValue;
       when (g_sax.attrName = 'line');
@@ -470,8 +470,8 @@ dcl-proc successHandler;
     select;
     when (event = *XML_END_ATTR); // 26
       select;
-//      when (g_sax.attrName = 'outcome');
-//        successAssertion.attr_outcome = g_sax.attrValue;
+      //      when (g_sax.attrName = 'outcome');
+      //        successAssertion.attr_outcome = g_sax.attrValue;
       when (g_sax.attrName = 'line');
         successAssertion.attr_line = g_sax.attrValue;
       when (g_sax.attrName = 'name');
@@ -506,8 +506,8 @@ dcl-proc errorHandler;
       runtimeError.elementText = getElementValue();
     when (event = *XML_END_ATTR); // 26
       select;
-//      when (g_sax.attrName = 'outcome');
-//        runtimeError.attr_outcome = g_sax.attrValue;
+      //      when (g_sax.attrName = 'outcome');
+      //        runtimeError.attr_outcome = g_sax.attrValue;
       when (g_sax.attrName = 'message');
         runtimeError.attr_message = g_sax.attrValue;
       when (g_sax.attrName = 'type');

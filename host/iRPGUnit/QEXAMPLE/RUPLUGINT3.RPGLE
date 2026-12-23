@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit Dev. of RDP Plugin. OK + Toggle
 //  FAILURE. 4 test cases, 5 assertions, 1 failure, 0 error.
@@ -21,7 +21,7 @@
 //    >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt : *NoDebugIO);
+ctl-opt nomain option(*srcstmt: *nodebugio);
 
 dcl-s g_dtaara char(21) inz;
 
@@ -58,7 +58,7 @@ dcl-proc setUpSuite export;
     runCmd('CRTDTAARA DTAARA(' + %trim(g_dtaara) + ') TYPE(*CHAR) LEN(50) +
             TEXT(''RPGUnit Data Store of ' + %trim(sds.pgmName) + ''')');
   on-error;
-    // ignore errors ...
+  // ignore errors ...
   endmon;
 
 end-proc;

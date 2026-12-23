@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit H-Specifications.
 // ==========================================================================
@@ -13,7 +13,7 @@ ctl-opt debug option(*srcstmt: *nodebugio);
 ctl-opt decedit('0,');
 /endif
 ctl-opt datedit(*dmy.);
-ctl-opt datFmt(*iso ) timFmt(*iso );
+ctl-opt datfmt(*iso) timfmt(*iso);
 ctl-opt expropts(*resdecpos);
 ctl-opt extbinint(*yes);
 ctl-opt ccsid(*char: *jobrun);

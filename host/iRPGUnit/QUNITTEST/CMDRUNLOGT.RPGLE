@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test CMDRUNLOG.
 // ==========================================================================
@@ -21,7 +21,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 /undefine ENABLE_DEBUG_MESSAGES
 
@@ -58,19 +58,19 @@ dcl-c NO_SPEC_NBR '';
 //----------------------------------------------------------------------
 
 // The mock log lines and state.
-dcl-s g_logIdx          int(10);
-dcl-s g_logLine         char(80) Dim(100);
-dcl-s g_logWasOpened    ind;
-dcl-s g_logWasClosed    ind;
+dcl-s g_logIdx int(10);
+dcl-s g_logLine char(80) dim(100);
+dcl-s g_logWasOpened ind;
+dcl-s g_logWasClosed ind;
 // Lets the mock clsPrt() end with an escape message, like DLTOVR
 // with CPF9841 in the default activation group.
-dcl-s g_clsPrtFails     ind;
+dcl-s g_clsPrtFails ind;
 // The (dummy) service program containing the tests.
 dcl-ds g_testSrvPgm likeds(Object_t);
 // The (dummy) test case name.
-dcl-s g_testNm          like(ProcNm_t);
+dcl-s g_testNm like(ProcNm_t);
 // Path and type of the XML stream file that is created
-dcl-ds g_xmlStmfInfo    likeds(xmlStmfInfo_t) inz;
+dcl-ds g_xmlStmfInfo likeds(xmlStmfInfo_t) inz;
 
 dcl-s g_prtWidth int(10) inz(40);
 
@@ -115,7 +115,7 @@ dcl-proc testLogSuccessWith1Assertion export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-c oneAssertion const(1);
+  dcl-c oneAssertion 1;
   dcl-s r int(10);
 
   // Setup.
@@ -147,7 +147,7 @@ dcl-proc testLogSuccessWith2Assertions export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-c twoAssertions const(2);
+  dcl-c twoAssertions 2;
   dcl-s r int(10);
 
   // Setup.
@@ -879,7 +879,7 @@ end-proc;
 // Procedure to mock module CMDRUNPRT.
 dcl-proc opnPrt export;
   dcl-pi *n;
-    testPgmNm   const like(Object_t.nm);
+    testPgmNm like(Object_t.nm) const;
   end-pi;
 
   g_logWasOpened = *on;
@@ -908,7 +908,7 @@ end-proc;
 // Procedure to mock module CMDRUNPRT.
 dcl-proc prtLine export;
   dcl-pi *n;
-    line   char(80) const;
+    line char(80) const;
   end-pi;
 
   g_logIdx += 1;
@@ -946,7 +946,7 @@ end-proc;
 // Helper to search a row starting with a given string.
 dcl-proc findRow;
   dcl-pi *n int(10) extproc(*dclcase);
-    value   varchar(80) const;
+    value varchar(80) const;
   end-pi;
 
   dcl-s i int(10);
@@ -970,7 +970,7 @@ dcl-proc sndPlainDbgMsg;
   end-pi;
 
 /if defined(ENABLE_DEBUG_MESSAGES)
-  snd-msg *INFO '[DEBUG] ' + i_msg %target(*caller);
+  snd-msg *info '[DEBUG] ' + i_msg %target(*caller);
 /endif
 
 end-proc;

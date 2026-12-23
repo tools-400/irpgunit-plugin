@@ -12,5 +12,5 @@
 //  which accompanies this distribution, and is available at
 //  http://www.eclipse.org/legal/cpl-v10.html
 // ==========================================================================
-//
+
 // This service program should not exist.

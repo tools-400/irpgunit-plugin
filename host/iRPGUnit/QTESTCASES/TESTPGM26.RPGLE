@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit Fixture - Backslash in stream file paths in CCSID 37.
 //  ACPTSTT compiles it with BNDDIR(IRPGUNIT) and runs it in a job with
@@ -23,7 +23,7 @@
 //    >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures

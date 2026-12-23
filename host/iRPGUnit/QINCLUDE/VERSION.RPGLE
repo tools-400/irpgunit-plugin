@@ -1,4 +1,4 @@
-**FREE
+**free
 /if not defined(IRPGUNIT_VERSION)
 /define IRPGUNIT_VERSION
 // ==========================================================================

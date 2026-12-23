@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - User Space Utilities.
 // ==========================================================================
@@ -50,9 +50,9 @@ dcl-proc crtUsrSpc export;
   //----------------------------------------------------------------------
   // Creates a user space. See prototype.
   //----------------------------------------------------------------------
-  dcl-pi crtUsrSpc pointer;
-    qUsrSpc   const likeds(object_t);
-    text     char(50) const;
+  dcl-pi *n pointer;
+    qUsrSpc likeds(object_t) const;
+    text    char(50) const;
   end-pi;
 
   // User Space to store proc list.

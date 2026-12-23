@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test TESTUTILS.
 // ==========================================================================
@@ -19,7 +19,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Exported Procedures
@@ -88,7 +88,7 @@ end-proc;
 
 dcl-proc addMemberOfType;
   dcl-pi *n extproc(*dclcase);
-    srcType   varchar(10) const;
+    srcType varchar(10) const;
   end-pi;
 
   dcl-s cmd varchar(500);
@@ -110,11 +110,11 @@ dcl-proc test_waitSeconds export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-s startTime       timestamp;
-  dcl-s endTime         timestamp;
-  dcl-s lowerBoundary   timestamp;
-  dcl-s upperBoundary   timestamp;
-  dcl-s mSecsPassed     uns(10);
+  dcl-s startTime timestamp;
+  dcl-s endTime timestamp;
+  dcl-s lowerBoundary timestamp;
+  dcl-s upperBoundary timestamp;
+  dcl-s mSecsPassed uns(10);
 
   dcl-c WAIT_SECONDS 1;
 
@@ -214,7 +214,7 @@ dcl-proc test_getMemberType_error export;
     srcType = getMemberType('RPGUNITTST': 'QTEMP': 'NOT.FOUND');
     fail('getMemberType() should have raised an error');
   on-error;
-    // Good, error seen.
+  // Good, error seen.
   endmon;
 
 end-proc;
@@ -256,8 +256,8 @@ end-proc;
 
 dcl-proc maxTimeReached;
   dcl-pi *n ind extproc(*dclcase);
-    startTime   timestamp const;
-    maxSecs     uns(10) const;
+    startTime timestamp const;
+    maxSecs   uns(10) const;
   end-pi;
 
   if (startTime + %seconds(maxSecs) < %timestamp());

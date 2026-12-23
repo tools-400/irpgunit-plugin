@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - List Spooled Files.
 // ==========================================================================
@@ -18,7 +18,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain;
+ctl-opt nomain;
 /include qinclude,H_SPEC
 
 //----------------------------------------------------------------------
@@ -42,16 +42,16 @@ ctl-opt NoMain;
 //   CONSTANTS
 //----------------------------------------------------------------------
 
-dcl-c FILE_NAME_ALL  '*ALL';
-dcl-c USRDTA_ALL     '*ALL';
-dcl-c FRMTYPE_ALL    '*ALL';
+dcl-c FILE_NAME_ALL '*ALL';
+dcl-c USRDTA_ALL '*ALL';
+dcl-c FRMTYPE_ALL '*ALL';
 
 dcl-c SYSTEM_CURRENT '*CURRENT';
 
-dcl-c CRT_DATE_NULL  '';
-dcl-c CRT_DATE_ALL   '*ALL';
+dcl-c CRT_DATE_NULL '';
+dcl-c CRT_DATE_ALL '*ALL';
 dcl-c CRT_DATE_FIRST '*FIRST';
-dcl-c CRT_DATE_LAST  '*LAST';
+dcl-c CRT_DATE_LAST '*LAST';
 
 //----------------------------------------------------------------------
 //   PRIVATE PROTOTYPES
@@ -68,12 +68,12 @@ end-pr;
 //----------------------------------------------------------------------
 dcl-proc SplfLister_init export;
   dcl-pi *n likeds(hSplfLister_t);
-    i_qJob    likeds(Job_t) const options(*nopass);
-    i_splfNm  char(10)      const options(*nopass);
-    i_usrDta  char(10)      const options(*nopass);
+    i_qJob   likeds(Job_t) options(*nopass) const;
+    i_splfNm char(10) options(*nopass) const;
+    i_usrDta char(10) options(*nopass) const;
   end-pi;
 
-  dcl-ds qJob  likeds(i_qJob);
+  dcl-ds qJob likeds(i_qJob);
   dcl-s splfNm like(i_splfNm);
   dcl-s usrDta like(i_usrDta);
 
@@ -112,7 +112,7 @@ dcl-proc SplfLister_init export;
   hLister.filterInfo.strSplfCrtTm = '';
   hLister.filterInfo.endSplfCrtDt = '';
   hLister.filterInfo.endSplfCrtTm = '';
-  hLister.filterInfo.reserved_01 = *ALLx'00';
+  hLister.filterInfo.reserved_01 = *allx'00';
 
   hLister.qJob = qJob;
   hLister.splfNm = splfNm;
@@ -132,8 +132,8 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc SplFLister_addStatus export;
   dcl-pi *n int(10);
-    io_hLister   likeds(hSplfLister_t);
-    i_status     char(10) const;
+    io_hLister likeds(hSplfLister_t);
+    i_status   char(10) const;
   end-pi;
 
   dcl-ds hLister likeds(hSplfLister_t) based(pHLister);
@@ -216,8 +216,8 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc SplFLister_setStartTime export;
   dcl-pi *n ind;
-    io_hLister   likeds(hSplfLister_t);
-    i_startTime  timestamp const;
+    io_hLister  likeds(hSplfLister_t);
+    i_startTime timestamp const;
   end-pi;
 
   dcl-ds hLister likeds(hSplfLister_t) based(pHLister);
@@ -257,7 +257,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc SplFLister_setEndTime export;
   dcl-pi *n ind;
-    io_hLister   likeds(hSplfLister_t);
+    io_hLister likeds(hSplfLister_t);
     i_endTime  timestamp const;
   end-pi;
 
@@ -296,9 +296,9 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc SplFLister_list export;
   dcl-pi *n ind;
-    io_hLister   likeds(hSplfLister_t);
-    i_pCallback  pointer(*proc) const;
-    i_pUserData  pointer options(*nopass) const;
+    io_hLister  likeds(hSplfLister_t);
+    i_pCallback pointer(*proc) const;
+    i_pUserData pointer options(*nopass) const;
   end-pi;
 
   dcl-s pUserData like(i_pUserData);
@@ -319,12 +319,12 @@ dcl-proc SplFLister_list export;
 
   dcl-s pCallback pointer(*proc);
   dcl-pr callback ind extproc(pCallback);
-    i_hSplF       pointer       const;
-    i_pUserData   pointer       const;
-    i_splfNm      char(10)      const;
-    i_qJob        likeds(Job_t) const;
-    i_splFNbr     int(10)       const;
-    i_fileStatus  char(10)      const;
+    i_hSplF      pointer const;
+    i_pUserData  pointer const;
+    i_splfNm     char(10) const;
+    i_qJob       likeds(Job_t) const;
+    i_splFNbr    int(10) const;
+    i_fileStatus char(10) const;
   end-pr;
 
   if (%parms() >= %parmnum(i_pUserData));
@@ -400,7 +400,7 @@ end-proc;
 
 dcl-proc SplFLister_getUserData export;
   dcl-pi *n char(10);
-    i_hSplf  pointer const;
+    i_hSplf pointer const;
   end-pi;
 
   dcl-ds ospl0300 likeds(dsOSPL0300) based(i_hSplf);

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Callstack.
 // ==========================================================================
@@ -41,7 +41,7 @@ ctl-opt nomain;
 // Returns the pointer of an allocated callstack memory buffer.
 //----------------------------------------------------------------------
 dcl-proc Callstack_alloc export;
-  dcl-pi *N pointer;
+  dcl-pi *n pointer;
     numE int(10) const;
     msg  varchar(64) options(*nopass: *omit) const;
   end-pi;
@@ -71,7 +71,7 @@ end-proc;
 // Frees the memory of an allocated callstack buffer.
 //----------------------------------------------------------------------
 dcl-proc Callstack_dealloc export;
-  dcl-pi *N;
+  dcl-pi *n;
     pCallstk pointer;
     msg      varchar(64) options(*nopass: *omit) const;
   end-pi;
@@ -88,7 +88,7 @@ end-proc;
 // Returns the number of stack entries of a given callstack.
 //----------------------------------------------------------------------
 dcl-proc Callstack_getNumE export;
-  dcl-pi *N int(10);
+  dcl-pi *n int(10);
     pCallstk pointer const;
   end-pi;
 
@@ -107,7 +107,7 @@ end-proc;
 // Adds a callstack entry to the callstack.
 //----------------------------------------------------------------------
 dcl-proc Callstack_AddEntry export;
-  dcl-pi *N;
+  dcl-pi *n;
     pCallstk   pointer const;
     callstkEnt likeds(callStkEnt_t) const;
   end-pi;
@@ -131,7 +131,7 @@ end-proc;
 // call to 'list_iterate</em> will return the first element.
 //----------------------------------------------------------------------
 dcl-proc Callstack_resetIteration export;
-  dcl-pi *N;
+  dcl-pi *n;
     pCallstk pointer const;
   end-pi;
 
@@ -148,7 +148,7 @@ end-proc;
 // iterator is at the end of the list, *off is returned, otherwise *on.
 //----------------------------------------------------------------------
 dcl-proc Callstack_getNext export;
-  dcl-pi *N ind;
+  dcl-pi *n ind;
     pCallstk   pointer const;
     callstkEnt likeds(callStkEnt_t);
   end-pi;
@@ -183,7 +183,7 @@ end-proc;
 // Returns the callstack entry addressed by the specified index.
 //----------------------------------------------------------------------
 dcl-proc Callstack_get export;
-  dcl-pi *N likeds(callStkEnt_t);
+  dcl-pi *n likeds(callStkEnt_t);
     pCallstk pointer const;
     idx      int(10) const;
   end-pi;
@@ -213,7 +213,7 @@ end-proc;
 // Returns the first callstack entry.
 //----------------------------------------------------------------------
 dcl-proc Callstack_getFirst export;
-  dcl-pi *N likeds(callStkEnt_t);
+  dcl-pi *n likeds(callStkEnt_t);
     pCallstk pointer const;
   end-pi;
 
@@ -231,7 +231,7 @@ end-proc;
 // Returns the memory size in bytes of a given callstack.
 //----------------------------------------------------------------------
 dcl-proc getSize;
-  dcl-pi *N int(10) extproc(*dclcase);
+  dcl-pi *n int(10) extproc(*dclcase);
     numE int(10) const;
   end-pi;
 
@@ -247,7 +247,7 @@ end-proc;
 // Checks for a callstack list implementation.
 //----------------------------------------------------------------------
 dcl-proc checkType;
-  dcl-pi *N;
+  dcl-pi *n;
     pCallstk pointer const;
   end-pi;
 

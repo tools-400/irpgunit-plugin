@@ -1,5 +1,5 @@
-**FREE
-/if not defined (IRPGUNIT_OBJECT)
+**free
+/if not defined(IRPGUNIT_OBJECT)
 /define IRPGUNIT_OBJECT
 // ==========================================================================
 //  iRPGUnit - Object Utilities.
@@ -78,7 +78,7 @@ end-pr;
 dcl-pr Object_exists ind extproc('Object_Object_exists');
   object  likeds(object_t) const;
   objType char(10) const;
-  mbr     char(10) const options(*nopass);
+  mbr     char(10) options(*nopass) const;
 end-pr;
 
 ///

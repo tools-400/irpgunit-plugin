@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Plug-in Adapter.
 // ==========================================================================
@@ -124,7 +124,7 @@ dcl-ds tmpl_testCase_v6 len(38) qualified template;
   outcome                char(1);
   reserved_1             char(1);
   numAsserts             int(10);
-  execTimeMSecs               int(20);
+  execTimeMSecs          int(20);
   offsTestCaseText       int(10);
   lenTestCaseText        int(5);
   numTestCaseEvents      int(10);
@@ -134,7 +134,7 @@ end-ds;
 dcl-ds tmpl_testCaseEvent_v6 len(46) qualified template;
   outcome          char(1);
   logLevel         char(1); // version 7: 'D', 'I', 'W' of a log event
-  reserved_0       int(5);  // 'lenEntry' up to version 6, now always 0
+  reserved_0       int(5); // 'lenEntry' up to version 6, now always 0
   offsNextEntry    int(10);
   offsAssertProcNm int(10);
   lenAssertProcNm  int(5);
@@ -151,43 +151,43 @@ dcl-ds tmpl_testCaseEvent_v6 len(46) qualified template;
   // testFailureEvent & testSuccessEvent
   offsExpected     int(10);
   offsActual       int(10);
-  // logExpected      likeds(tmpl_logValue_v6);
-  // logActual        likeds(tmpl_logValue_v6);
+// logExpected      likeds(tmpl_logValue_v6);
+// logActual        likeds(tmpl_logValue_v6);
 end-ds;
 
 dcl-ds tmpl_logValue_v6 len(23) qualified template;
-  lenEntry         int(5);
-  lenValue         int(5);
-  originalLength   int(5);
-  offsDataType     int(10);
-  lenDataType      int(5);
-  isTruncated      char(1);
-  offsValue        int(10);
+  lenEntry       int(5);
+  lenValue       int(5);
+  originalLength int(5);
+  offsDataType   int(10);
+  lenDataType    int(5);
+  isTruncated    char(1);
+  offsValue      int(10);
 end-ds;
 
 dcl-ds tmpl_callStkEnt_v5 len(122) qualified template;
-  offsNextEntry    int(10);
-  lenEntry         int(5);
-  qPgm             likeds(object_t);
-  qMod             likeds(object_t);
-  specNb           char(10);
-  offsProcNm       int(10);
-  lenProcNm        int(5);
-  qSrcMbr          likeds(srcMbr_t);
+  offsNextEntry int(10);
+  lenEntry      int(5);
+  qPgm          likeds(object_t);
+  qMod          likeds(object_t);
+  specNb        char(10);
+  offsProcNm    int(10);
+  lenProcNm     int(5);
+  qSrcMbr       likeds(srcMbr_t);
   // added 15.5.2025
-  typeOfSrc       char(10);
-  offsSrcStmf     int(10);
-  lenSrcStmf      int(10);
+  typeOfSrc     char(10);
+  offsSrcStmf   int(10);
+  lenSrcStmf    int(10);
 end-ds;
 
 dcl-ds tmpl_sender_v5 len(58) qualified template;
-  lenEntry         int(5);
-  qPgm             likeds(object_t);
-  qMod             likeds(object_t);
-  specNb           char(10);
-  offsProcNm       int(10);
-  lenProcNm        int(5);
-  // TODO: add qualified source member (information not (yet?) available in callstack)
+  lenEntry   int(5);
+  qPgm       likeds(object_t);
+  qMod       likeds(object_t);
+  specNb     char(10);
+  offsProcNm int(10);
+  lenProcNm  int(5);
+// TODO: add qualified source member (information not (yet?) available in callstack)
 end-ds;
 
 dcl-ds tmpl_receiver_v5 likeds(tmpl_sender_v5) template;
@@ -199,7 +199,7 @@ dcl-ds tmpl_receiver_v5 likeds(tmpl_sender_v5) template;
 //-------------------------------------------------------------------------
 dcl-ds g_status qualified;
   version      int(10) inz(version_7);
-  isJUnitStyle Ind;
+  isJUnitStyle ind;
   logLevel     like(logLevel_t) inz(LOG_LEVEL_DEBUG);
 end-ds;
 
@@ -215,8 +215,8 @@ end-pr;
 //  Fill user space, all versions.
 // ==========================================================================
 dcl-proc fillUserSpace export;
-  dcl-pi *N;
-    userSpace       likeds(object_t ) const;
+  dcl-pi *n;
+    userSpace       likeds(object_t) const;
     testSuite       likeds(testSuite_t) const;
     testSuiteName   likeds(object_t) const;
     testSuiteResult likeds(testSuiteResult_t) const;
@@ -254,17 +254,17 @@ dcl-proc fillUserSpace export;
   srcInf = SrcMbr_getTestSuiteSrc(testSuiteName);
   header.typeOfSrc = srcInf.type;
   if (header.typeOfSrc = TYPE_STMF);
-     clear header.qSrcMbr;
-     header.offsSrcStmf = %size(header);    // fix-length portion of the header
-     header.lenSrcStmf = %len(srcInf.stmf); // varying-length portion of header
-     // Only the path, not up to 1024 bytes: the test cases follow.
-     memcpy(%addr(header) + header.offsSrcStmf
-            : %addr(srcInf.stmf: *data)
-            : header.lenSrcStmf);
+    clear header.qSrcMbr;
+    header.offsSrcStmf = %size(header);    // fix-length portion of the header
+    header.lenSrcStmf = %len(srcInf.stmf); // varying-length portion of header
+    // Only the path, not up to 1024 bytes: the test cases follow.
+    memcpy(%addr(header) + header.offsSrcStmf
+           : %addr(srcInf.stmf: *data)
+           : header.lenSrcStmf);
   else;
-     header.qSrcMbr = srcInf.mbr;
-     header.offsSrcStmf = 0;
-     header.lenSrcStmf = 0;
+    header.qSrcMbr = srcInf.mbr;
+    header.offsSrcStmf = 0;
+    header.lenSrcStmf = 0;
   endif;
 
   header.length = %size(header) + header.lenSrcStmf;
@@ -313,7 +313,7 @@ end-proc;
 //  ignored: then the user space keeps its attributes.
 // ==========================================================================
 dcl-proc setAutoExtendible;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     userSpace likeds(object_t) const;
   end-pi;
 
@@ -334,10 +334,10 @@ end-proc;
 //  Create user space with version 6 layout.
 // ==========================================================================
 dcl-proc createV6TestCase;
-  dcl-pi *N int(10) extproc(*dclcase);
-    usPtr             pointer value;
-    testCaseResult    likeds(testCaseResult_t) value;
-    offsTestCase      int(10) const;
+  dcl-pi *n int(10) extproc(*dclcase);
+    usPtr          pointer value;
+    testCaseResult likeds(testCaseResult_t) value;
+    offsTestCase   int(10) const;
   end-pi;
 
   dcl-ds testCase likeds(tmpl_testCase_v6) based(pTestCase);
@@ -692,7 +692,7 @@ dcl-proc appendTestCaseEvent;
   endsl;
 
   testCaseEvent.offsNextEntry = offsTestCaseEvent + lenEntry;
-//  offsTestCaseEvent = testCaseEvent.offsNextEntry;
+  //  offsTestCaseEvent = testCaseEvent.offsNextEntry;
 
   return lenEntry;
 
@@ -746,20 +746,20 @@ dcl-proc addCallstack;
 
     stackEntry.typeOfSrc = srcInf.type;
     if (stackEntry.typeOfSrc = TYPE_STMF);
-       clear stackEntry.qSrcMbr;
-       stackEntry.offsSrcStmf = offsStackEntry + stackEntry.lenEntry;
-       stackEntry.lenSrcStmf = %len(srcInf.stmf);
-       // Only the path, not up to 1024 bytes: the next entry follows.
-       memcpy(usPtr + stackEntry.offsSrcStmf
-              : %addr(srcInf.stmf: *data)
-              : stackEntry.lenSrcStmf);
+      clear stackEntry.qSrcMbr;
+      stackEntry.offsSrcStmf = offsStackEntry + stackEntry.lenEntry;
+      stackEntry.lenSrcStmf = %len(srcInf.stmf);
+      // Only the path, not up to 1024 bytes: the next entry follows.
+      memcpy(usPtr + stackEntry.offsSrcStmf
+             : %addr(srcInf.stmf: *data)
+             : stackEntry.lenSrcStmf);
 
-       stackEntry.offsNextEntry += stackEntry.lenSrcStmf;
-       stackEntry.lenEntry += stackEntry.lenSrcStmf;
+      stackEntry.offsNextEntry += stackEntry.lenSrcStmf;
+      stackEntry.lenEntry += stackEntry.lenSrcStmf;
     else;
-       stackEntry.qSrcMbr = srcInf.mbr;
-       stackEntry.offsSrcStmf = 0;
-       stackEntry.lenSrcStmf = 0;
+      stackEntry.qSrcMbr = srcInf.mbr;
+      stackEntry.offsSrcStmf = 0;
+      stackEntry.lenSrcStmf = 0;
     endif;
 
     stackEntry.offsProcNm = offsStackEntry + stackEntry.lenEntry;
@@ -798,18 +798,18 @@ dcl-proc addLogValue;
   dcl-s offsTestCaseEvent int(10);
   dcl-ds entryLogValue likeds(tmpl_logValue_v6) based(pEntryLogValue);
   dcl-ds emptyLogValue likeds(tmpl_logValue_v6) inz;
-// @ignore-unused
+  // @ignore-unused
   dcl-s value char(2048) based(pValue);
-// @ignore-unused
+  // @ignore-unused
   dcl-s dataType char(20) based(pDataType);
 
   dcl-s offsEntryLogValue int(10);
 
   if (logValue.type = '');
-     clear emptyLogValue;
-     emptyLogValue.lenEntry = 0;
-     offsEntryLogValue = 0;
-     return offsEntryLogValue;
+    clear emptyLogValue;
+    emptyLogValue.lenEntry = 0;
+    offsEntryLogValue = 0;
+    return offsEntryLogValue;
   endif;
 
   offsTestCaseEvent = %addr(testCaseEvent) - usPtr;

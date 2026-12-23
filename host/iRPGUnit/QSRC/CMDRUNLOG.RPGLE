@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit - Logging Facilities for CMDRUN.
 // ==========================================================================
@@ -59,7 +59,7 @@ dcl-c LEFT_MARGIN 5;
 //----------------------------------------------------------------------
 
 // Was the spool file header already printed?
-dcl-s g_hdrWasPrinted   ind;
+dcl-s g_hdrWasPrinted ind;
 // Test service program being run.
 dcl-ds g_srvPgm likeds(object_t);
 // Specifies how detailed the test run report should be.
@@ -89,7 +89,7 @@ dcl-s g_logLevel like(logLevel_t) inz(LOG_LEVEL_DEBUG);
 // Linefeed.
 //----------------------------------------------------------------------
 dcl-proc lineFeed export;
-  dcl-pi *N;
+  dcl-pi *n;
   end-pi;
 
   if (g_output = OUTPUT_NONE);
@@ -104,10 +104,10 @@ end-proc;
 // Log the completion message. See prototype.
 //----------------------------------------------------------------------
 dcl-proc logCompMsg export;
-  dcl-pi *N;
-    msg             varchar(16384) const  options(*varsize);
-    failures        int(10) const;
-    errors          int(10) const;
+  dcl-pi *n;
+    msg      varchar(16384) options(*varsize) const;
+    failures int(10) const;
+    errors   int(10) const;
   end-pi;
 
   if (g_output = OUTPUT_NONE);
@@ -130,9 +130,9 @@ end-proc;
 // Log an error event. See prototype.
 //----------------------------------------------------------------------
 dcl-proc logError export;
-  dcl-pi *N;
-    testNm       like(procNm_t) const;
-    excpMsgInfo  likeds(msg_t) const;
+  dcl-pi *n;
+    testNm      like(procNm_t) const;
+    excpMsgInfo likeds(msg_t) const;
   end-pi;
 
   dcl-s line varchar(2048);
@@ -172,7 +172,7 @@ end-proc;
 // Log a failure event. See prototype.
 //----------------------------------------------------------------------
 dcl-proc logFailure export;
-  dcl-pi *N;
+  dcl-pi *n;
     testNm           like(procNm_t) const;
     testFailureEvent likeds(testFailureEvent_t) const;
   end-pi;
@@ -219,7 +219,7 @@ end-proc;
 // Log a skipped test case. See prototype.
 //----------------------------------------------------------------------
 dcl-proc logSkipped export;
-  dcl-pi *N;
+  dcl-pi *n;
     testNm        like(procNm_t) const;
     testSkipEvent likeds(testSkipEvent_t) const;
     failures      int(10) const;
@@ -263,7 +263,7 @@ end-proc;
 // Set the events of the test case logged next. See prototype.
 //----------------------------------------------------------------------
 dcl-proc setTestCaseLogEvents export;
-  dcl-pi *N;
+  dcl-pi *n;
     hTestEvents pointer const;
     logLevel    like(logLevel_t) const;
   end-pi;
@@ -280,7 +280,7 @@ end-proc;
 // list_get(), because the caller iterates the test case events.
 //----------------------------------------------------------------------
 dcl-proc logTestCaseLogEvents;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
   end-pi;
 
   dcl-ds testEvent likeds(abstractTestEvent_t) based(pTestEvent);
@@ -313,7 +313,7 @@ end-proc;
 // (!): Value trunacted to nnnn bytes.
 //----------------------------------------------------------------------
 dcl-proc logValue;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     name     varchar(20) const;
     logValue likeds(logValue_t) const;
   end-pi;
@@ -325,11 +325,11 @@ dcl-proc logValue;
   dcl-s chunk varchar(132);
   dcl-s chunkSize int(10);
   dcl-s varName like(name);
-  dcl-s startPos zoned(4:0);
+  dcl-s startPos zoned(4: 0);
 
   if (logValue.isTruncated);
-      g_isLogTruncatedMessage = *on;
-      g_truncatedMessageLength = logValue.length;
+    g_isLogTruncatedMessage = *on;
+    g_truncatedMessageLength = logValue.length;
   endif;
 
   varName = name;
@@ -379,7 +379,7 @@ end-proc;
 // Message: '(!): Value trunacted to nnnn bytes.'
 //----------------------------------------------------------------------
 dcl-proc logTruncated;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     name  varchar(20) const;
     value likeds(logValue_t) const;
   end-pi;
@@ -396,7 +396,7 @@ end-proc;
 // Initializes the printer.
 //----------------------------------------------------------------------
 dcl-proc initPrinter;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
   end-pi;
 
   g_isLogTruncatedMessage = *off;
@@ -412,7 +412,7 @@ end-proc;
 // group (DLTOVR does not find the override: CPF9841).
 //----------------------------------------------------------------------
 dcl-proc closeReport;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
   end-pi;
 
   clear g_hdrWasPrinted;
@@ -425,14 +425,14 @@ end-proc;
 // Print the report header.
 //----------------------------------------------------------------------
 dcl-proc logHeader;
-  dcl-pi *N extproc(*dclcase);
-    srvPgm      likeds(object_t) const;
+  dcl-pi *n extproc(*dclcase);
+    srvPgm likeds(object_t) const;
   end-pi;
 
-  dcl-s version         char(20);
-  dcl-s date            char(10);
+  dcl-s version char(20);
+  dcl-s date char(10);
 
-  if not g_hdrWasPrinted;
+  if (not g_hdrWasPrinted);
     getVersion(version: date);
     opnPrt( srvPgm );
     g_splf = getSplF();
@@ -469,7 +469,7 @@ end-proc;
 //     XML type     : *JENKINS2
 //----------------------------------------------------------------------
 dcl-proc logStmfPath export;
-  dcl-pi *N;
+  dcl-pi *n;
     label varchar(80) value;
     path  like(stmf_t) value;
   end-pi;
@@ -512,8 +512,8 @@ end-proc;
 // !!INFO!! Exported for self-test only.
 //----------------------------------------------------------------------
 dcl-proc logRawLine export;
-  dcl-pi *N;
-    line            varchar(2048) value;
+  dcl-pi *n;
+    line varchar(2048) value;
   end-pi;
 
   // Printing area width (in characters).
@@ -545,7 +545,7 @@ end-proc;
 // Append a SUCCESS message to the report.
 //----------------------------------------------------------------------
 dcl-proc logSuccess export;
-  dcl-pi *N;
+  dcl-pi *n;
     testNm       like(procNm_t) const;
     specNb       char(10) const;
     assertionCnt int(10) const;
@@ -580,11 +580,11 @@ end-proc;
 // Print a call stack entry.
 //----------------------------------------------------------------------
 dcl-proc logStackEntry export;
-  dcl-pi *N;
-    qSndStmt        const likeds(qStatement_t);
+  dcl-pi *n;
+    qSndStmt likeds(qStatement_t) const;
   end-pi;
 
-  dcl-s line            varchar(256);
+  dcl-s line varchar(256);
 
   line = fmtStackEntry( qSndStmt );
   logRawLine( line );
@@ -596,8 +596,8 @@ end-proc;
 // Log runtime error.
 //----------------------------------------------------------------------
 dcl-proc logRuntimeError export;
-  dcl-pi *N;
-    line            varchar(2048) const  options(*varsize);
+  dcl-pi *n;
+    line varchar(2048) options(*varsize) const;
   end-pi;
 
   if (g_output = OUTPUT_NONE);
@@ -635,7 +635,7 @@ end-proc;
 //                 nnnn LLLLLLLLLL   nnnn LLLLLLLLLL   nnnn LLLLLLLLLL
 //----------------------------------------------------------------------
 dcl-proc logLibraryList;
-  dcl-pi *N extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
     libraryList likeds(liblData_t) const;
   end-pi;
 
@@ -651,8 +651,8 @@ dcl-proc logLibraryList;
   dcl-s line varchar(80);
 
   dcl-ds item qualified;
-    seq    char(4);
-    name   char(10) pos(6);
+    seq  char(4);
+    name char(10) pos(6);
   end-ds;
 
   if (g_output = OUTPUT_NONE);
@@ -708,7 +708,7 @@ end-proc;
 // Formats a call stack entry.
 //----------------------------------------------------------------------
 dcl-proc fmtStackEntry;
-  dcl-pi *N like(line_t) extproc(*dclcase);
+  dcl-pi *n like(line_t) extproc(*dclcase);
     qSndStmt likeds(qStatement_t) const;
   end-pi;
 
@@ -737,11 +737,11 @@ end-proc;
 
 
 dcl-proc setLogContext export;
-  dcl-pi *N;
-    testPgm         const likeds(object_t);
-    detail          char(10) const;
-    output          char(10) const;
-    xmlStmfInfo     likeds(xmlStmfInfo_t) const;
+  dcl-pi *n;
+    testPgm     likeds(object_t) const;
+    detail      char(10) const;
+    output      char(10) const;
+    xmlStmfInfo likeds(xmlStmfInfo_t) const;
   end-pi;
 
   g_srvPgm = testPgm;
@@ -753,8 +753,8 @@ end-proc;
 
 
 dcl-proc updateLogContext export;
-  dcl-pi *N;
-    liblData        const likeds(liblData_t);
+  dcl-pi *n;
+    liblData likeds(liblData_t) const;
   end-pi;
 
   g_liblData = liblData;
@@ -766,7 +766,7 @@ end-proc;
 // Resets the log context of the previous run. See prototype.
 //----------------------------------------------------------------------
 dcl-proc resetLogContext export;
-  dcl-pi *N;
+  dcl-pi *n;
   end-pi;
 
   // The report is still open, if the previous run ended while it wrote
@@ -776,7 +776,7 @@ dcl-proc resetLogContext export;
     monitor;
       closeReport();
     on-error;
-      // Ignore errors: closeReport() has cleared g_hdrWasPrinted.
+    // Ignore errors: closeReport() has cleared g_hdrWasPrinted.
     endmon;
   endif;
 
@@ -787,7 +787,7 @@ end-proc;
 
 
 dcl-proc getLogSplF export;
-  dcl-pi *N likeds(splf_t);
+  dcl-pi *n likeds(splf_t);
   end-pi;
 
   // Not getSplF(): in a named activation group it still returns the
@@ -798,7 +798,7 @@ end-proc;
 
 
 dcl-proc getFormattedJob;
-  dcl-pi *N varchar(32) extproc(*dclcase);
+  dcl-pi *n varchar(32) extproc(*dclcase);
   end-pi;
 
   return %editc(sds.nbr: 'X') + '/' +
@@ -809,7 +809,7 @@ end-proc;
 
 
 dcl-proc getLeftMargin;
-  dcl-pi *N varchar(32) extproc(*dclcase);
+  dcl-pi *n varchar(32) extproc(*dclcase);
   end-pi;
 
   dcl-s leftMargin varchar(32) static;

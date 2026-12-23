@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test RUN.
 // ==========================================================================
@@ -19,7 +19,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain Option(*SrcStmt);
+ctl-opt nomain option(*srcstmt);
 
 //----------------------------------------------------------------------
 //   Imported Procedures
@@ -664,7 +664,7 @@ dcl-proc test_runTestProc_tearDownAfterErrorInSetup export;
 
     testResult = runTestProc(g_testProc: g_setupProc: g_tearDownProc);
   on-error;
-     fail('runTestProc should not raise an error');
+    fail('runTestProc should not raise an error');
   endmon;
 
   // Controls.
@@ -1061,10 +1061,10 @@ dcl-proc raiseError;
 
   zero = 1 / zero;
 
-  end-proc;
+end-proc;
 
 
-  dcl-proc setup_proc;
+dcl-proc setup_proc;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
@@ -1149,7 +1149,7 @@ dcl-proc test_error_after_monitored_failure;
   monitor;
     aEqual('a': 'b');
   on-error;
-    // Expected failure, ignored.
+  // Expected failure, ignored.
   endmon;
 
   raiseError();
@@ -1166,7 +1166,7 @@ dcl-proc test_error_after_monitored_failure_and_success;
   monitor;
     aEqual('a': 'b');
   on-error;
-    // Expected failure, ignored.
+  // Expected failure, ignored.
   endmon;
 
   aEqual('a': 'a');
@@ -1185,7 +1185,7 @@ dcl-proc test_api_error_after_monitored_failure;
   monitor;
     aEqual('a': 'b');
   on-error;
-    // Expected failure, ignored.
+  // Expected failure, ignored.
   endmon;
 
   // Parameter error: *EMPTY together with a message text.
@@ -1235,7 +1235,7 @@ end-proc;
 
 dcl-proc traceCall;
   dcl-pi *n extproc(*dclcase);
-    procNm   varchar(64) const;
+    procNm varchar(64) const;
   end-pi;
 
   g_execTrace(g_execTraceIdx) = procNm + ' was called';

@@ -1,4 +1,4 @@
-**FREE
+**free
 /if defined(IFSIO_H)
 /eof
 /endif
@@ -17,12 +17,12 @@
 //*********************************************************************
 // Some CCSID definitions that I've found useful
 //*********************************************************************
-dcl-c CP_MSDOS     437;
+dcl-c CP_MSDOS 437;
 dcl-c CP_ISO8859_1 819;
-dcl-c CP_WINDOWS   1252;
-dcl-c CP_UTF8      1208;
-dcl-c CP_UCS2      1200;
-dcl-c CP_CURJOB    0;
+dcl-c CP_WINDOWS 1252;
+dcl-c CP_UTF8 1208;
+dcl-c CP_UCS2 1200;
+dcl-c CP_CURJOB 0;
 
 //*********************************************************************
 //  Flags for use in open()
@@ -30,53 +30,53 @@ dcl-c CP_CURJOB    0;
 // More than one can be used -- add them together.
 //*********************************************************************
 //  00000000000000000000000000000001          Reading Only
-dcl-c O_RDONLY       1;
+dcl-c O_RDONLY 1;
 //  00000000000000000000000000000010          Writing Only
-dcl-c O_WRONLY       2;
+dcl-c O_WRONLY 2;
 //  00000000000000000000000000000100          Reading & Writing
-dcl-c O_RDWR         4;
+dcl-c O_RDWR 4;
 //  00000000000000000000000000001000          Create File if needed
-dcl-c O_CREAT        8;
+dcl-c O_CREAT 8;
 //  00000000000000000000000000010000          Exclusively create --
-dcl-c O_EXCL         16;
+dcl-c O_EXCL 16;
 //  00000000000000000000000000100000          Assign a CCSID to new
-dcl-c O_CCSID        32;
+dcl-c O_CCSID 32;
 //  00000000000000000000000001000000          Truncate file to 0 bytes
-dcl-c O_TRUNC        64;
+dcl-c O_TRUNC 64;
 //  00000000000000000000000100000000          Append to file
-dcl-c O_APPEND       256;
+dcl-c O_APPEND 256;
 //  00000000000000000000010000000000          Synchronous write
-dcl-c O_SYNC         1024;
+dcl-c O_SYNC 1024;
 //  00000000000000000000100000000000          Sync write, data only
-dcl-c O_DSYNC        2048;
+dcl-c O_DSYNC 2048;
 //  00000000000000000001000000000000          Sync read
-dcl-c O_RSYNC        4096;
+dcl-c O_RSYNC 4096;
 //  00000000000000001000000000000000          No controlling terminal
-dcl-c O_NOCTTY       32768;
+dcl-c O_NOCTTY 32768;
 //  00000000000000010000000000000000          Share with readers only
 dcl-c O_SHARE_RDONLY 65536;
 //  00000000000000100000000000000000          Share with writers only
 dcl-c O_SHARE_WRONLY 131072;
 //  00000000000001000000000000000000          Share with read & write
-dcl-c O_SHARE_RDWR   262144;
+dcl-c O_SHARE_RDWR 262144;
 //  00000000000010000000000000000000          Share with nobody.
-dcl-c O_SHARE_NONE   524288;
+dcl-c O_SHARE_NONE 524288;
 //  00000000100000000000000000000000          Assign a code page
-dcl-c O_CODEPAGE     8388608;
+dcl-c O_CODEPAGE 8388608;
 //  00000001000000000000000000000000          Open in text-mode
-dcl-c O_TEXTDATA     16777216;
+dcl-c O_TEXTDATA 16777216;
 /if defined(*V5R2M0)
 //  00000010000000000000000000000000          Allow text translation
 //                                            on newly created file.
 // Note: O_TEXT_CREAT requires all of the following flags to work:
 //           O_CREAT+O_TEXTDATA+(O_CODEPAGE or O_CCSID)
-dcl-c O_TEXT_CREAT   33554432;
+dcl-c O_TEXT_CREAT 33554432;
 /endif
 //  00001000000000000000000000000000          Inherit mode from dir
-dcl-c O_INHERITMODE  134217728;
+dcl-c O_INHERITMODE 134217728;
 //  00100000000000000000000000000000          Large file access
 //                                            (for >2GB files)
-dcl-c O_LARGEFILE    536870912;
+dcl-c O_LARGEFILE 536870912;
 
 //*********************************************************************
 // Access mode flags for access() and accessx()
@@ -100,10 +100,10 @@ dcl-c X_OK 1;
 //   ACC_OTHERS = Check access of someone not the owner
 //   ACC_ALL = Check access of all users
 //*********************************************************************
-dcl-c ACC_SELF    0;
+dcl-c ACC_SELF 0;
 dcl-c ACC_INVOKER 1;
-dcl-c ACC_OTHERS  8;
-dcl-c ACC_ALL     32;
+dcl-c ACC_OTHERS 8;
+dcl-c ACC_ALL 32;
 
 //*********************************************************************
 //      Mode Flags.
@@ -118,32 +118,32 @@ dcl-c ACC_ALL     32;
 // (This is accomplished by adding the flags below to get the mode)
 //*********************************************************************
 //                                         owner authority
-dcl-c S_IRUSR  256;
-dcl-c S_IWUSR  128;
-dcl-c S_IXUSR  64;
-dcl-c S_IRWXU  448;
+dcl-c S_IRUSR 256;
+dcl-c S_IWUSR 128;
+dcl-c S_IXUSR 64;
+dcl-c S_IRWXU 448;
 //                                         group authority
-dcl-c S_IRGRP  32;
-dcl-c S_IWGRP  16;
-dcl-c S_IXGRP  8;
-dcl-c S_IRWXG  56;
+dcl-c S_IRGRP 32;
+dcl-c S_IWGRP 16;
+dcl-c S_IXGRP 8;
+dcl-c S_IRWXG 56;
 //                                         other people
-dcl-c S_IROTH  4;
-dcl-c S_IWOTH  2;
-dcl-c S_IXOTH  1;
-dcl-c S_IRWXO  7;
+dcl-c S_IROTH 4;
+dcl-c S_IWOTH 2;
+dcl-c S_IXOTH 1;
+dcl-c S_IRWXO 7;
 //                                         special modes:
 //                                         Set effective GID
-dcl-c S_ISGID  1024;
+dcl-c S_ISGID 1024;
 //                                         Set effective UID
-dcl-c S_ISUID  2048;
+dcl-c S_ISUID 2048;
 
 //*********************************************************************
 // My own special MODE shortcuts for open() (instead of those above)
 //*********************************************************************
 dcl-c M_RDONLY 292;
-dcl-c M_RDWR   438;
-dcl-c M_RWX    511;
+dcl-c M_RDWR 438;
+dcl-c M_RWX 511;
 
 //*********************************************************************
 // "whence" constants for use with seek(), lseek() and others
@@ -156,40 +156,40 @@ dcl-c SEEK_END 2;
 // flags specified in the f_flags element of the ds_statvfs
 //   data structure used by the statvfs() API
 //*********************************************************************
-dcl-c ST_RDONLY           1;
-dcl-c ST_NOSUID           2;
+dcl-c ST_RDONLY 1;
+dcl-c ST_NOSUID 2;
 dcl-c ST_CASE_SENSITITIVE 4;
 dcl-c ST_CHOWN_RESTRICTED 8;
-dcl-c ST_THREAD_SAFE      16;
-dcl-c ST_DYNAMIC_MOUNT    32;
-dcl-c ST_NO_MOUNT_OVER    64;
-dcl-c ST_NO_EXPORTS       128;
-dcl-c ST_SYNCHRONOUS      256;
+dcl-c ST_THREAD_SAFE 16;
+dcl-c ST_DYNAMIC_MOUNT 32;
+dcl-c ST_NO_MOUNT_OVER 64;
+dcl-c ST_NO_EXPORTS 128;
+dcl-c ST_SYNCHRONOUS 256;
 
 //*********************************************************************
 // Constants used by pathconf() API
 //*********************************************************************
 dcl-c PC_CHOWN_RESTRICTED 0;
-dcl-c PC_LINK_MAX         1;
-dcl-c PC_MAX_CANON        2;
-dcl-c PC_MAX_INPUT        3;
-dcl-c PC_NAME_MAX         4;
-dcl-c PC_NO_TRUNC         5;
-dcl-c PC_PATH_MAX         6;
-dcl-c PC_PIPE_BUF         7;
-dcl-c PC_VDISABLE         8;
-dcl-c PC_THREAD_SAFE      9;
+dcl-c PC_LINK_MAX 1;
+dcl-c PC_MAX_CANON 2;
+dcl-c PC_MAX_INPUT 3;
+dcl-c PC_NAME_MAX 4;
+dcl-c PC_NO_TRUNC 5;
+dcl-c PC_PATH_MAX 6;
+dcl-c PC_PIPE_BUF 7;
+dcl-c PC_VDISABLE 8;
+dcl-c PC_THREAD_SAFE 9;
 
 //*********************************************************************
 // Constants used by sysconf() API
 //*********************************************************************
-dcl-c SC_CLK_TCK          2;
-dcl-c SC_NGROUPS_MAX      3;
-dcl-c SC_OPEN_MAX         4;
-dcl-c SC_STREAM_MAX       5;
-dcl-c SC_CCSID            10;
-dcl-c SC_PAGE_SIZE        11;
-dcl-c SC_PAGESIZE         12;
+dcl-c SC_CLK_TCK 2;
+dcl-c SC_NGROUPS_MAX 3;
+dcl-c SC_OPEN_MAX 4;
+dcl-c SC_STREAM_MAX 5;
+dcl-c SC_CCSID 10;
+dcl-c SC_PAGE_SIZE 11;
+dcl-c SC_PAGESIZE 12;
 
 //*********************************************************************
 // File Information Structure (stat)
@@ -224,29 +224,29 @@ dcl-c SC_PAGESIZE         12;
 //                                                                  @A2A*/
 //*********************************************************************
 dcl-ds statds qualified template;
-  st_mode         uns(10);
-  st_ino          uns(10);
-  st_nlink        uns(5);
-  st_reserved2    uns(5);
-  st_uid          uns(10);
-  st_gid          uns(10);
-  st_size         int(10);
-  st_atime        int(10);
-  st_mtime        int(10);
-  st_ctime        int(10);
-  st_dev          uns(10);
-  st_blksize      uns(10);
-  st_allocsize    uns(10);
-  st_objtype      char(11);
-  st_reserved3    char(1);
-  st_codepage     uns(5);
-  st_ccsid        uns(5);
-  st_rdev         uns(10);
-  st_nlink32      uns(10);
-  st_rdev64       uns(20);
-  st_dev64        uns(20);
-  st_reserved1    char(36);
-  st_ino_gen_id   uns(10);
+  st_mode       uns(10);
+  st_ino        uns(10);
+  st_nlink      uns(5);
+  st_reserved2  uns(5);
+  st_uid        uns(10);
+  st_gid        uns(10);
+  st_size       int(10);
+  st_atime      int(10);
+  st_mtime      int(10);
+  st_ctime      int(10);
+  st_dev        uns(10);
+  st_blksize    uns(10);
+  st_allocsize  uns(10);
+  st_objtype    char(11);
+  st_reserved3  char(1);
+  st_codepage   uns(5);
+  st_ccsid      uns(5);
+  st_rdev       uns(10);
+  st_nlink32    uns(10);
+  st_rdev64     uns(20);
+  st_dev64      uns(20);
+  st_reserved1  char(36);
+  st_ino_gen_id uns(10);
 end-ds;
 
 
@@ -283,28 +283,28 @@ end-ds;
 //
 //*********************************************************************
 dcl-ds statds64 qualified template;
-  st_mode         uns(10);
-  st_ino          uns(10);
-  st_uid          uns(10);
-  st_gid          uns(10);
-  st_size         int(20);
-  st_atime        int(10);
-  st_mtime        int(10);
-  st_ctime        int(10);
-  st_dev          uns(10);
-  st_blksize      uns(10);
-  st_nlink        uns(5);
-  st_codepage     uns(5);
-  st_allocsize    uns(20);
-  st_ino_gen_id   uns(10);
-  st_objtype      char(11);
-  st_reserved2    char(5);
-  st_rdev         uns(10);
-  st_rdev64       uns(20);
-  st_dev64        uns(20);
-  st_nlink32      uns(10);
-  st_reserved1    char(26);
-  st_ccsid        uns(5);
+  st_mode       uns(10);
+  st_ino        uns(10);
+  st_uid        uns(10);
+  st_gid        uns(10);
+  st_size       int(20);
+  st_atime      int(10);
+  st_mtime      int(10);
+  st_ctime      int(10);
+  st_dev        uns(10);
+  st_blksize    uns(10);
+  st_nlink      uns(5);
+  st_codepage   uns(5);
+  st_allocsize  uns(20);
+  st_ino_gen_id uns(10);
+  st_objtype    char(11);
+  st_reserved2  char(5);
+  st_rdev       uns(10);
+  st_rdev64     uns(20);
+  st_dev64      uns(20);
+  st_nlink32    uns(10);
+  st_reserved1  char(26);
+  st_ccsid      uns(5);
 end-ds;
 
 //*********************************************************************
@@ -340,23 +340,23 @@ end-ds;
 //       myString = %str(%addr(ds_statvfs.f_basetype))
 //*********************************************************************
 dcl-ds ds_statvfs qualified template;
-  f_bsize         uns(10);
-  f_frsize        uns(10);
-  f_blocks        uns(20);
-  f_bfree         uns(20);
-  f_bavail        uns(20);
-  f_files         uns(10);
-  f_ffree         uns(10);
-  f_favail        uns(10);
-  f_fsid          uns(10);
-  f_flag          uns(10);
-  f_namemax       uns(10);
-  f_pathmax       uns(10);
-  f_objlinkmax    int(10);
-  f_dirlinkmax    int(10);
-  f_reserved1     char(4);
-  f_fsid64        uns(20);
-  f_basetype      char(80);
+  f_bsize      uns(10);
+  f_frsize     uns(10);
+  f_blocks     uns(20);
+  f_bfree      uns(20);
+  f_bavail     uns(20);
+  f_files      uns(10);
+  f_ffree      uns(10);
+  f_favail     uns(10);
+  f_fsid       uns(10);
+  f_flag       uns(10);
+  f_namemax    uns(10);
+  f_pathmax    uns(10);
+  f_objlinkmax int(10);
+  f_dirlinkmax int(10);
+  f_reserved1  char(4);
+  f_fsid64     uns(20);
+  f_basetype   char(80);
 end-ds;
 
 
@@ -372,9 +372,9 @@ end-ds;
 //
 //*********************************************************************
 dcl-ds group qualified template;
-  gr_name         pointer;
-  gr_gid          uns(10);
-  gr_mem          pointer dim(256);
+  gr_name pointer;
+  gr_gid  uns(10);
+  gr_mem  pointer dim(256);
 end-ds;
 
 
@@ -395,11 +395,11 @@ end-ds;
 //
 //*********************************************************************
 dcl-ds passwd qualified template;
-  pw_name         pointer;
-  pw_uid          uns(10);
-  pw_gid          uns(10);
-  pw_dir          pointer;
-  pw_shell        pointer;
+  pw_name  pointer;
+  pw_uid   uns(10);
+  pw_gid   uns(10);
+  pw_dir   pointer;
+  pw_shell pointer;
 end-ds;
 
 
@@ -413,8 +413,8 @@ end-ds;
 //
 //*********************************************************************
 dcl-ds utimbuf qualified template;
-actime          int(10);
-modtime         int(10);
+  actime  int(10);
+  modtime int(10);
 end-ds;
 
 
@@ -445,9 +445,9 @@ dcl-ds dirent qualified template;
   d_reserv3       int(10);
   d_reserv4       char(8);
   d_nlsinfo       char(12);
-  d_nls_ccsid     int(10) overlay(d_nlsinfo:1);
-  d_nls_cntry     char(2) overlay(d_nlsinfo:5);
-  d_nls_lang      char(3) overlay(d_nlsinfo:7);
+  d_nls_ccsid     int(10) overlay(d_nlsinfo: 1);
+  d_nls_cntry     char(2) overlay(d_nlsinfo: 5);
+  d_nls_lang      char(3) overlay(d_nlsinfo: 7);
   d_namelen       uns(10);
   d_name          char(640);
 end-ds;
@@ -461,8 +461,8 @@ end-ds;
 //     }
 //*********************************************************************
 dcl-ds iovec qualified template;
-iov_base        pointer;
-iov_len         uns(10);
+  iov_base pointer;
+  iov_len  uns(10);
 end-ds;
 
 //--------------------------------------------------------------------
@@ -472,8 +472,8 @@ end-ds;
 //
 //--------------------------------------------------------------------
 dcl-pr access int(10) extproc('access');
-  path            pointer value options(*string);
-  amode           int(10) value;
+  path  pointer options(*string) value;
+  amode int(10) value;
 end-pr;
 
 
@@ -485,9 +485,9 @@ end-pr;
 //--------------------------------------------------------------------
 /if defined(*V5R2M0)
 dcl-pr accessx int(10) extproc('accessx');
-path            pointer value options(*string);
-amode           int(10) value;
-who             int(10) value;
+  path  pointer options(*string) value;
+  amode int(10) value;
+  who   int(10) value;
 end-pr;
 /endif
 
@@ -497,7 +497,7 @@ end-pr;
 // int chdir(const char *path)
 //--------------------------------------------------------------------
 dcl-pr chdir int(10) extproc('chdir');
-  path            pointer value options(*string);
+  path pointer options(*string) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -506,8 +506,8 @@ end-pr;
 // int chmod(const char *path, mode_t mode)
 //--------------------------------------------------------------------
 dcl-pr chmod int(10) extproc('chmod');
-path            pointer value options(*string);
-mode            uns(10) value;
+  path pointer options(*string) value;
+  mode uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -516,9 +516,9 @@ end-pr;
 // int chown(const char *path, uid_t owner, gid_t group)
 //--------------------------------------------------------------------
 dcl-pr chown int(10) extproc('chown');
-  path            pointer value options(*string);
-  owner           uns(10) value;
-  group           uns(10) value;
+  path  pointer options(*string) value;
+  owner uns(10) value;
+  group uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -533,7 +533,7 @@ end-pr;
 //--------------------------------------------------------------------
 /if not defined(CLOSE_PROTOTYPE)
 dcl-pr close int(10) extproc('close');
-fildes          int(10) value;
+  fildes int(10) value;
 end-pr;
 /define CLOSE_PROTOTYPE
 /endif
@@ -544,7 +544,7 @@ end-pr;
 // int closedir(DIR *dirp)
 //--------------------------------------------------------------------
 dcl-pr closedir int(10) extproc('closedir');
-dirp            pointer value;
+  dirp pointer value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -555,8 +555,8 @@ end-pr;
 // DEPRECATED:  Use open() instead.
 //--------------------------------------------------------------------
 dcl-pr creat int(10) extproc('creat');
-  path            pointer value options(*string);
-  mode            uns(10) value;
+  path pointer options(*string) value;
+  mode uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -565,7 +565,7 @@ end-pr;
 // int dup(int fildes)
 //--------------------------------------------------------------------
 dcl-pr dup int(10) extproc('dup');
-fildes          int(10) value;
+  fildes int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -574,8 +574,8 @@ end-pr;
 // int dup2(int fildes, int fildes2)
 //--------------------------------------------------------------------
 dcl-pr dup2 int(10) extproc('dup2');
-fildes          int(10) value;
-fildes2         int(10) value;
+  fildes  int(10) value;
+  fildes2 int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -585,9 +585,9 @@ end-pr;
 //--------------------------------------------------------------------
 /if defined(*V5R2M0)
 dcl-pr faccessx int(10) extproc('faccessx');
-fildes          int(10) value;
-amode           int(10) value;
-who             int(10) value;
+  fildes int(10) value;
+  amode  int(10) value;
+  who    int(10) value;
 end-pr;
 /endif
 
@@ -598,7 +598,7 @@ end-pr;
 //--------------------------------------------------------------------
 /if defined(*V5R2M0)
 dcl-pr fchdir int(10) extproc('fchdir');
-  fildes          int(10) value;
+  fildes int(10) value;
 end-pr;
 /endif
 
@@ -608,8 +608,8 @@ end-pr;
 // int fchmod(int fildes, mode_t mode)
 //--------------------------------------------------------------------
 dcl-pr fchmod int(10) extproc('fchmod');
-fildes          int(10) value;
-mode            uns(10) value;
+  fildes int(10) value;
+  mode   uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -618,9 +618,9 @@ end-pr;
 // int fchown(int fildes, uid_t owner, gid_t group)
 //--------------------------------------------------------------------
 dcl-pr fchown int(10) extproc('fchown');
-  fildes          int(10) value;
-  owner           uns(10) value;
-  group           uns(10) value;
+  fildes int(10) value;
+  owner  uns(10) value;
+  group  uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -635,9 +635,9 @@ end-pr;
 //--------------------------------------------------------------------
 /if not defined(FCNTL_PROTOTYPE)
 dcl-pr fcntl int(10) extproc('fcntl');
-fildes          int(10) value;
-cmd             int(10) value;
-arg             int(10) value options(*nopass);
+  fildes int(10) value;
+  cmd    int(10) value;
+  arg    int(10) options(*nopass) value;
 end-pr;
 /define FCNTL_PROTOTYPE
 /endif
@@ -648,8 +648,8 @@ end-pr;
 // long fpathconf(int fildes, int name)
 //--------------------------------------------------------------------
 dcl-pr fpathconf int(10) extproc('fpathconf');
-fildes          int(10) value;
-name            int(10) value;
+  fildes int(10) value;
+  name   int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -658,8 +658,8 @@ end-pr;
 // int fstat(int fildes, struct stat *buf)
 //--------------------------------------------------------------------
 dcl-pr fstat int(10) extproc('fstat');
-  fildes          int(10) value;
-  buf             likeds(statds);
+  fildes int(10) value;
+  buf    likeds(statds);
 end-pr;
 
 //--------------------------------------------------------------------
@@ -668,8 +668,8 @@ end-pr;
 // int fstat64(int fildes, struct stat *buf)
 //--------------------------------------------------------------------
 dcl-pr fstat64 int(10) extproc('fstat64');
-fildes          int(10) value;
-buf             likeds(statds64);
+  fildes int(10) value;
+  buf    likeds(statds64);
 end-pr;
 
 //--------------------------------------------------------------------
@@ -682,8 +682,8 @@ end-pr;
 // (error information is returned via the "errno" variable)
 //--------------------------------------------------------------------
 dcl-pr fstatvfs int(10) extproc('fstatvfs64');
-  fildes          int(10) value;
-  buf             like(ds_statvfs);
+  fildes int(10) value;
+  buf    like(ds_statvfs);
 end-pr;
 
 //--------------------------------------------------------------------
@@ -692,7 +692,7 @@ end-pr;
 // int fsync(int fildes)
 //--------------------------------------------------------------------
 dcl-pr fsync int(10) extproc('fsync');
-fildes          int(10) value;
+  fildes int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -701,8 +701,8 @@ end-pr;
 // int ftruncate(int fildes, off_t length)
 //--------------------------------------------------------------------
 dcl-pr ftruncate int(10) extproc('ftruncate');
-fildes          int(10) value;
-length          int(10) value;
+  fildes int(10) value;
+  length int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -711,8 +711,8 @@ end-pr;
 // int ftruncate64(int fildes, off64_t length)
 //--------------------------------------------------------------------
 dcl-pr ftruncate64 int(10) extproc('ftruncate64');
-  fildes          int(10) value;
-  length          int(20) value;
+  fildes int(10) value;
+  length int(20) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -721,8 +721,8 @@ end-pr;
 // char *getcwd(char *buf, size_t size)
 //--------------------------------------------------------------------
 dcl-pr getcwd pointer extproc('getcwd');
-buf             pointer value;
-size            uns(10) value;
+  buf  pointer value;
+  size uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -755,7 +755,7 @@ end-pr;
 // struct group *getgrgid(gid_t gid)
 //--------------------------------------------------------------------
 dcl-pr getgrgid pointer extproc('getgrgid');
-gid             uns(10) value;
+  gid uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -764,7 +764,7 @@ end-pr;
 // struct group  *getgrnam(const char *name)
 //--------------------------------------------------------------------
 dcl-pr getgrnam pointer extproc('getgrnam');
-  name            pointer value;
+  name pointer value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -773,8 +773,8 @@ end-pr;
 // int getgroups(int gidsetsize, gid_t grouplist[])
 //--------------------------------------------------------------------
 dcl-pr getgroups pointer extproc('getgroups');
-gidsetsize      int(10) value;
-grouplist       uns(10) dim(256) options(*varsize);
+  gidsetsize int(10) value;
+  grouplist  uns(10) dim(256) options(*varsize);
 end-pr;
 
 //--------------------------------------------------------------------
@@ -787,7 +787,7 @@ end-pr;
 // struct passwd *getpwnam(const char *name)
 //--------------------------------------------------------------------
 dcl-pr getpwnam pointer extproc('getpwnam');
-  name            pointer value options(*string);
+  name pointer options(*string) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -800,7 +800,7 @@ end-pr;
 // struct passwd *getpwuid(uid_t uid)
 //--------------------------------------------------------------------
 dcl-pr getpwuid pointer extproc('getpwuid');
-uid             uns(10) value;
+  uid uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -817,9 +817,9 @@ end-pr;
 // int ioctl(int fildes, unsigned long req, ...)
 //--------------------------------------------------------------------
 dcl-pr ioctl int(10) extproc('ioctl');
-  fildes          int(10) value;
-  req             uns(10) value;
-  arg             pointer value;
+  fildes int(10) value;
+  req    uns(10) value;
+  arg    pointer value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -832,9 +832,9 @@ end-pr;
 //       chown() changes ownership of the file the link points to.
 //--------------------------------------------------------------------
 dcl-pr lchown int(10) extproc('lchown');
-path            pointer value options(*string);
-owner           uns(10) value;
-group           uns(10) value;
+  path  pointer options(*string) value;
+  owner uns(10) value;
+  group uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -843,8 +843,8 @@ end-pr;
 // int link(const char *existing, const char *new)
 //--------------------------------------------------------------------
 dcl-pr link int(10) extproc('link');
-  existing        pointer value options(*string);
-  new             pointer value options(*string);
+  existing pointer options(*string) value;
+  new      pointer options(*string) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -853,9 +853,9 @@ end-pr;
 // off_t lseek(int fildes, off_t offset, int whence)
 //--------------------------------------------------------------------
 dcl-pr lseek int(10) extproc('lseek');
-fildes          int(10) value;
-offset          int(10) value;
-whence          int(10) value;
+  fildes int(10) value;
+  offset int(10) value;
+  whence int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -864,9 +864,9 @@ end-pr;
 // off64_t lseek64(int fildes, off64_t offset, int whence)
 //--------------------------------------------------------------------
 dcl-pr lseek64 int(20) extproc('lseek64');
-fildes          int(10) value;
-offset          int(20) value;
-whence          int(10) value;
+  fildes int(10) value;
+  offset int(20) value;
+  whence int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -879,8 +879,8 @@ end-pr;
 //       stat() gets information about the file the link points to.
 //--------------------------------------------------------------------
 dcl-pr lstat int(10) extproc('lstat');
-  path            pointer value options(*string);
-  buf             likeds(statds);
+  path pointer options(*string) value;
+  buf  likeds(statds);
 end-pr;
 
 //--------------------------------------------------------------------
@@ -893,8 +893,8 @@ end-pr;
 //       stat() gets information about the file the link points to.
 //--------------------------------------------------------------------
 dcl-pr lstat64 int(10) extproc('lstat64');
-path            pointer value options(*string);
-buf             likeds(statds64);
+  path pointer options(*string) value;
+  buf  likeds(statds64);
 end-pr;
 
 //--------------------------------------------------------------------
@@ -903,8 +903,8 @@ end-pr;
 // int mkdir(const char *path, mode_t mode)
 //--------------------------------------------------------------------
 dcl-pr mkdir int(10) extproc('mkdir');
-path            pointer value options(*string);
-mode            uns(10) value;
+  path pointer options(*string) value;
+  mode uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -914,8 +914,8 @@ end-pr;
 //--------------------------------------------------------------------
 /if defined(*V5R1M0)
 dcl-pr mkfifo int(10) extproc('mkfifo');
-path            pointer value options(*string);
-mode            uns(10) value;
+  path pointer options(*string) value;
+  mode uns(10) value;
 end-pr;
 /endif
 
@@ -925,12 +925,12 @@ end-pr;
 // int open(const char *path, int oflag, . . .);
 //--------------------------------------------------------------------
 dcl-pr open int(10) extproc('open');
-path            pointer value options(*string);
-openflags       int(10) value;
-mode            uns(10) value options(*nopass);
-ccsid           uns(10) value options(*nopass);
+  path       pointer options(*string) value;
+  openflags  int(10) value;
+  mode       uns(10) options(*nopass) value;
+  ccsid      uns(10) options(*nopass) value;
 /if defined(*V5R2M0)
-txtcreatid      uns(10) value options(*nopass);
+  txtcreatid uns(10) options(*nopass) value;
 /endif
 end-pr;
 
@@ -943,12 +943,12 @@ end-pr;
 //       O_LARGEFILE flag is automatically supplied.
 //--------------------------------------------------------------------
 dcl-pr open64 int(10) extproc('open64');
-filename        pointer value options(*string);
-openflags       int(10) value;
-mode            uns(10) value options(*nopass);
-codepage        uns(10) value options(*nopass);
+  filename   pointer options(*string) value;
+  openflags  int(10) value;
+  mode       uns(10) options(*nopass) value;
+  codepage   uns(10) options(*nopass) value;
 /if defined(*V5R2M0)
-txtcreatid      uns(10) value options(*nopass);
+  txtcreatid uns(10) options(*nopass) value;
 /endif
 end-pr;
 
@@ -958,7 +958,7 @@ end-pr;
 // DIR *opendir(const char *dirname)
 //--------------------------------------------------------------------
 dcl-pr opendir pointer extproc('opendir');
-dirname         pointer value options(*string);
+  dirname pointer options(*string) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -967,8 +967,8 @@ end-pr;
 // long pathconf(const char *path, int name)
 //--------------------------------------------------------------------
 dcl-pr pathconf int(10) extproc('pathconf');
-path            pointer value options(*string);
-name            int(10) value;
+  path pointer options(*string) value;
+  name int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -977,7 +977,7 @@ end-pr;
 // int pipe(int fildes[2]);
 //--------------------------------------------------------------------
 dcl-pr pipe int(10) extproc('pipe');
-fildes          int(10) dim(2);
+  fildes int(10) dim(2);
 end-pr;
 
 //--------------------------------------------------------------------
@@ -987,10 +987,10 @@ end-pr;
 //--------------------------------------------------------------------
 /if defined(*V5R2M0)
 dcl-pr pread int(10) extproc('pread');
-  fildes          int(10) value;
-  buf             pointer value;
-  nbyte           uns(10) value;
-  offset          int(10) value;
+  fildes int(10) value;
+  buf    pointer value;
+  nbyte  uns(10) value;
+  offset int(10) value;
 end-pr;
 /endif
 
@@ -1002,10 +1002,10 @@ end-pr;
 //--------------------------------------------------------------------
 /if defined(*V5R2M0)
 dcl-pr pread64 int(10) extproc('pread64');
-fildes          int(10) value;
-buf             pointer value;
-nbyte           uns(10) value;
-offset          int(20) value;
+  fildes int(10) value;
+  buf    pointer value;
+  nbyte  uns(10) value;
+  offset int(20) value;
 end-pr;
 /endif
 
@@ -1017,10 +1017,10 @@ end-pr;
 //--------------------------------------------------------------------
 /if defined(*V5R2M0)
 dcl-pr pwrite int(10) extproc('pwrite');
-fildes          int(10) value;
-buf             pointer value;
-nbyte           uns(10) value;
-offset          int(10) value;
+  fildes int(10) value;
+  buf    pointer value;
+  nbyte  uns(10) value;
+  offset int(10) value;
 end-pr;
 /endif
 
@@ -1032,10 +1032,10 @@ end-pr;
 //--------------------------------------------------------------------
 /if defined(*V5R2M0)
 dcl-pr pwrite64 int(10) extproc('pwrite64');
-fildes          int(10) value;
-buf             pointer value;
-nbyte           uns(10) value;
-offset          int(20) value;
+  fildes int(10) value;
+  buf    pointer value;
+  nbyte  uns(10) value;
+  offset int(20) value;
 end-pr;
 /endif
 
@@ -1043,9 +1043,9 @@ end-pr;
 // Perform Miscellaneous file system functions
 //--------------------------------------------------------------------
 dcl-pr qp0fptos extpgm('QP0FPTOS');
-function        char(32) const;
-exten1          char(6) const options(*nopass);
-exten2          char(3) const options(*nopass);
+  function char(32) const;
+  exten1   char(6) options(*nopass) const;
+  exten2   char(3) options(*nopass) const;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1054,9 +1054,9 @@ end-pr;
 // ssize_t read(int fildes, void *buffer, size_t bytes);
 //--------------------------------------------------------------------
 dcl-pr read int(10) extproc('read');
-  fildes          int(10) value;
-  buf             pointer value;
-  bytes           uns(10) value;
+  fildes int(10) value;
+  buf    pointer value;
+  bytes  uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1065,7 +1065,7 @@ end-pr;
 // struct dirent *readdir(DIR *dirp)
 //--------------------------------------------------------------------
 dcl-pr readdir pointer extproc('readdir');
-dirp            pointer value;
+  dirp pointer value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1074,9 +1074,9 @@ end-pr;
 // int readlink(const char *path, char *buf, size_t bufsiz)
 //--------------------------------------------------------------------
 dcl-pr readlink int(10) extproc('readlink');
-path            pointer value options(*string);
-buf             pointer value;
-bufsiz          uns(10) value;
+  path   pointer options(*string) value;
+  buf    pointer value;
+  bufsiz uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1085,9 +1085,9 @@ end-pr;
 // int readv(int fildes, struct iovec *io_vector[], int vector_len);
 //--------------------------------------------------------------------
 dcl-pr readv int(10) extproc('readv');
-fildes          int(10) value;
-io_vector       like(iovec) dim(256) options(*varsize);
-vector_len      int(10) value;
+  fildes     int(10) value;
+  io_vector  like(iovec) dim(256) options(*varsize);
+  vector_len int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1102,13 +1102,13 @@ end-pr;
 //--------------------------------------------------------------------
 /if defined(RENAMEUNLINK)
 dcl-pr rename int(10) extproc('Qp0lRenameUnlink');
-  old             pointer value options(*string);
-  new             pointer value options(*string);
+  old pointer options(*string) value;
+  new pointer options(*string) value;
 end-pr;
 /else
 dcl-pr rename int(10) extproc('Qp0lRenameKeep');
-old             pointer value options(*string);
-new             pointer value options(*string);
+  old pointer options(*string) value;
+  new pointer options(*string) value;
 end-pr;
 /endif
 
@@ -1118,7 +1118,7 @@ end-pr;
 // void rewinddir(DIR *dirp)
 //--------------------------------------------------------------------
 dcl-pr rewinddir extproc('rewinddir');
-  dirp            pointer value;
+  dirp pointer value;
 end-pr;
 
 
@@ -1128,7 +1128,7 @@ end-pr;
 // int rmdir(const char *path)
 //--------------------------------------------------------------------
 dcl-pr rmdir int(10) extproc('rmdir');
-path            pointer value options(*string);
+  path pointer options(*string) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1137,8 +1137,8 @@ end-pr;
 // int stat(const char *path, struct stat *buf)
 //--------------------------------------------------------------------
 dcl-pr stat int(10) extproc('stat');
-path            pointer value options(*string);
-buf             likeds(statds);
+  path pointer options(*string) value;
+  buf  likeds(statds);
 end-pr;
 
 
@@ -1148,8 +1148,8 @@ end-pr;
 // int stat(const char *path, struct stat64 *buf)
 //--------------------------------------------------------------------
 dcl-pr stat64 int(10) extproc('stat64');
-path            pointer value options(*string);
-buf             likeds(statds64);
+  path pointer options(*string) value;
+  buf  likeds(statds64);
 end-pr;
 
 
@@ -1163,8 +1163,8 @@ end-pr;
 // (error information is returned via the "errno" variable)
 //--------------------------------------------------------------------
 dcl-pr statvfs int(10) extproc('statvfs64');
-  path            pointer value options(*string);
-  buf             like(ds_statvfs);
+  path pointer options(*string) value;
+  buf  like(ds_statvfs);
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1173,8 +1173,8 @@ end-pr;
 // int symlink(const char *pname, const char *slink)
 //--------------------------------------------------------------------
 dcl-pr symlink int(10) extproc('symlink');
-pname           pointer value options(*string);
-slink           pointer value options(*string);
+  pname pointer options(*string) value;
+  slink pointer options(*string) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1183,7 +1183,7 @@ end-pr;
 // long sysconf(int name)
 //--------------------------------------------------------------------
 dcl-pr sysconf int(10) extproc('sysconf');
-name            int(10) value;
+  name int(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1192,7 +1192,7 @@ end-pr;
 // mode_t umask(mode_t cmask)
 //--------------------------------------------------------------------
 dcl-pr umask uns(10) extproc('umask');
-cmask           uns(10) value;
+  cmask uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1203,7 +1203,7 @@ end-pr;
 // int unlink(const char *path)
 //--------------------------------------------------------------------
 dcl-pr unlink int(10) extproc('unlink');
-  path            pointer value options(*string:*trim);
+  path pointer options(*string: *trim) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1212,8 +1212,8 @@ end-pr;
 // int utime(const char *path, const struct utimbuf *times)
 //--------------------------------------------------------------------
 dcl-pr utime int(10) extproc('utime');
-path            pointer value options(*string);
-times           likeds(utimbuf) options(*omit);
+  path  pointer options(*string) value;
+  times likeds(utimbuf) options(*omit);
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1222,9 +1222,9 @@ end-pr;
 // ssize_t write(int fildes, const void *buf, size_t bytes)
 //--------------------------------------------------------------------
 dcl-pr write int(10) extproc('write');
-fildes          int(10) value;
-buf             pointer value;
-bytes           uns(10) value;
+  fildes int(10) value;
+  buf    pointer value;
+  bytes  uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1233,9 +1233,9 @@ end-pr;
 // ssize_t write(int fildes, const void *buf, size_t bytes)
 //--------------------------------------------------------------------
 dcl-pr writea int(10) extproc('write');
-fildes          int(10) value;
-buf             char(65535) const options(*varsize);
-bytes           uns(10) value;
+  fildes int(10) value;
+  buf    char(65535) options(*varsize) const;
+  bytes  uns(10) value;
 end-pr;
 
 //--------------------------------------------------------------------
@@ -1244,13 +1244,13 @@ end-pr;
 // int writev(int fildes, struct iovec *iovector[], int vector_len);
 //--------------------------------------------------------------------
 dcl-pr writev int(10) extproc('writev');
-  fildes          int(10) value;
-  io_vector       like(iovec) dim(256) options(*varsize);
-  vector_len      int(10) value;
+  fildes     int(10) value;
+  io_vector  like(iovec) dim(256) options(*varsize);
+  vector_len int(10) value;
 end-pr;
 
 
 dcl-pr remove int(10) extproc('remove');
-path            pointer value options(*string);
+  path pointer options(*string) value;
 end-pr;
 

@@ -1,4 +1,4 @@
-**FREE
+**free
 // ==========================================================================
 //  iRPGUnit SelfTest - Test LSTSPLF.
 // ==========================================================================
@@ -20,7 +20,7 @@
 // >>END-PRE-COMPILER<<
 // ==========================================================================
 
-ctl-opt NoMain;
+ctl-opt nomain;
 
 dcl-f QSYSPRT printer(80) oflind(*in70) usropn;
 
@@ -28,7 +28,7 @@ dcl-f QSYSPRT printer(80) oflind(*in70) usropn;
 //   IMPORTS
 //----------------------------------------------------------------------
 
-/include qinclude,TESTCASE                  iRPGUnit Test Suite
+/include qinclude,TESTCASE iRPGUnit Test Suite
 
 /include qinclude,LSTSPLF
 
@@ -88,9 +88,9 @@ dcl-proc tearDown export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-ds hLister   likeds(hSplfLister_t);
+  dcl-ds hLister likeds(hSplfLister_t);
   dcl-ds userData likeds(userData_t);
-  dcl-ds qJob     likeds(Job_t);
+  dcl-ds qJob likeds(Job_t);
 
   clear userData;
   userData.countDeleted = 0;
@@ -152,9 +152,9 @@ dcl-proc testFile1 export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-ds hLister   likeds(hSplfLister_t);
+  dcl-ds hLister likeds(hSplfLister_t);
   dcl-ds userData likeds(userData_t);
-  dcl-ds qJob     likeds(Job_t);
+  dcl-ds qJob likeds(Job_t);
   dcl-s splfNm varchar(10) inz('FILE1');
   dcl-s usrDta varchar(10) inz('FOO');
 
@@ -181,9 +181,9 @@ dcl-proc testFile2 export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-ds hLister   likeds(hSplfLister_t);
+  dcl-ds hLister likeds(hSplfLister_t);
   dcl-ds userData likeds(userData_t);
-  dcl-ds qJob     likeds(Job_t);
+  dcl-ds qJob likeds(Job_t);
   dcl-s splfNm varchar(10) inz('FILE2');
   dcl-s usrDta varchar(10) inz('');
 
@@ -210,9 +210,9 @@ dcl-proc testFile3 export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-ds hLister   likeds(hSplfLister_t);
+  dcl-ds hLister likeds(hSplfLister_t);
   dcl-ds userData likeds(userData_t);
-  dcl-ds qJob     likeds(Job_t);
+  dcl-ds qJob likeds(Job_t);
   dcl-s splfNm varchar(10) inz('');
   dcl-s usrDta varchar(10) inz('FOO-BAR');
 
@@ -239,9 +239,9 @@ dcl-proc testStartAndEndTime export;
   dcl-pi *n extproc(*dclcase);
   end-pi;
 
-  dcl-ds hLister   likeds(hSplfLister_t);
+  dcl-ds hLister likeds(hSplfLister_t);
   dcl-ds userData likeds(userData_t);
-  dcl-ds qJob     likeds(Job_t);
+  dcl-ds qJob likeds(Job_t);
   dcl-s startTime timestamp;
 
   clear qJob;
@@ -290,12 +290,12 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc deleteSplfCallback export;
   dcl-pi *n ind extproc(*dclcase);
-    i_hSplF       pointer       const;
-    i_pUserData   pointer       const;
-    i_splfNm      char(10)      const;
-    i_qJob        likeds(Job_t) const;
-    i_splFNbr     int(10)       const;
-    i_fileStatus  char(10)      const;
+    i_hSplF      pointer const;
+    i_pUserData  pointer const;
+    i_splfNm     char(10) const;
+    i_qJob       likeds(Job_t) const;
+    i_splFNbr    int(10) const;
+    i_fileStatus char(10) const;
   end-pi;
 
   dcl-ds userData likeds(userData_t) based(i_pUserData);
@@ -355,7 +355,7 @@ end-proc;
 //----------------------------------------------------------------------
 dcl-proc waitSecs;
   dcl-pi *n timestamp extproc(*dclcase);
-    i_seconds int(10) const options(*nopass);
+    i_seconds int(10) options(*nopass) const;
   end-pi;
 
   if (%parms() >= %parmnum(i_seconds));

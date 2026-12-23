@@ -1,5 +1,5 @@
-**FREE
-/if not defined (OSAPI)
+**free
+/if not defined(OSAPI)
 /define OSAPI
 
 /include qinclude,TYPES_H

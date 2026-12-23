@@ -1,5 +1,5 @@
-**FREE
-/if not defined (LIBC)
+**free
+/if not defined(LIBC)
 /define LIBC
 // ==========================================================================
 //  iRPGUnit - Logging Facilities for CMDRUN.
@@ -16,214 +16,214 @@
 //-------------------------------------------------------------------------
 // Prototypes for C-Functions
 //-------------------------------------------------------------------------
-//
+
 // string functions
-//
+
 dcl-pr strtok pointer extproc('strtok');
-  i_string        pointer value  options(*string);
-  i_token         pointer value  options(*string);
+  i_string pointer options(*string) value;
+  i_token  pointer options(*string) value;
 end-pr;
-//
+
 dcl-pr strlen uns(10) extproc('strlen');
-  string          pointer value;
+  string pointer value;
 end-pr;
-//
+
 dcl-pr strcmp int(10) extproc('strcmp');
-  string1         pointer value;
-  string2         pointer value;
+  string1 pointer value;
+  string2 pointer value;
 end-pr;
-//
+
 dcl-pr strncmp int(10) extproc('strncmp');
-  string1         pointer value;
-  string2         pointer value;
-  count           int(10) value;
+  string1 pointer value;
+  string2 pointer value;
+  count   int(10) value;
 end-pr;
-//
+
 dcl-pr strcmpi int(10) extproc('strcmpi');
-  string1         pointer value;
-  string2         pointer value;
+  string1 pointer value;
+  string2 pointer value;
 end-pr;
-//
+
 dcl-pr strcasecmp int(10) extproc('strcasecmp');
-  string1         pointer value;
-  string2         pointer value;
+  string1 pointer value;
+  string2 pointer value;
 end-pr;
-//
+
 dcl-pr strncasecmp int(10) extproc('strncasecmp');
-  string1         pointer value;
-  string2         pointer value;
-  count           int(10) value;
+  string1 pointer value;
+  string2 pointer value;
+  count   int(10) value;
 end-pr;
-//
+
 dcl-pr strstr pointer extproc('strstr');
-  string1         pointer value;
-  string2         pointer value;
+  string1 pointer value;
+  string2 pointer value;
 end-pr;
-//
+
 dcl-pr strcspn uns(10) extproc('strcspn');
-  source          pointer value;
-  searchchars     pointer value;
+  source      pointer value;
+  searchchars pointer value;
 end-pr;
-//
+
 dcl-pr strspn uns(10) extproc('strspn');
-  source          pointer value;
-  searchchars     pointer value;
+  source      pointer value;
+  searchchars pointer value;
 end-pr;
-//
+
 dcl-ds requestcontrolblocklower qualified;
-  type            int(10) inz(0);
-  ccsid           int(10) inz(0);
-  case            int(10) inz(0);
-  res1            char(10) inz(*allx'00');
+  type  int(10) inz(0);
+  ccsid int(10) inz(0);
+  case  int(10) inz(0);
+  res1  char(10) inz(*allx'00');
 end-ds;
-//
+
 dcl-ds requestcontrolblockupper qualified;
-  type            int(10) inz(1);
-  ccsid           int(10) inz(0);
-  case            int(10) inz(0);
-  res1            char(10) inz(*allx'00');
+  type  int(10) inz(1);
+  ccsid int(10) inz(0);
+  case  int(10) inz(0);
+  res1  char(10) inz(*allx'00');
 end-ds;
-//
+
 dcl-pr caseconvert extproc('QlgConvertCase');
-  reqContBlock    likeds(requestcontrolblockupper) const;
-  input           char(1024) options(*varsize) const;
-  output          char(1024) options(*varsize);
-  len             int(10) const;
-  errorCode       likeds(errorCode_t) options(*varsize);
+  reqContBlock likeds(requestcontrolblockupper) const;
+  input        char(1024) options(*varsize) const;
+  output       char(1024) options(*varsize);
+  len          int(10) const;
+  errorCode    likeds(errorCode_t) options(*varsize);
 end-pr;
 
-//
+
 // memory functions
-//
+
 dcl-pr memcpy pointer extproc('memcpy');
-  dest            pointer value;
-  source          pointer value;
-  count           uns(10) value;
+  dest   pointer value;
+  source pointer value;
+  count  uns(10) value;
 end-pr;
-//
+
 dcl-pr memset pointer extproc('memset');
-  i_pDest         pointer value;
-  i_char          int(10) value;
-  i_count         uns(10) value;
+  i_pDest pointer value;
+  i_char  int(10) value;
+  i_count uns(10) value;
 end-pr;
-//
+
 dcl-pr memmove pointer extproc('memmove');
-  pMemDest        pointer value;
-  pMemSrc         pointer value;
-  memSize         uns(10) value;
+  pMemDest pointer value;
+  pMemSrc  pointer value;
+  memSize  uns(10) value;
 end-pr;
-//
+
 dcl-pr memcmp int(10) extproc('memcmp');
-  pBuf1           pointer value;
-  pBuf2           pointer value;
-  count           uns(10) value;
+  pBuf1 pointer value;
+  pBuf2 pointer value;
+  count uns(10) value;
 end-pr;
-//
+
 dcl-pr memicmp int(10) extproc('__memicmp');
-  pBuf1           pointer value;
-  pBuf2           pointer value;
-  count           uns(10) value;
+  pBuf1 pointer value;
+  pBuf2 pointer value;
+  count uns(10) value;
 end-pr;
-//
+
 dcl-pr memchr pointer extproc('memchr');
-  buffer          pointer value;
-  char            int(10) value;
-  count           uns(10) value;
+  buffer pointer value;
+  char   int(10) value;
+  count  uns(10) value;
 end-pr;
 
-//
+
 // math functions
-//
+
 dcl-pr ceiling float(8) extproc('ceil');
-  value           float(8) value;
+  value float(8) value;
 end-pr;
-//
+
 dcl-pr floor float(8) extproc('floor');
-  value           float(8) value;
+  value float(8) value;
 end-pr;
 
-//
+
 // filesystem functions
-//
+
 dcl-pr tmpnam pointer extproc('tmpnam');
-  buffer          char(39) options(*omit);
-end-pr;
-//
-dcl-pr tmpnamifs pointer extproc('_C_IFS_tmpnam');
-  buffer          char(39) options(*omit);
+  buffer char(39) options(*omit);
 end-pr;
 
-//
+dcl-pr tmpnamifs pointer extproc('_C_IFS_tmpnam');
+  buffer char(39) options(*omit);
+end-pr;
+
+
 // other functions
-//
+
 dcl-pr getenv pointer extproc('getenv');
-  name            pointer value options(*string : *trim);
+  name pointer options(*string: *trim) value;
 end-pr;
-//
+
 dcl-pr system int(10) extproc('system');
-  command         pointer value options(*string);
+  command pointer options(*string) value;
 end-pr;
-//
+
 dcl-pr srand extproc('srand');
-  i_seed          uns(10) value;
+  i_seed uns(10) value;
 end-pr;
-//
+
 dcl-pr rand int(10) extproc('rand');
 end-pr;
-//
+
 dcl-pr qsort pointer extproc('qsort');
-  memPtr          pointer value;
-  numElem         uns(10) value;
-  width           uns(10) value;
-  pSortFunc       pointer(*proc) value;
+  memPtr    pointer value;
+  numElem   uns(10) value;
+  width     uns(10) value;
+  pSortFunc pointer(*proc) value;
 end-pr;
-//
+
 dcl-pr bsearch pointer extproc('bsearch');
-  keyPtr          pointer value;
-  memPtr          pointer value;
-  numElem         uns(10) value;
-  width           uns(10) value;
-  pSearchFnc      pointer(*proc) value;
+  keyPtr     pointer value;
+  memPtr     pointer value;
+  numElem    uns(10) value;
+  width      uns(10) value;
+  pSearchFnc pointer(*proc) value;
 end-pr;
-//
+
 dcl-pr time int(10) extproc('time');
-  returnValue     pointer;
+  returnValue pointer;
 end-pr;
 
 /if not defined(IFS_H)
-//
+
 // error handling
-//
+
 dcl-pr errno pointer extproc('__errno');
 end-pr;
-//
+
 dcl-pr strerr pointer extproc('strerror');
-  errNum          int(10) value;
+  errNum int(10) value;
 end-pr;
 // for backwards compatibility
 dcl-pr strerror pointer extproc('strerror');
-  errNum          int(10) value;
+  errNum int(10) value;
 end-pr;
 /endif
 
 /endif
 
 /if not defined(FCNTL_PROTOTYPE)
-//
+
 // fcntl() commands
-//
-dcl-c F_DUPFD    0;
-dcl-c F_GETFL    6;
-dcl-c F_SETFL    7;
-dcl-c F_GETOWN   8;
-dcl-c F_SETOWN   9;
-//
+
+dcl-c F_DUPFD 0;
+dcl-c F_GETFL 6;
+dcl-c F_SETFL 7;
+dcl-c F_GETOWN 8;
+dcl-c F_SETOWN 9;
+
 // fcntl() flags
-//
+
 dcl-c O_NONBLOCK 128;
-dcl-c O_NDELAY   128;
-dcl-c FNDELAY    128;
-dcl-c FASYNC     512;
+dcl-c O_NDELAY 128;
+dcl-c FNDELAY 128;
+dcl-c FASYNC 512;
 
 //--------------------------------------------------------------------
 //   fcntl()--Change Descriptor Attributes
@@ -251,9 +251,9 @@ dcl-c FASYNC     512;
 //          successful values are command-specific.
 //--------------------------------------------------------------------
 dcl-pr fcntl int(10) extproc('fcntl');
-  socketDesc      int(10) value;
-  command         int(10) value;
-  arg             int(10) value options(*nopass);
+  socketDesc int(10) value;
+  command    int(10) value;
+  arg        int(10) options(*nopass) value;
 end-pr;
 
 /define FCNTL_PROTOTYPE

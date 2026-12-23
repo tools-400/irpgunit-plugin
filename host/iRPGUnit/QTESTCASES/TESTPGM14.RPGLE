@@ -33,7 +33,7 @@ dcl-proc test_Equal export;
 end-proc;
 
 dcl-proc test_Different export;
-  dcl-pi *n  extproc(*dclcase);
+  dcl-pi *n extproc(*dclcase);
   end-pi;
 
   //      0000000001111111111222222222233

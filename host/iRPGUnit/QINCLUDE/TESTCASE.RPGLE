@@ -1,5 +1,5 @@
 **free
-/if not defined (IRPGUNIT_TESTCASE)
+/if not defined(IRPGUNIT_TESTCASE)
 /define IRPGUNIT_TESTCASE
 // ==========================================================================
 //  iRPGUnit - Public API.
@@ -40,11 +40,11 @@
 dcl-pr aEqual extproc('aEqual') opdesc;
   expected  char(32565) options(*varsize) const;
   actual    char(32565) options(*varsize) const;
- /if defined(RPGUNIT_INTERNAL)
+/if defined(RPGUNIT_INTERNAL)
   fieldName char(64) options(*nopass: *omit) const;
- /else
+/else
   fieldName varchar(64) options(*nopass: *omit) const;
- /endif
+/endif
 end-pr;
 
 ///
@@ -128,11 +128,11 @@ end-pr;
 ///
 dcl-pr assert extproc('assert') opdesc;
   condition  ind const;
- /if defined(RPGUNIT_INTERNAL)
+/if defined(RPGUNIT_INTERNAL)
   msgIfFalse like(oldMsg_t) options(*nopass) const;
- /else
+/else
   msgIfFalse varchar(16384) options(*varsize: *nopass) const;
- /endif
+/endif
 end-pr;
 
 ///
@@ -155,11 +155,11 @@ end-pr;
 // @throws CPF9897 {msg}, e.g. 'PGM should have thrown an exception'
 ///
 dcl-pr fail extproc('fail') opdesc;
- /if defined(RPGUNIT_INTERNAL)
-  msg        like(OldMsg_t) options(*nopass) const;
- /else
-  msg        varchar(16384) options(*varsize: *nopass) const;
- /endif
+/if defined(RPGUNIT_INTERNAL)
+  msg like(OldMsg_t) options(*nopass) const;
+/else
+  msg varchar(16384) options(*varsize: *nopass) const;
+/endif
 end-pr;
 
 ///
@@ -185,11 +185,11 @@ end-pr;
 // @throws CPF9897 {msg}, e.g. 'Feature is not available on this system'
 ///
 dcl-pr skip extproc('skip') opdesc;
- /if defined(RPGUNIT_INTERNAL)
-  msg        like(OldMsg_t) options(*nopass) const;
- /else
-  msg        varchar(16384) options(*varsize: *nopass) const;
- /endif
+/if defined(RPGUNIT_INTERNAL)
+  msg like(OldMsg_t) options(*nopass) const;
+/else
+  msg varchar(16384) options(*varsize: *nopass) const;
+/endif
 end-pr;
 
 ///
@@ -204,11 +204,11 @@ end-pr;
 // @param msg - Message
 ///
 dcl-pr logDebug extproc('logDebug') opdesc;
- /if defined(RPGUNIT_INTERNAL)
-  msg        like(OldMsg_t) const;
- /else
-  msg        varchar(16384) options(*varsize) const;
- /endif
+/if defined(RPGUNIT_INTERNAL)
+  msg like(OldMsg_t) const;
+/else
+  msg varchar(16384) options(*varsize) const;
+/endif
 end-pr;
 
 ///
@@ -223,11 +223,11 @@ end-pr;
 // @param msg - Message
 ///
 dcl-pr logInfo extproc('logInfo') opdesc;
- /if defined(RPGUNIT_INTERNAL)
-  msg        like(OldMsg_t) const;
- /else
-  msg        varchar(16384) options(*varsize) const;
- /endif
+/if defined(RPGUNIT_INTERNAL)
+  msg like(OldMsg_t) const;
+/else
+  msg varchar(16384) options(*varsize) const;
+/endif
 end-pr;
 
 ///
@@ -242,11 +242,11 @@ end-pr;
 // @param msg - Message
 ///
 dcl-pr logWarning extproc('logWarning') opdesc;
- /if defined(RPGUNIT_INTERNAL)
-  msg        like(OldMsg_t) const;
- /else
-  msg        varchar(16384) options(*varsize) const;
- /endif
+/if defined(RPGUNIT_INTERNAL)
+  msg like(OldMsg_t) const;
+/else
+  msg varchar(16384) options(*varsize) const;
+/endif
 end-pr;
 
 ///
@@ -346,12 +346,12 @@ end-pr;
 //                 is set to '*EMPTY''
 ///
 dcl-pr assertMessageQueueContains extproc('assertMessageQueueContains') opdesc;
-  userOrQueue  char(10) const;
-  library      char(10) options(*omit) const;
-  msgId        char(7) options(*omit) const;
-  msgText      varchar(132) options(*omit) const;
-  msgHelp      varchar(256) options(*omit) const;
-  sinceTime    timestamp const;
+  userOrQueue char(10) const;
+  library     char(10) options(*omit) const;
+  msgId       char(7) options(*omit) const;
+  msgText     varchar(132) options(*omit) const;
+  msgHelp     varchar(256) options(*omit) const;
+  sinceTime   timestamp const;
 end-pr;
 
 ///
@@ -385,7 +385,7 @@ end-pr;
 ///
 dcl-pr clrpfm extproc('CLRPFM') opdesc;
   w1fileNm char(10) const;
-  w1mbrNm  char(10) options(*NoPass) const;
+  w1mbrNm  char(10) options(*nopass) const;
 end-pr;
 
 ///
@@ -400,7 +400,7 @@ end-pr;
 // @param w1actGrpNm - Activation group name to reclaim
 ///
 dcl-pr rclActGrp extproc('RCLACTGRP') opdesc;
-  w1actGrpNm  char(10) const;
+  w1actGrpNm char(10) const;
 end-pr;
 
 ///
@@ -448,7 +448,7 @@ end-pr;
 // @param message - Message to display
 ///
 dcl-pr displayStatusMessage extproc('displayStatusMessage') opdesc;
-   // Optional. Message sent to *EXT
+  // Optional. Message sent to *EXT
   message varchar(132) const;
 end-pr;
 
@@ -503,12 +503,12 @@ dcl-pr getMemberType char(10) extproc('getMemberType') opdesc;
 end-pr;
 
 ///
- // getStmfType -- Get Stream File Type.
- //
- // Returns the source type of a given stream file.
- //
- // Example:
- //   srcType = getStmfType('/home/dev/mypgm.rpgle');
+// getStmfType -- Get Stream File Type.
+//
+// Returns the source type of a given stream file.
+//
+// Example:
+//   srcType = getStmfType('/home/dev/mypgm.rpgle');
 //
 // @param srcStmf - Stream file path
 //
@@ -550,7 +550,7 @@ end-pr;
 // test execution.
 ///
 dcl-pr clrAssertFailEvt extproc('clrAssertFailEvt');
-  pAssertEvents pointer const;
+  pAssertEvents  pointer const;
   procNamePrefix like(assertProcNmPrefix_t) const;
 end-pr;
 
@@ -618,12 +618,9 @@ end-pr;
 // assertEqual_timestamp
 ///
 /if not defined(DISABLE_ASSERT_EQUAL)
-dcl-pr assertEqual overload(assertEqual_string
-                          : assertEqual_numeric
-                          : assertEqual_float
-                          : assertEqual_date
-                          : assertEqual_time
-                          : assertEqual_timestamp);
+dcl-pr assertEqual
+  overload(assertEqual_string: assertEqual_numeric: assertEqual_float: assertEqual_date:
+   assertEqual_time: assertEqual_timestamp);
 //                          : assertEqual_ind);
 /endif
 
@@ -886,11 +883,11 @@ end-pr;
 ///
 dcl-s pMatcher_t pointer(*proc);
 dcl-pr matcher_t ind extproc(pMatcher_t);
-  pExpected    pointer const;
-  pActual      pointer const;
-  message      like(msgText_t) options(*nopass);
-  logExpected  like(logValue_t.value) options(*nopass);
-  logActual    like(logValue_t.value) options(*nopass);
+  pExpected   pointer const;
+  pActual     pointer const;
+  message     like(msgText_t) options(*nopass);
+  logExpected like(logValue_t.value) options(*nopass);
+  logActual   like(logValue_t.value) options(*nopass);
 end-pr;
 
 /if defined(IRPGUNIT_STMF)
