@@ -368,7 +368,7 @@ dcl-ds deviceFeedback_DspF_t qualified template;
   // Mode name                                                         (I only)
   mode         char(8) pos(64); // pos(430)
   // Reserved
-  reserved_4   char(9) pos(72); // pos(458)
+  reserved_4   char(9) pos(72); // pos(438)
 end-ds;
 
 /endif
