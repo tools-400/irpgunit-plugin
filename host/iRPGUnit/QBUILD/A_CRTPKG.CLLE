@@ -287,15 +287,6 @@
                           TOFILE(&LIB/&QINCLUDE) FROMMBR(FDINFDS) +
                           TOMBR(*FROMMBR) MBROPT(*REPLACE)
              CPYF       FROMFILE(&DEVLIB/&QINCLUDE) +
-                          TOFILE(&LIB/&QINCLUDE) FROMMBR(FDINFDS_DB) +
-                          TOMBR(*FROMMBR) MBROPT(*REPLACE)
-             CPYF       FROMFILE(&DEVLIB/&QINCLUDE) +
-                          TOFILE(&LIB/&QINCLUDE) FROMMBR(FDINFDS_DF) +
-                          TOMBR(*FROMMBR) MBROPT(*REPLACE)
-             CPYF       FROMFILE(&DEVLIB/&QINCLUDE) +
-                          TOFILE(&LIB/&QINCLUDE) FROMMBR(FDINFDS_PF) +
-                          TOMBR(*FROMMBR) MBROPT(*REPLACE)
-             CPYF       FROMFILE(&DEVLIB/&QINCLUDE) +
                           TOFILE(&LIB/&QINCLUDE) FROMMBR(H_SPEC) +
                           TOMBR(*FROMMBR) MBROPT(*REPLACE)
              CPYF       FROMFILE(&DEVLIB/&QINCLUDE) +
