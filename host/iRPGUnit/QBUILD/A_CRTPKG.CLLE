@@ -384,9 +384,6 @@
                           TOFILE(&LIB/&QLLIST) FROMMBR(LGPL.3.0) +
                           TOMBR(*FROMMBR) MBROPT(*REPLACE)
              CPYF       FROMFILE(&DEVLIB/&QLLIST) +
-                          TOFILE(&LIB/&QLLIST) FROMMBR(LIBC_H) +
-                          TOMBR(*FROMMBR) MBROPT(*REPLACE)
-             CPYF       FROMFILE(&DEVLIB/&QLLIST) +
                           TOFILE(&LIB/&QLLIST) FROMMBR(LLIST_H) +
                           TOMBR(*FROMMBR) MBROPT(*REPLACE)
              CPYF       FROMFILE(&DEVLIB/&QLLIST) +

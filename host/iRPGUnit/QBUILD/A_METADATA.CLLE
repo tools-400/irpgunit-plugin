@@ -509,12 +509,6 @@
              MONMSG     MSGID(CPF3288)
 
              CHGPFM     FILE(&TARGETLIB/QLLIST) +
-                          MBR(LIBC_H) +
-                          SRCTYPE(RPGLE) +
-                          TEXT('RPG Next Gen - Linked List : C-Library.')
-             MONMSG     MSGID(CPF3288)
-
-             CHGPFM     FILE(&TARGETLIB/QLLIST) +
                           MBR(LLIST) +
                           SRCTYPE(RPGLE) +
                           TEXT('RPG Next Gen - Linked List : Implemenation.')
