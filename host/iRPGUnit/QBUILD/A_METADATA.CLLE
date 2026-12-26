@@ -311,24 +311,6 @@
              MONMSG     MSGID(CPF3288)
 
              CHGPFM     FILE(&TARGETLIB/QINCLUDE) +
-                          MBR(FDINFDS_DB) +
-                          SRCTYPE(RPGLE) +
-                          TEXT('File information data structure: physical files.')
-             MONMSG     MSGID(CPF3288)
-
-             CHGPFM     FILE(&TARGETLIB/QINCLUDE) +
-                          MBR(FDINFDS_DF) +
-                          SRCTYPE(RPGLE) +
-                          TEXT('File information data structure: DspF files.')
-             MONMSG     MSGID(CPF3288)
-
-             CHGPFM     FILE(&TARGETLIB/QINCLUDE) +
-                          MBR(FDINFDS_PF) +
-                          SRCTYPE(RPGLE) +
-                          TEXT('File information data structure: PrtF files.')
-             MONMSG     MSGID(CPF3288)
-
-             CHGPFM     FILE(&TARGETLIB/QINCLUDE) +
                           MBR(H_SPEC) +
                           SRCTYPE(RPGLE) +
                           TEXT('iRPGUnit H-Specifications.')
@@ -1082,6 +1064,54 @@
                           MBR(TIME) +
                           SRCTYPE(RPGLE) +
                           TEXT('time() -- Determine Current Time')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTEMPLATE) +
+                          MBR(CBL) +
+                          SRCTYPE(CBLLE) +
+                          TEXT('iRPGUnit - Template Cobol Test Suite.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTEMPLATE) +
+                          MBR(CBLSQL) +
+                          SRCTYPE(SQLCBLLE) +
+                          TEXT('iRPGUnit - Template SQL-CBLLE Test Suite.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTEMPLATE) +
+                          MBR(CBLSQLSTMF) +
+                          SRCTYPE(SQLCBLLE) +
+                          TEXT('iRPGUnit - Template SQL-CBLLE Test Suite (stmf).')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTEMPLATE) +
+                          MBR(CBLSTMF) +
+                          SRCTYPE(CBLLE) +
+                          TEXT('iRPGUnit - Template Cobol Test Suite.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTEMPLATE) +
+                          MBR(RPG) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit - Template RPGLE Test Suite.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTEMPLATE) +
+                          MBR(RPGSQL) +
+                          SRCTYPE(SQLRPGLE) +
+                          TEXT('iRPGUnit - Template SQL-RPGLE Test Suite.')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTEMPLATE) +
+                          MBR(RPGSQLSTMF) +
+                          SRCTYPE(SQLRPGLE) +
+                          TEXT('iRPGUnit - Template SQL-RPGLE Test Suite (stmf).')
+             MONMSG     MSGID(CPF3288)
+
+             CHGPFM     FILE(&TARGETLIB/QTEMPLATE) +
+                          MBR(RPGSTMF) +
+                          SRCTYPE(RPGLE) +
+                          TEXT('iRPGUnit - Template RPGLE Test Suite (stmf).')
              MONMSG     MSGID(CPF3288)
 
              CHGPFM     FILE(&TARGETLIB/QTESTCASES) +

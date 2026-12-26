@@ -250,6 +250,7 @@ dcl-proc main;
     File_exportMemberList(i_lib: 'QPNLGRP' );
     File_exportMemberList(i_lib: 'QSRC' );
     File_exportMemberList(i_lib: 'QSYSINC' );
+    File_exportMemberList(i_lib: 'QTEMPLATE' );
     File_exportMemberList(i_lib: 'QTESTCASES' );
     File_exportMemberList(i_lib: 'QUNITTEST' );
 
