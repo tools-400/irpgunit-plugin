@@ -1,5 +1,5 @@
 **free
-/if NOT defined(QLICHGLL)
+/if not defined(QLICHGLL)
 /define QLICHGLL
 
 //  Change Library List (QLICHGLL) API

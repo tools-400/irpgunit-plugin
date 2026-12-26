@@ -1,5 +1,5 @@
 **free
-/if NOT defined(QWDRJOBD)
+/if not defined(QWDRJOBD)
 /define QWDRJOBD
 
 //  Retrieve Job Description Information (QWDRJOBD) API

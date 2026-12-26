@@ -1,5 +1,5 @@
 **free
-/if NOT defined(TIME)
+/if not defined(TIME)
 /define TIME
 
 // time -- Determine Current Time

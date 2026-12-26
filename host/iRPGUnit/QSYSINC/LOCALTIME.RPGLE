@@ -1,5 +1,5 @@
 **free
-/if NOT defined(LOCALTIME)
+/if not defined(LOCALTIME)
 /define LOCALTIME
 
 // localtime() -- Correct Local Time, returns tm_t*

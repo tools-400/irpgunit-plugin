@@ -1,6 +1,6 @@
 **free
-/if NOT defined(GETWCD)
-/define GETWCD
+/if not defined(GETCWD)
+/define GETCWD
 
 // getcwd()--Get Current Directory
 dcl-pr getcwd pointer extproc('getcwd');

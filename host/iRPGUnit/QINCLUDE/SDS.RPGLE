@@ -1,5 +1,5 @@
 **free
-/if NOT defined(SDS)
+/if not defined(SDS)
 /define SDS
 // ==========================================================================
 //  Programm Status Data Structure.

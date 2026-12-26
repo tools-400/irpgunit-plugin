@@ -105,7 +105,7 @@ dcl-ds infDS_dspF_t qualified template;
 /endif
 end-ds;
 
-/if NOT defined(openFeedback_t)
+/if not defined(openFeedback_t)
 /define openFeedback_t
 //  -----------------------------------------
 //    Open Feedback

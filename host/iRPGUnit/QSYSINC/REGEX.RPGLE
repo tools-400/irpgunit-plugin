@@ -1,5 +1,5 @@
 **free
-/if NOT defined(REGEX)
+/if not defined(REGEX)
 /define REGEX
 
 dcl-ds regex_t align qualified template;

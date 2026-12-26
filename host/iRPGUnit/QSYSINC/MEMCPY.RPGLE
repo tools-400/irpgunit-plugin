@@ -1,5 +1,5 @@
 **free
-/if NOT defined(MEMCPY)
+/if not defined(MEMCPY)
 /define MEMCPY
 
 // memcpy() -- Copy Bytes

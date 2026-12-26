@@ -1472,7 +1472,7 @@ dcl-proc xmlCheckHandler;
     exceptionId int(10) value;
   end-pi;
 
-  if (event = *XML_EXCEPTION);
+  if (event = *xml_exception);
     isError = 'E';
   endif;
 

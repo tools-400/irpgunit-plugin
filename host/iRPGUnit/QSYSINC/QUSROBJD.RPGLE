@@ -1,5 +1,5 @@
 **free
-/if NOT defined(QUSROBJD)
+/if not defined(QUSROBJD)
 /define QUSROBJD
 
 //  Retrieve Object Description (QUSROBJD) API

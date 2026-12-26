@@ -85,7 +85,7 @@ dcl-proc SAX_CallbackHandler export;
   endif;
 
   select;
-  when (event = *XML_START_ELEMENT); // 21
+  when (event = *xml_start_element); // 21
     g_sax.elemName = stringValue;
     g_sax.elemValue = '';
     pushElement(stringValue);
@@ -96,20 +96,20 @@ dcl-proc SAX_CallbackHandler export;
                   : %addr(testsuite));
     endsl;
 
-  when (event = *XML_CHARS); // 5
+  when (event = *xml_chars); // 5
     g_sax.elemValue += stringValue;
 
-  when (event = *XML_PREDEF_REF); // ?
+  when (event = *xml_predef_ref); // ?
     g_sax.elemValue += stringValue;
 
-  when (event = *XML_ATTR_NAME); // 2
+  when (event = *xml_attr_name); // 2
     g_sax.attrValue = '';
     g_sax.attrName = stringValue;
 
-  when (event = *XML_ATTR_CHARS); // 4
+  when (event = *xml_attr_chars); // 4
     g_sax.attrValue += stringValue;
 
-  when (event = *XML_ATTR_PREDEF_REF); // ?
+  when (event = *xml_attr_predef_ref); // ?
     g_sax.attrValue += stringValue;
 
   endsl;
@@ -121,7 +121,7 @@ dcl-proc SAX_CallbackHandler export;
   endif;
 
   select;
-  when (event = *XML_END_ELEMENT); // 13
+  when (event = *xml_end_element); // 13
     popElement();
 
     select;
@@ -129,7 +129,7 @@ dcl-proc SAX_CallbackHandler export;
       popHandler();
     endsl;
 
-  when (event = *XML_END_ATTR); // 26
+  when (event = *xml_end_attr); // 26
     g_sax.attrValue = '';
     g_sax.attrName = '';
 
@@ -212,7 +212,7 @@ dcl-proc testsuiteHandler;
   testsuite.isNull = *off;
 
   select;
-  when (event = *XML_START_ELEMENT); // 21
+  when (event = *xml_start_element); // 21
 
     select;
     when (elemName = 'testcase');
@@ -228,7 +228,7 @@ dcl-proc testsuiteHandler;
   if (g_sax.path = '/testsuite');
 
     select;
-    when (event = *XML_END_ATTR); // 4 / ?
+    when (event = *xml_end_attr); // 4 / ?
       select;
       when (g_sax.attrName = 'errors');
         testsuite.attr_errors = g_sax.attrValue;
@@ -266,7 +266,7 @@ dcl-proc propertiesHandler;
   pProperties = pElement;
 
   select;
-  when (event = *XML_START_ELEMENT); // 21
+  when (event = *xml_start_element); // 21
 
     select;
     when (elemName = 'property');
@@ -299,7 +299,7 @@ dcl-proc propertyHandler;
   if (g_sax.path = '/testsuite/properties/property');
 
     select;
-    when (event = *XML_END_ATTR); // 26
+    when (event = *xml_end_attr); // 26
       select;
       when (g_sax.attrName = 'name');
         property.attr_key = g_sax.attrValue;
@@ -331,7 +331,7 @@ dcl-proc testcaseHandler;
   dcl-ds errorAssertion likeds(saxRuntimeErrorEvent_t) inz(*likeds);
 
   select;
-  when (event = *XML_START_ELEMENT); // 21
+  when (event = *xml_start_element); // 21
 
     select;
     when (elemName = 'failure');
@@ -361,7 +361,7 @@ dcl-proc testcaseHandler;
   if (g_sax.path = '/testsuite/testcase');
 
     select;
-    when (event = *XML_END_ATTR); // 26
+    when (event = *xml_end_attr); // 26
       select;
       when (g_sax.attrName = 'outcome');
         testCase.attr_outcome = g_sax.attrValue;
@@ -399,7 +399,7 @@ dcl-proc failureHandler;
   pFailureAssertion = pElement;
 
   select;
-  when (event = *XML_START_ELEMENT); // 21
+  when (event = *xml_start_element); // 21
 
     select;
     when (elemName = 'callstack');
@@ -420,9 +420,9 @@ dcl-proc failureHandler;
   if (g_sax.path = '/testsuite/testcase/failure');
 
     select;
-    when (event = *XML_END_ELEMENT); // 13
+    when (event = *xml_end_element); // 13
       failureAssertion.elementText = getElementValue();
-    when (event = *XML_END_ATTR); // 26
+    when (event = *xml_end_attr); // 26
       select;
       //      when (g_sax.attrName = 'outcome');
       //        failureAssertion.attr_outcome = g_sax.attrValue;
@@ -456,7 +456,7 @@ dcl-proc successHandler;
   pSuccessAssertion = pElement;
 
   select;
-  when (event = *XML_START_ELEMENT); // 21
+  when (event = *xml_start_element); // 21
 
     select;
     when (elemName = 'expected');
@@ -468,7 +468,7 @@ dcl-proc successHandler;
   if (g_sax.path = '/testsuite/testcase/success');
 
     select;
-    when (event = *XML_END_ATTR); // 26
+    when (event = *xml_end_attr); // 26
       select;
       //      when (g_sax.attrName = 'outcome');
       //        successAssertion.attr_outcome = g_sax.attrValue;
@@ -502,9 +502,9 @@ dcl-proc errorHandler;
   if (g_sax.path = '/testsuite/testcase/error');
 
     select;
-    when (event = *XML_END_ELEMENT); // 13
+    when (event = *xml_end_element); // 13
       runtimeError.elementText = getElementValue();
-    when (event = *XML_END_ATTR); // 26
+    when (event = *xml_end_attr); // 26
       select;
       //      when (g_sax.attrName = 'outcome');
       //        runtimeError.attr_outcome = g_sax.attrValue;
@@ -536,7 +536,7 @@ dcl-proc callstackHandler;
   pCallstack = pElement;
 
   select;
-  when (event = *XML_START_ELEMENT); // 21
+  when (event = *xml_start_element); // 21
 
     select;
     when (elemName = 'item');
@@ -570,7 +570,7 @@ dcl-proc stackEntryHandler;
   if (g_sax.path = '/testsuite/testcase/failure/callstack/item');
 
     select;
-    when (event = *XML_END_ATTR); // 26
+    when (event = *xml_end_attr); // 26
       select;
       when (g_sax.attrName = 'program');
         callstackEntry.attr_program = g_sax.attrValue;
@@ -606,7 +606,7 @@ dcl-proc valueHandler;
   logValue.isNull = *off;
 
   select;
-  when (event = *XML_END_ELEMENT); // 13
+  when (event = *xml_end_element); // 13
     select;
     when (g_sax.elemName = 'value');
       logValue.attr_value = getElementValue();
@@ -641,7 +641,7 @@ dcl-proc diagnosticMessagesHandler;
   // last started element. At the end of the <diagnosticMessages>
   // element it is still 'item', which would add an item.
   select;
-  when (event = *XML_END_ELEMENT); // 13
+  when (event = *xml_end_element); // 13
     select;
     when (elemName = 'item');
       diagMsgs.size += 1;

@@ -1,5 +1,5 @@
 **free
-/if NOT defined(STAT)
+/if not defined(STAT)
 /define STAT
 
 /include qsysinc,localtime

@@ -1,5 +1,5 @@
 **free
-/if NOT defined(QCLRPGMI)
+/if not defined(QCLRPGMI)
 /define QCLRPGMI
 
 //  Retrieve Program Information (QCLRPGMI) API

@@ -1,5 +1,5 @@
 **free
-/if NOT defined(STRFTIME)
+/if not defined(STRFTIME)
 /define STRFTIME
 
 /include qsysinc,localtime
