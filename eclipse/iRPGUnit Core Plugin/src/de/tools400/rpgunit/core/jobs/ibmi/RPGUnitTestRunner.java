@@ -8,10 +8,16 @@
 
 package de.tools400.rpgunit.core.jobs.ibmi;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.ibm.as400.access.AS400;
 import com.ibm.as400.access.AS400Bin4;
@@ -35,6 +41,7 @@ import de.tools400.rpgunit.core.handler.UnitTestException;
 import de.tools400.rpgunit.core.helpers.QueuedMessageHelper;
 import de.tools400.rpgunit.core.helpers.StringHelper;
 import de.tools400.rpgunit.core.jobs.ibmi.userspace.UnitTestResultParser;
+import de.tools400.rpgunit.core.jobs.ibmi.userspace.UserSpaceFile;
 import de.tools400.rpgunit.core.model.ibmi.I5Library;
 import de.tools400.rpgunit.core.model.ibmi.I5LibraryList;
 import de.tools400.rpgunit.core.model.ibmi.I5Object;
@@ -206,7 +213,33 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner implements IUnitTe
      */
     private static final String TSTPRC_ALL = "*ALL"; //$NON-NLS-1$
 
+    /**
+     * Special value of command RUCALLTST of parameter 'XML stream file'
+     * XMLSTMF.
+     */
+    private static final String XMLSTMF_NONE = "*NONE"; //$NON-NLS-1$
+
+    /*
+     * Saved result user space: Informational keys of the properties file.
+     */
+
+    private static final String INFO_COMMAND = "command"; //$NON-NLS-1$
+    private static final String INFO_ON_FAILURE = "onFailure"; //$NON-NLS-1$
+    private static final String INFO_LOG_LEVEL = "logLevel"; //$NON-NLS-1$
+    private static final String INFO_PROCEDURES = "procedures"; //$NON-NLS-1$
+    private static final String INFO_PRODUCT_LIBRARY = "productLibrary"; //$NON-NLS-1$
+    private static final String INFO_PLUGIN_VERSION = "pluginVersion"; //$NON-NLS-1$
+    private static final String INFO_TIME = "time"; //$NON-NLS-1$
+
     private UserSpace userSpace = null;
+
+    /**
+     * Parameters of the current call of the remote test suite driver program,
+     * saved with the result user space. Set by
+     * {@link #getParameterList(I5ServiceProgram, List, String[])} from the same
+     * values as the parameters.
+     */
+    private Map<String, String> runInformation = null;
 
     /**
      * Constructor of the test suite driver program.
@@ -219,15 +252,21 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner implements IUnitTe
     }
 
     /**
-     * Produces the parameter list of the remote driver program.
-     * 
+     * Produces the parameter list of the remote driver program. Sets
+     * {@link #runInformation} from the same values.
+     *
      * @param aServiceProgram Name of the service program (test suite).
-     * @param aProcedure Name of the procedure (test case).
+     * @param aListOfProcedure Names of the procedures (test cases) or
+     *        <code>null</code> for all test cases.
+     * @param aLibraryList Library list for executing the unit test.
      * @return Parameter list of the remote test suite driver program.
      * @throws Exception
      */
     private ProgramParameter[] getParameterList(I5ServiceProgram aServiceProgram, List<String> aListOfProcedure, String[] aLibraryList)
         throws Exception {
+
+        Preferences tPreferences = Preferences.getInstance();
+        RucalltstCommand tCommand = new RucalltstCommand();
 
         QSYSObjectPathName usPath = new QSYSObjectPathName(userSpace.getPath());
 
@@ -241,56 +280,109 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner implements IUnitTe
 
         // Parameter 3: Service program name
         parameter[PARM_SERVICE_PROGRAM] = produceStringParameter(aServiceProgram.getPathName().toQualifiedObjectName(), 20);
+        tCommand.add("TSTPGM", aServiceProgram.getLibrary().getName() + "/" + aServiceProgram.getName()); //$NON-NLS-1$ //$NON-NLS-2$
 
         // Parameter 4: Optional. Procedure name
+        String tProcedures;
         if (aListOfProcedure != null && aListOfProcedure.size() > 0) {
             parameter[PARM_PROCEDURE_NAME] = produceVarlenStringArrayParameter(aListOfProcedure, PROCNMS_T_NAME_LENGTH);
+            tCommand.addQuotedList("TSTPRC", aListOfProcedure); //$NON-NLS-1$
+            tProcedures = String.join(" ", aListOfProcedure); //$NON-NLS-1$
         } else {
             // parameter[PARM_PROCEDURE_NAME] = produceNullParameter();
             ArrayList<String> tListOfProcedure = new ArrayList<>();
             tListOfProcedure.add(TSTPRC_ALL);
             parameter[PARM_PROCEDURE_NAME] = produceVarlenStringArrayParameter(tListOfProcedure, PROCNMS_T_NAME_LENGTH);
+            tCommand.add("TSTPRC", TSTPRC_ALL); //$NON-NLS-1$
+            tProcedures = TSTPRC_ALL;
         }
 
         // Parameter 5: Order
-        parameter[PARM_ORDER] = produceStringParameter(Preferences.getInstance().getRunOrder(), 10);
+        String tOrder = tPreferences.getRunOrder();
+        parameter[PARM_ORDER] = produceStringParameter(tOrder, 10);
+        tCommand.add("ORDER", tOrder); //$NON-NLS-1$
 
         // Parameter 6: Detail
-        parameter[PARM_DETAIL] = produceStringParameter(Preferences.getInstance().getDetail(), 10);
+        String tDetail = tPreferences.getDetail();
+        parameter[PARM_DETAIL] = produceStringParameter(tDetail, 10);
+        tCommand.add("DETAIL", tDetail); //$NON-NLS-1$
 
         // Parameter 7: Output
-        if (Preferences.getInstance().isReportDisabled()) {
-            parameter[PARM_OUTPUT] = produceStringParameter(Preferences.OUTPUT_NONE, 10);
+        String tOutput;
+        if (tPreferences.isReportDisabled()) {
+            tOutput = Preferences.OUTPUT_NONE;
         } else {
-            parameter[PARM_OUTPUT] = produceStringParameter(Preferences.getInstance().getOutput(), 10);
+            tOutput = tPreferences.getOutput();
         }
+        parameter[PARM_OUTPUT] = produceStringParameter(tOutput, 10);
+        tCommand.add("OUTPUT", tOutput); //$NON-NLS-1$
 
         // Parameter 8: Library list
         parameter[PARM_LIBRARY_LIST] = produceStringArrayParameter(aLibraryList, 10);
+        tCommand.addList("LIBL", aLibraryList); //$NON-NLS-1$
 
         // Parameter 9: Qualified job description name
-        parameter[PARM_JOB_DESCRIPTION] = producesQualifiedObjectName(Preferences.getInstance().getJobDescription());
+        I5ObjectName tJobDescription = tPreferences.getJobDescription();
+        parameter[PARM_JOB_DESCRIPTION] = producesQualifiedObjectName(tJobDescription);
+        if (new I5LibraryList(aLibraryList).isTypeOf(I5LibraryList.TYPE_JOBD)) {
+            tCommand.add("JOBD", getQualifiedName(tJobDescription)); //$NON-NLS-1$
+        }
 
         // Parameter 10: Reclaim resources
-        parameter[PARM_RECLAIM_RESOURCES] = produceStringParameter(Preferences.getInstance().getReclaimResources(), 10);
+        String tReclaimResources = tPreferences.getReclaimResources();
+        parameter[PARM_RECLAIM_RESOURCES] = produceStringParameter(tReclaimResources, 10);
+        tCommand.add("RCLRSC", tReclaimResources); //$NON-NLS-1$
 
         // Parameter 11: XML stream file
-        if (Preferences.getInstance().isXmlStmfDisabled()) {
-            parameter[PARM_XML_STMF] = produceStringParameter(Preferences.XML_STMF_NONE, 1024);
+        String tXmlStmf;
+        if (tPreferences.isXmlStmfDisabled()) {
+            tXmlStmf = Preferences.XML_STMF_NONE;
         } else {
-            parameter[PARM_XML_STMF] = produceStringParameter(Preferences.getInstance().getXmlStmf(), 1024);
+            tXmlStmf = tPreferences.getXmlStmf();
+        }
+        parameter[PARM_XML_STMF] = produceStringParameter(tXmlStmf, 1024);
+        if (StringHelper.isNullOrEmpty(tXmlStmf)) {
+            tCommand.add("XMLSTMF", XMLSTMF_NONE); //$NON-NLS-1$
+        } else {
+            tCommand.addQuoted("XMLSTMF", tXmlStmf); //$NON-NLS-1$
         }
 
         // Parameter 12: XML type
-        parameter[PARM_XML_TYPE] = produceStringParameter(Preferences.getInstance().getXmlType(), 10);
+        String tXmlType = tPreferences.getXmlType();
+        parameter[PARM_XML_TYPE] = produceStringParameter(tXmlType, 10);
+        tCommand.add("XMLTYPE", tXmlType); //$NON-NLS-1$
 
         // Parameter 13: Assert Mode
-        parameter[PARM_ASSERT_MODE] = produceStringParameter(Preferences.getInstance().getAssertMode(), 10);
+        String tAssertMode = tPreferences.getAssertMode();
+        parameter[PARM_ASSERT_MODE] = produceStringParameter(tAssertMode, 10);
+        tCommand.add("ONFAILURE", tAssertMode); //$NON-NLS-1$
 
         // Parameter 14: Log level
-        parameter[PARM_LOG_LEVEL] = produceStringParameter(Preferences.getInstance().getLogLevel(), 10);
+        String tLogLevel = tPreferences.getLogLevel();
+        parameter[PARM_LOG_LEVEL] = produceStringParameter(tLogLevel, 10);
+        tCommand.add("LOGLEVEL", tLogLevel); //$NON-NLS-1$
+
+        runInformation = new LinkedHashMap<>();
+        runInformation.put(INFO_COMMAND, tCommand.toString());
+        runInformation.put(INFO_ON_FAILURE, tAssertMode);
+        runInformation.put(INFO_LOG_LEVEL, tLogLevel);
+        runInformation.put(INFO_PROCEDURES, tProcedures);
 
         return parameter;
+    }
+
+    /**
+     * Returns the name of a job description as parameter JOBD of command
+     * RUCALLTST expects it.
+     *
+     * @param aJobDescription job description
+     * @return <code>*DFT</code>, <code>name</code> or <code>library/name</code>
+     */
+    private String getQualifiedName(I5ObjectName aJobDescription) {
+        if (Preferences.JOBD_NAME_DFT.equalsIgnoreCase(aJobDescription.getName()) || StringHelper.isNullOrEmpty(aJobDescription.getLibrary())) {
+            return aJobDescription.getName();
+        }
+        return aJobDescription.getLibrary() + "/" + aJobDescription.getName(); //$NON-NLS-1$
     }
 
     /**
@@ -322,10 +414,42 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner implements IUnitTe
         bytes = new byte[tTotalSizeUserSpace];
         userSpace.read(bytes, 0);
 
+        saveUserSpace(bytes, aServiceprogram);
+
         UnitTestResultParser parser = new UnitTestResultParser(getCharConverter(), getConnection().getConnectionName());
         testResult = parser.parse(bytes, aServiceprogram);
 
         return testResult;
+    }
+
+    /**
+     * Saves the result user space into the folder named by the system property
+     * {@value UserSpaceFile#DUMP_USER_SPACE_DIR}, before it is parsed, so that
+     * also a result is kept, that the parser cannot read. Replaces the files of
+     * the last run of the test suite. Errors are logged and do not stop the
+     * test run.
+     *
+     * @param aBytes used part of the user space
+     * @param aServiceProgram test suite the result belongs to
+     */
+    private void saveUserSpace(byte[] aBytes, I5ServiceProgram aServiceProgram) {
+
+        File tFolder = UserSpaceFile.getDumpUserSpaceDir();
+        if (tFolder == null) {
+            return;
+        }
+
+        String tLibrary = aServiceProgram.getLibrary().getName();
+        try {
+            Map<String, String> tInformation = new LinkedHashMap<>(runInformation);
+            tInformation.put(INFO_PRODUCT_LIBRARY, getLibrary().getName());
+            tInformation.put(INFO_PLUGIN_VERSION, RPGUnitCorePlugin.getDefault().getVersion());
+            tInformation.put(INFO_TIME, OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+            UserSpaceFile.of(aServiceProgram.getName(), aBytes, getSystem().getCcsid(), tLibrary).write(tFolder, tInformation);
+        } catch (Exception e) {
+            RPGUnitCorePlugin.logError("Could not save the result user space of test suite " + tLibrary + "/" + aServiceProgram.getName() //$NON-NLS-1$ //$NON-NLS-2$
+                + " in folder " + tFolder.getPath() + ".", e); //$NON-NLS-1$ //$NON-NLS-2$
+        }
     }
 
     private UserSpace createUserspace() {

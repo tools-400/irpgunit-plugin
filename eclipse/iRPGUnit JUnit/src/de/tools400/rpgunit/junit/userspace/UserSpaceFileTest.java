@@ -16,10 +16,15 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Properties;
 
 import org.junit.After;
 import org.junit.Before;
@@ -38,7 +43,8 @@ import de.tools400.rpgunit.junit.userspace.UserSpaceBuilder.TestCase;
 
 /**
  * Tests of {@link UserSpaceFile} and {@link FileUnitTestRunner}, the hidden
- * test mode of the view, that loads result user spaces from files.
+ * test mode of the view, that loads result user spaces from files, and of
+ * saving result user spaces.
  */
 public class UserSpaceFileTest {
 
@@ -47,19 +53,26 @@ public class UserSpaceFileTest {
 
     private File folder;
     private String savedFakeUserSpaceDir;
+    private String savedDumpUserSpaceDir;
 
     @Before
     public void setUp() throws Exception {
         folder = temporaryFolder.getRoot();
         savedFakeUserSpaceDir = System.getProperty(UserSpaceFile.FAKE_USER_SPACE_DIR);
+        savedDumpUserSpaceDir = System.getProperty(UserSpaceFile.DUMP_USER_SPACE_DIR);
     }
 
     @After
     public void tearDown() throws Exception {
-        if (savedFakeUserSpaceDir == null) {
-            System.clearProperty(UserSpaceFile.FAKE_USER_SPACE_DIR);
+        restoreProperty(UserSpaceFile.FAKE_USER_SPACE_DIR, savedFakeUserSpaceDir);
+        restoreProperty(UserSpaceFile.DUMP_USER_SPACE_DIR, savedDumpUserSpaceDir);
+    }
+
+    private static void restoreProperty(String aKey, String aValue) {
+        if (aValue == null) {
+            System.clearProperty(aKey);
         } else {
-            System.setProperty(UserSpaceFile.FAKE_USER_SPACE_DIR, savedFakeUserSpaceDir);
+            System.setProperty(aKey, aValue);
         }
     }
 
@@ -197,6 +210,113 @@ public class UserSpaceFileTest {
 
         UnitTestSuite selected = runner.runRemoteUnitTestCases(serviceProgram, Arrays.asList("TEST_A"));
         assertEquals(1, selected.getUnitTestCases().length);
+    }
+
+    /**
+     * What {@link UserSpaceFile#write(File, Map)} writes,
+     * {@link UserSpaceFile#read(File, String)} reads again: the
+     * <code>.bin</code> holds exactly the bytes, the <code>.properties</code>
+     * the CCSID, the library and the informational keys, also with characters
+     * that the properties file escapes.
+     */
+    @Test
+    public void testWriteAndRead() throws Exception {
+
+        byte[] bytes = userSpace();
+        Map<String, String> information = new LinkedHashMap<>();
+        information.put("command", "RUCALLTST TSTPGM(MYLIB/#SUITE) XMLSTMF('/tmp/a:b.log')");
+        information.put("procedures", "test_\u00E4");
+
+        UserSpaceFile.of("TESTPGM28", bytes, 37, "MYLIB").write(folder, information);
+
+        assertArrayEquals(bytes, Files.readAllBytes(new File(folder, "TESTPGM28.bin").toPath()));
+
+        UserSpaceFile file = UserSpaceFile.read(folder, "TESTPGM28");
+        assertEquals("TESTPGM28", file.getName());
+        assertEquals(37, file.getCcsid());
+        assertEquals("MYLIB", file.getLibrary());
+        assertArrayEquals(bytes, file.getBytes());
+        assertEquals(1, file.parse(file.createServiceProgram()).getNumberSkipped());
+
+        Properties properties = loadProperties("TESTPGM28");
+        assertEquals("RUCALLTST TSTPGM(MYLIB/#SUITE) XMLSTMF('/tmp/a:b.log')", properties.getProperty("command"));
+        assertEquals("test_\u00E4", properties.getProperty("procedures"));
+        assertEquals(4, properties.size());
+    }
+
+    /**
+     * Every run replaces the files of the test suite.
+     */
+    @Test
+    public void testWriteOverwrites() throws Exception {
+
+        UserSpaceFile.of("TESTPGM28", userSpace(), 37, "MYLIB").write(folder, singleInformation("procedures", "*ALL"));
+
+        byte[] changed = UserSpaceBuilder.version(7).testCase(new TestCase("TEST_A", 'S').assertions(1).event(Event.success("assert"))).build();
+        UserSpaceFile.of("TESTPGM28", changed, 37, null).write(folder, singleInformation("procedures", "TEST_A"));
+
+        assertArrayEquals(changed, Files.readAllBytes(new File(folder, "TESTPGM28.bin").toPath()));
+        UserSpaceFile file = UserSpaceFile.read(folder, "TESTPGM28");
+        assertArrayEquals(changed, file.getBytes());
+        assertEquals("FAKE", file.getLibrary());
+        assertEquals("TEST_A", loadProperties("TESTPGM28").getProperty("procedures"));
+    }
+
+    @Test
+    public void testWriteCreatesFolder() throws Exception {
+
+        File subFolder = new File(new File(folder, "missing"), "dumps");
+
+        UserSpaceFile.of("TESTPGM28", userSpace(), 37, "MYLIB").write(subFolder, new LinkedHashMap<String, String>());
+
+        assertEquals("MYLIB", UserSpaceFile.read(subFolder, "TESTPGM28").getLibrary());
+    }
+
+    /**
+     * The keys <code>ccsid</code> and <code>library</code> belong to the user
+     * space, not to the informational keys.
+     */
+    @Test
+    public void testCcsidAndLibraryWin() throws Exception {
+
+        Map<String, String> information = new LinkedHashMap<>();
+        information.put("ccsid", "1141");
+        information.put("library", "OTHERLIB");
+
+        UserSpaceFile.of("TESTPGM28", userSpace(), 37, "MYLIB").write(folder, information);
+        UserSpaceFile file = UserSpaceFile.read(folder, "TESTPGM28");
+        assertEquals(37, file.getCcsid());
+        assertEquals("MYLIB", file.getLibrary());
+
+        UserSpaceFile.of("TESTPGM28", userSpace(), 37, null).write(folder, information);
+        assertEquals("FAKE", UserSpaceFile.read(folder, "TESTPGM28").getLibrary());
+    }
+
+    @Test
+    public void testDumpUserSpaceDir() throws Exception {
+
+        System.clearProperty(UserSpaceFile.DUMP_USER_SPACE_DIR);
+        assertNull(UserSpaceFile.getDumpUserSpaceDir());
+
+        System.setProperty(UserSpaceFile.DUMP_USER_SPACE_DIR, " ");
+        assertNull(UserSpaceFile.getDumpUserSpaceDir());
+
+        System.setProperty(UserSpaceFile.DUMP_USER_SPACE_DIR, folder.getPath());
+        assertEquals(folder, UserSpaceFile.getDumpUserSpaceDir());
+    }
+
+    private static Map<String, String> singleInformation(String aKey, String aValue) {
+        Map<String, String> information = new LinkedHashMap<>();
+        information.put(aKey, aValue);
+        return information;
+    }
+
+    private Properties loadProperties(String aName) throws IOException {
+        Properties properties = new Properties();
+        try (InputStream stream = new FileInputStream(new File(folder, aName + ".properties"))) {
+            properties.load(stream);
+        }
+        return properties;
     }
 
     private static byte[] userSpace() {

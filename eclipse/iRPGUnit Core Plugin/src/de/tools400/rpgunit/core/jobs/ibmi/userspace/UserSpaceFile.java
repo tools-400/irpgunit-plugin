@@ -10,13 +10,16 @@ package de.tools400.rpgunit.core.jobs.ibmi.userspace;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 
 import com.ibm.as400.access.CharConverter;
@@ -26,16 +29,17 @@ import de.tools400.rpgunit.core.model.ibmi.I5ServiceProgram;
 import de.tools400.rpgunit.core.model.local.UnitTestSuite;
 
 /**
- * A result user space saved in a file, as the library writes it for the tests
- * of the plug-in (SPEC.md of issue 25, section 8):
+ * A result user space saved in a file (SPEC.md of issue 25, section 8):
  * <code>&lt;name&gt;.bin</code> holds the used part of the user space,
  * <code>&lt;name&gt;.properties</code> next to it the CCSID of the job, that
- * wrote it (key <code>ccsid</code>), and optionally the library of the test
- * suite (key <code>library</code>).
+ * wrote it (key <code>ccsid</code>), optionally the library of the test suite
+ * (key <code>library</code>) and informational keys.
  * <p>
- * Used by the hidden test mode of the result view, that is switched on with the
- * system property {@value #FAKE_USER_SPACE_DIR}, so that the view can be
- * checked without an IBM i.
+ * The files are written by the library for the tests of the plug-in and by the
+ * plug-in itself, when the system property {@value #DUMP_USER_SPACE_DIR} names
+ * a folder. They are read by the hidden test mode of the result view, that is
+ * switched on with the system property {@value #FAKE_USER_SPACE_DIR}, so that
+ * the view can be checked without an IBM i.
  */
 public final class UserSpaceFile {
 
@@ -43,6 +47,12 @@ public final class UserSpaceFile {
      * System property with the folder of the files of the test mode.
      */
     public static final String FAKE_USER_SPACE_DIR = "de.tools400.rpgunit.fakeUserSpaceDir"; //$NON-NLS-1$
+
+    /**
+     * System property with the folder, into which the plug-in saves the result
+     * user space of each test run, before it parses it.
+     */
+    public static final String DUMP_USER_SPACE_DIR = "de.tools400.rpgunit.dumpUserSpaceDir"; //$NON-NLS-1$
 
     /**
      * Name of the connection of the results loaded from a file.
@@ -54,6 +64,7 @@ public final class UserSpaceFile {
     private static final String KEY_CCSID = "ccsid"; //$NON-NLS-1$
     private static final String KEY_LIBRARY = "library"; //$NON-NLS-1$
     private static final String DEFAULT_LIBRARY = "FAKE"; //$NON-NLS-1$
+    private static final String PROPERTIES_COMMENT = "iRPGUnit result user space"; //$NON-NLS-1$
 
     private final String name;
     private final byte[] bytes;
@@ -89,6 +100,34 @@ public final class UserSpaceFile {
      */
     public static boolean isFakeMode() {
         return getFakeUserSpaceDir() != null;
+    }
+
+    /**
+     * Returns the folder, into which the plug-in saves the result user spaces.
+     *
+     * @return folder named by the system property {@value #DUMP_USER_SPACE_DIR}
+     *         or <code>null</code>, if the property is not set
+     */
+    public static File getDumpUserSpaceDir() {
+        String tFolder = System.getProperty(DUMP_USER_SPACE_DIR);
+        if (tFolder == null || tFolder.trim().length() == 0) {
+            return null;
+        }
+        return new File(tFolder.trim());
+    }
+
+    /**
+     * Returns a user space, that can be written to a folder.
+     *
+     * @param aName name of the files without extension, as a rule the name of
+     *        the test suite
+     * @param aBytes used part of the user space
+     * @param aCcsid CCSID of the text fields of the user space
+     * @param aLibrary library of the test suite or <code>null</code>
+     * @return the user space
+     */
+    public static UserSpaceFile of(String aName, byte[] aBytes, int aCcsid, String aLibrary) {
+        return new UserSpaceFile(aName, aBytes.clone(), aCcsid, aLibrary);
     }
 
     /**
@@ -178,6 +217,39 @@ public final class UserSpaceFile {
         String tLibrary = tProperties.getProperty(KEY_LIBRARY, DEFAULT_LIBRARY).trim();
 
         return new UserSpaceFile(aName, Arrays.copyOf(tBytes, tLength), tCcsidNumber, tLibrary);
+    }
+
+    /**
+     * Writes <code>&lt;name&gt;.bin</code> and
+     * <code>&lt;name&gt;.properties</code> into a folder, the counterpart of
+     * {@link #read(File, String)}. Existing files are replaced, a missing
+     * folder is created.
+     *
+     * @param aFolder folder of the files
+     * @param anInformation informational keys of the <code>.properties</code>;
+     *        the keys <code>ccsid</code> and <code>library</code> are taken
+     *        from this user space instead
+     * @throws IOException if the folder cannot be created or a file cannot be
+     *         written
+     */
+    public void write(File aFolder, Map<String, String> anInformation) throws IOException {
+
+        Files.createDirectories(aFolder.toPath());
+
+        Files.write(new File(aFolder, name + EXTENSION_BIN).toPath(), bytes);
+
+        Properties tProperties = new Properties();
+        tProperties.putAll(anInformation);
+        tProperties.setProperty(KEY_CCSID, Integer.toString(ccsid));
+        if (library == null) {
+            tProperties.remove(KEY_LIBRARY);
+        } else {
+            tProperties.setProperty(KEY_LIBRARY, library);
+        }
+
+        try (OutputStream tStream = new FileOutputStream(new File(aFolder, name + EXTENSION_PROPERTIES))) {
+            tProperties.store(tStream, PROPERTIES_COMMENT);
+        }
     }
 
     public String getName() {
