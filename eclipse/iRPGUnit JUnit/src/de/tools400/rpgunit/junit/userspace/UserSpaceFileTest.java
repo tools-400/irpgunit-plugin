@@ -53,26 +53,19 @@ public class UserSpaceFileTest {
 
     private File folder;
     private String savedFakeUserSpaceDir;
-    private String savedDumpUserSpaceDir;
 
     @Before
     public void setUp() throws Exception {
         folder = temporaryFolder.getRoot();
         savedFakeUserSpaceDir = System.getProperty(UserSpaceFile.FAKE_USER_SPACE_DIR);
-        savedDumpUserSpaceDir = System.getProperty(UserSpaceFile.DUMP_USER_SPACE_DIR);
     }
 
     @After
     public void tearDown() throws Exception {
-        restoreProperty(UserSpaceFile.FAKE_USER_SPACE_DIR, savedFakeUserSpaceDir);
-        restoreProperty(UserSpaceFile.DUMP_USER_SPACE_DIR, savedDumpUserSpaceDir);
-    }
-
-    private static void restoreProperty(String aKey, String aValue) {
-        if (aValue == null) {
-            System.clearProperty(aKey);
+        if (savedFakeUserSpaceDir == null) {
+            System.clearProperty(UserSpaceFile.FAKE_USER_SPACE_DIR);
         } else {
-            System.setProperty(aKey, aValue);
+            System.setProperty(UserSpaceFile.FAKE_USER_SPACE_DIR, savedFakeUserSpaceDir);
         }
     }
 
@@ -290,19 +283,6 @@ public class UserSpaceFileTest {
 
         UserSpaceFile.of("TESTPGM28", userSpace(), 37, null).write(folder, information);
         assertEquals("FAKE", UserSpaceFile.read(folder, "TESTPGM28").getLibrary());
-    }
-
-    @Test
-    public void testDumpUserSpaceDir() throws Exception {
-
-        System.clearProperty(UserSpaceFile.DUMP_USER_SPACE_DIR);
-        assertNull(UserSpaceFile.getDumpUserSpaceDir());
-
-        System.setProperty(UserSpaceFile.DUMP_USER_SPACE_DIR, " ");
-        assertNull(UserSpaceFile.getDumpUserSpaceDir());
-
-        System.setProperty(UserSpaceFile.DUMP_USER_SPACE_DIR, folder.getPath());
-        assertEquals(folder, UserSpaceFile.getDumpUserSpaceDir());
     }
 
     private static Map<String, String> singleInformation(String aKey, String aValue) {

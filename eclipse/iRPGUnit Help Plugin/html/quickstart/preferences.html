@@ -273,14 +273,6 @@ to use service entry points to debug your unit tests. Otherwise the application 
 the service entry point.<p>
 <p>
 
-<h3>Position editor to line of assertion</h3>
-Specifies whether or not the LPEX editor positions the source member to the line of the assertion when the source 
-member is loaded into the editor from the iRPGUnit view. In order to make this option work properly, you need to add 
-option <code>*SRCSTMT</code> to the RPG source member. A source stream file is positioned to the line of the
-assertion, too. ILE COBOL sources and SQL source stream files open at the first line, because their statement
-numbers are no lines of the source.
-<p>
-
 <h3>Capture job log</h3>
 Specifies what messages of the job log are captured and shown in the <i>Command Log</i> view.
 <p>
@@ -297,8 +289,34 @@ Specifies what messages of the job log are captured and shown in the <i>Command 
 Specifies whether or not the job log entries are formatted when appended to the <i>Command Log</i> view.<p>
 <p>
 
+<h3>Save results in folder</h3>
+Saves the result of every test run in a folder, e.g. for a bug report. The plug-in receives the
+result of a test run from the library in a user space. When this option is checked, the plug-in saves
+the user space as <code>&lt;service program&gt;.bin</code>, before it reads it, together with
+<code>&lt;service program&gt;.properties</code>, which holds the CCSID, the library of the test suite,
+the equivalent <code>RUCALLTST</code> command and the time of the test run (key <code>time</code>). So
+the result is kept, also when the plug-in cannot show it.<p>
+Every test run that returns a result replaces the files of its test suite, also a rerun of selected
+test cases. Test suites of the same name in different libraries replace each other's files. A missing
+folder is created. When the files cannot be written, the error is shown in the <i>Error Log</i> view
+and the test run goes on.<p>
+<table class="notice">
+<tr><td><b>Note</b>: The files contain names, messages and source paths of your system, e.g. the
+names of the system, the user, the job, the libraries and the source members and the texts of the
+messages. Check them before you pass them on.</td></tr>
+</table>
+<p>
+
 <h3>Show result view</h3>
 Specifies whether the iRPGUnit result view is automatically displayed at the end of a unit test.
+<p>
+
+<h3>Position editor to line of assertion</h3>
+Specifies whether or not the LPEX editor positions the source member to the line of the assertion when the source 
+member is loaded into the editor from the iRPGUnit view. In order to make this option work properly, you need to add 
+option <code>*SRCSTMT</code> to the RPG source member. A source stream file is positioned to the line of the
+assertion, too. ILE COBOL sources and SQL source stream files open at the first line, because their statement
+numbers are no lines of the source.
 <p>
 
 <h3>Reset warning messages</h3>

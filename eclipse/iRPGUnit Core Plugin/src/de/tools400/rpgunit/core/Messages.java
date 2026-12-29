@@ -190,6 +190,11 @@ public class Messages extends NLS {
     public static String PreferencesPage2_cboCaptureJobLog_toolTipText;
     public static String PreferencesPage2_chkFormatJobLog_text;
     public static String PreferencesPage2_chkFormatJobLog_toolTipText;
+    public static String PreferencesPage2_chkSaveUserSpaces_text;
+    public static String PreferencesPage2_chkSaveUserSpaces_toolTipText;
+    public static String PreferencesPage2_btnBrowseSaveUserSpaces_text;
+    public static String PreferencesPage2_dlgSaveUserSpaces_message;
+    public static String PreferencesPage2_errSaveUserSpacesFolderMissing;
 
     public static String UnitTestJob_Running;
     public static String UnitTestJob_Canceling;

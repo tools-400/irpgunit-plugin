@@ -423,18 +423,17 @@ public class RPGUnitTestRunner extends AbstractUnitTestRunner implements IUnitTe
     }
 
     /**
-     * Saves the result user space into the folder named by the system property
-     * {@value UserSpaceFile#DUMP_USER_SPACE_DIR}, before it is parsed, so that
-     * also a result is kept, that the parser cannot read. Replaces the files of
-     * the last run of the test suite. Errors are logged and do not stop the
-     * test run.
+     * Saves the result user space into the folder of the preference "Save
+     * results in folder", before it is parsed, so that also a result is kept,
+     * that the parser cannot read. Replaces the files of the last run of the
+     * test suite. Errors are logged and do not stop the test run.
      *
      * @param aBytes used part of the user space
      * @param aServiceProgram test suite the result belongs to
      */
     private void saveUserSpace(byte[] aBytes, I5ServiceProgram aServiceProgram) {
 
-        File tFolder = UserSpaceFile.getDumpUserSpaceDir();
+        File tFolder = Preferences.getInstance().getSaveUserSpacesDir();
         if (tFolder == null) {
             return;
         }

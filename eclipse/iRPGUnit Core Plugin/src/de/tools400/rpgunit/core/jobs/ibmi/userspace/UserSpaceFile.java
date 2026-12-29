@@ -36,10 +36,10 @@ import de.tools400.rpgunit.core.model.local.UnitTestSuite;
  * (key <code>library</code>) and informational keys.
  * <p>
  * The files are written by the library for the tests of the plug-in and by the
- * plug-in itself, when the system property {@value #DUMP_USER_SPACE_DIR} names
- * a folder. They are read by the hidden test mode of the result view, that is
- * switched on with the system property {@value #FAKE_USER_SPACE_DIR}, so that
- * the view can be checked without an IBM i.
+ * plug-in itself, when the preference "Save results in folder" is switched on.
+ * They are read by the hidden test mode of the result view, that is switched on
+ * with the system property {@value #FAKE_USER_SPACE_DIR}, so that the view can
+ * be checked without an IBM i.
  */
 public final class UserSpaceFile {
 
@@ -47,12 +47,6 @@ public final class UserSpaceFile {
      * System property with the folder of the files of the test mode.
      */
     public static final String FAKE_USER_SPACE_DIR = "de.tools400.rpgunit.fakeUserSpaceDir"; //$NON-NLS-1$
-
-    /**
-     * System property with the folder, into which the plug-in saves the result
-     * user space of each test run, before it parses it.
-     */
-    public static final String DUMP_USER_SPACE_DIR = "de.tools400.rpgunit.dumpUserSpaceDir"; //$NON-NLS-1$
 
     /**
      * Name of the connection of the results loaded from a file.
@@ -100,20 +94,6 @@ public final class UserSpaceFile {
      */
     public static boolean isFakeMode() {
         return getFakeUserSpaceDir() != null;
-    }
-
-    /**
-     * Returns the folder, into which the plug-in saves the result user spaces.
-     *
-     * @return folder named by the system property {@value #DUMP_USER_SPACE_DIR}
-     *         or <code>null</code>, if the property is not set
-     */
-    public static File getDumpUserSpaceDir() {
-        String tFolder = System.getProperty(DUMP_USER_SPACE_DIR);
-        if (tFolder == null || tFolder.trim().length() == 0) {
-            return null;
-        }
-        return new File(tFolder.trim());
     }
 
     /**

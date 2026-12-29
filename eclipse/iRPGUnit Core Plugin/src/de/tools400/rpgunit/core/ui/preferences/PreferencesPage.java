@@ -23,6 +23,7 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.DirectoryDialog;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
@@ -42,7 +43,7 @@ import de.tools400.rpgunit.core.utils.ExceptionHelper;
 
 public class PreferencesPage extends PreferencePage implements IWorkbenchPreferencePage {
 
-    private static final int COLUMN_1_WIDTH = 170;
+    private static final int COLUMN_1_WIDTH = 190;
 
     private static final int COLUMN_3_WIDTH = 100;
 
@@ -85,6 +86,12 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
     private Combo cboCaptureJobLog;
 
     private Button chkFormatJobLog;
+
+    private Button chkSaveUserSpaces;
+
+    private Text txtSaveUserSpacesFolder;
+
+    private Button btnBrowseSaveUserSpacesFolder;
 
     private Button chkShowResultView;
 
@@ -392,26 +399,28 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
 
         Group grpDebugParameters = new Group(mainPanel, SWT.NONE);
         grpDebugParameters.setText(Messages.PreferencesPage2_grpDebugParameters_text);
-        grpDebugParameters.setLayout(new GridLayout(2, false));
+        grpDebugParameters.setLayout(new GridLayout(3, false));
         grpDebugParameters.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false, 1, 1));
 
         chkNewConnection = new Button(grpDebugParameters, SWT.CHECK);
-        chkNewConnection.setLayoutData(new GridData(GridData.BEGINNING, GridData.BEGINNING, false, false, 2, 1));
+        chkNewConnection.setLayoutData(new GridData(GridData.BEGINNING, GridData.BEGINNING, false, false, 3, 1));
         chkNewConnection.setToolTipText(Messages.PreferencesPage2_chkNewConnection_toolTipText);
         chkNewConnection.setText(Messages.PreferencesPage2_chkNewConnection_text);
 
-        chkPosToLineOnOpen = new Button(grpDebugParameters, SWT.CHECK);
-        chkPosToLineOnOpen.setLayoutData(new GridData(GridData.BEGINNING, GridData.BEGINNING, false, false, 2, 1));
-        chkPosToLineOnOpen.setToolTipText(Messages.PreferencesPage2_chkPosToLineOnOpen_toolTipText);
-        chkPosToLineOnOpen.setText(Messages.PreferencesPage2_chkPosToLineOnOpen_text);
-
         Label lblCaptureJobLog = new Label(grpDebugParameters, SWT.NONE);
+        GridData gd_lblCaptureJobLog = new GridData(SWT.LEFT, SWT.CENTER, false, false, 1, 1);
+        gd_lblCaptureJobLog.widthHint = COLUMN_1_WIDTH;
+        lblCaptureJobLog.setLayoutData(gd_lblCaptureJobLog);
         lblCaptureJobLog.setText(Messages.PreferencesPage2_lblCaptureJobLog_text);
         lblCaptureJobLog.setToolTipText(Messages.PreferencesPage2_cboCaptureJobLog_toolTipText);
 
         cboCaptureJobLog = new Combo(grpDebugParameters, SWT.DROP_DOWN | SWT.READ_ONLY);
         cboCaptureJobLog.setItems(getPreferences().getCaptureJoblogItems());
         cboCaptureJobLog.setToolTipText(Messages.PreferencesPage2_cboCaptureJobLog_toolTipText);
+        // Small width hint, so that the long items do not widen the page
+        GridData gd_cboCaptureJobLog = new GridData(SWT.FILL, SWT.CENTER, true, false, 1, 1);
+        gd_cboCaptureJobLog.widthHint = INPUT_FIELD_LENGTH;
+        cboCaptureJobLog.setLayoutData(gd_cboCaptureJobLog);
 
         cboCaptureJobLog.addSelectionListener(new SelectionAdapter() {
             @Override
@@ -419,12 +428,53 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
                 updateFormatJobLogControlsEnablement();
             }
         });
+        new Label(grpDebugParameters, SWT.NONE);
 
+        // Indented under the combo, because it depends on it
+        new Label(grpDebugParameters, SWT.NONE);
         chkFormatJobLog = new Button(grpDebugParameters, SWT.CHECK);
         chkFormatJobLog.setLayoutData(new GridData(GridData.BEGINNING, GridData.BEGINNING, false, false, 2, 1));
         chkFormatJobLog.setToolTipText(Messages.PreferencesPage2_chkFormatJobLog_toolTipText);
         chkFormatJobLog.setText(Messages.PreferencesPage2_chkFormatJobLog_text);
 
+        chkSaveUserSpaces = new Button(grpDebugParameters, SWT.CHECK);
+        GridData gd_chkSaveUserSpaces = new GridData(SWT.LEFT, SWT.CENTER, false, false, 1, 1);
+        gd_chkSaveUserSpaces.widthHint = COLUMN_1_WIDTH;
+        chkSaveUserSpaces.setLayoutData(gd_chkSaveUserSpaces);
+        chkSaveUserSpaces.setToolTipText(Messages.PreferencesPage2_chkSaveUserSpaces_toolTipText);
+        chkSaveUserSpaces.setText(Messages.PreferencesPage2_chkSaveUserSpaces_text);
+        chkSaveUserSpaces.addSelectionListener(new SelectionAdapter() {
+            @Override
+            public void widgetSelected(SelectionEvent e) {
+                updateSaveUserSpacesControlsEnablement();
+                validateSaveUserSpacesFolder();
+            }
+        });
+
+        txtSaveUserSpacesFolder = new Text(grpDebugParameters, SWT.BORDER);
+        txtSaveUserSpacesFolder.setToolTipText(Messages.PreferencesPage2_chkSaveUserSpaces_toolTipText);
+        // Small width hint, so that a long path does not widen the page
+        GridData gd_txtSaveUserSpacesFolder = new GridData(SWT.FILL, SWT.CENTER, true, false, 1, 1);
+        gd_txtSaveUserSpacesFolder.widthHint = INPUT_FIELD_LENGTH;
+        txtSaveUserSpacesFolder.setLayoutData(gd_txtSaveUserSpacesFolder);
+        txtSaveUserSpacesFolder.addModifyListener(new ModifyListener() {
+            @Override
+            public void modifyText(ModifyEvent arg0) {
+                validateSaveUserSpacesFolder();
+            }
+        });
+
+        btnBrowseSaveUserSpacesFolder = new Button(grpDebugParameters, SWT.PUSH);
+        btnBrowseSaveUserSpacesFolder.setText(Messages.PreferencesPage2_btnBrowseSaveUserSpaces_text);
+        GridData gd_btnBrowseSaveUserSpacesFolder = new GridData(SWT.FILL, SWT.CENTER, false, false, 1, 1);
+        gd_btnBrowseSaveUserSpacesFolder.widthHint = COLUMN_3_WIDTH;
+        btnBrowseSaveUserSpacesFolder.setLayoutData(gd_btnBrowseSaveUserSpacesFolder);
+        btnBrowseSaveUserSpacesFolder.addSelectionListener(new SelectionAdapter() {
+            @Override
+            public void widgetSelected(SelectionEvent e) {
+                browseSaveUserSpacesFolder();
+            }
+        });
     }
 
     private void createGroupUIBehavior(Composite mainPanel) {
@@ -438,6 +488,10 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         chkShowResultView = new Button(grpUIBehavior, SWT.CHECK);
         chkShowResultView.setToolTipText(Messages.PreferencesPage2_chkShowResultView_toolTipText);
         chkShowResultView.setText(Messages.PreferencesPage2_chkShowResultView_text);
+
+        chkPosToLineOnOpen = new Button(grpUIBehavior, SWT.CHECK);
+        chkPosToLineOnOpen.setToolTipText(Messages.PreferencesPage2_chkPosToLineOnOpen_toolTipText);
+        chkPosToLineOnOpen.setText(Messages.PreferencesPage2_chkPosToLineOnOpen_text);
     }
 
     private void createGroupWarningMessages(Composite mainPanel) {
@@ -482,6 +536,8 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         chkPosToLineOnOpen.setSelection(getPreferences().shallPositionToLine());
         cboCaptureJobLog.setText(getPreferences().getCaptureJobLogText());
         chkFormatJobLog.setSelection(getPreferences().isFormattedJobLog());
+        chkSaveUserSpaces.setSelection(getPreferences().isSaveUserSpaces());
+        txtSaveUserSpacesFolder.setText(getPreferences().getSaveUserSpacesFolder());
         chkShowResultView.setSelection(getPreferences().isShowResultView());
         chkWarnMessages.setSelection(false);
     }
@@ -508,11 +564,16 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         chkPosToLineOnOpen.setSelection(getPreferences().getDefaultPositionToLineState());
         cboCaptureJobLog.setText(getPreferences().getDefaultCaptureJobLogText());
         chkFormatJobLog.setSelection(getPreferences().getDefaultFormatJobLog());
+        chkSaveUserSpaces.setSelection(getPreferences().getDefaultSaveUserSpaces());
+        txtSaveUserSpacesFolder.setText(getPreferences().getDefaultSaveUserSpacesFolder());
         chkShowResultView.setSelection(getPreferences().getDefaultIsShowResultView());
         chkWarnMessages.setSelection(false);
 
         updateReportControlsEnablement();
         updateXmlStmfControlsEnablement();
+        updateFormatJobLogControlsEnablement();
+        updateSaveUserSpacesControlsEnablement();
+        validateSaveUserSpacesFolder();
     }
 
     @Override
@@ -546,6 +607,8 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         tPreferences.setPositionToLine(chkPosToLineOnOpen.getSelection());
         tPreferences.setCaptureJobLogByText(cboCaptureJobLog.getText());
         tPreferences.setFormatJobLog(chkFormatJobLog.getSelection());
+        tPreferences.setSaveUserSpaces(chkSaveUserSpaces.getSelection());
+        tPreferences.setSaveUserSpacesFolder(txtSaveUserSpacesFolder.getText());
 
         if (chkWarnMessages.getSelection()) {
             tPreferences.enableAllWarningMessages();
@@ -589,6 +652,38 @@ public class PreferencesPage extends PreferencePage implements IWorkbenchPrefere
         updateJobDescriptionLibraryControlValueAndEnablement(tJobDescriptionName);
 
         updateFormatJobLogControlsEnablement();
+        updateSaveUserSpacesControlsEnablement();
+        validateSaveUserSpacesFolder();
+    }
+
+    private void updateSaveUserSpacesControlsEnablement() {
+        boolean tEnabled = chkSaveUserSpaces.getSelection();
+        txtSaveUserSpacesFolder.setEnabled(tEnabled);
+        btnBrowseSaveUserSpacesFolder.setEnabled(tEnabled);
+    }
+
+    /**
+     * Shows an error and disables the buttons of the page, while the result
+     * user spaces shall be saved, but no folder is specified.
+     */
+    private void validateSaveUserSpacesFolder() {
+        if (chkSaveUserSpaces.getSelection() && txtSaveUserSpacesFolder.getText().trim().length() == 0) {
+            setErrorMessage(Messages.PreferencesPage2_errSaveUserSpacesFolderMissing);
+            setValid(false);
+        } else {
+            setErrorMessage(null);
+            setValid(true);
+        }
+    }
+
+    private void browseSaveUserSpacesFolder() {
+        DirectoryDialog tDialog = new DirectoryDialog(getShell());
+        tDialog.setMessage(Messages.PreferencesPage2_dlgSaveUserSpaces_message);
+        tDialog.setFilterPath(txtSaveUserSpacesFolder.getText().trim());
+        String tFolder = tDialog.open();
+        if (tFolder != null) {
+            txtSaveUserSpacesFolder.setText(tFolder);
+        }
     }
 
     private void updateJobDescriptionLibraryControlValueAndEnablement(String aJobDescriptionName) {

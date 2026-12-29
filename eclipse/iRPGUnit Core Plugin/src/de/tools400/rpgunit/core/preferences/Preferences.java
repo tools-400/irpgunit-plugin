@@ -8,6 +8,7 @@
 
 package de.tools400.rpgunit.core.preferences;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -199,6 +200,10 @@ public final class Preferences {
     public static final String DEBUG_CAPTURE_JOBLOG_ALL = "ALL"; //$NON-NLS-1$
 
     public static final String DEBUG_FORMATTED_JOBLOG = "formatJobLog"; //$NON-NLS-1$
+
+    public static final String DEBUG_SAVE_USER_SPACES = REPORT + ".saveUserSpaces"; //$NON-NLS-1$
+
+    public static final String DEBUG_SAVE_USER_SPACES_FOLDER = REPORT + ".saveUserSpaces.folder"; //$NON-NLS-1$
 
     /**
      * RPGUnit product library upload parameters:
@@ -427,6 +432,29 @@ public final class Preferences {
         return preferenceStore.getBoolean(DEBUG_FORMATTED_JOBLOG);
     }
 
+    public boolean isSaveUserSpaces() {
+        return preferenceStore.getBoolean(DEBUG_SAVE_USER_SPACES);
+    }
+
+    public String getSaveUserSpacesFolder() {
+        return preferenceStore.getString(DEBUG_SAVE_USER_SPACES_FOLDER);
+    }
+
+    /**
+     * Returns the folder, into which the result user spaces of the test runs
+     * are saved.
+     *
+     * @return folder or <code>null</code>, if the result user spaces are not
+     *         saved
+     */
+    public File getSaveUserSpacesDir() {
+        String tFolder = getSaveUserSpacesFolder().trim();
+        if (!isSaveUserSpaces() || tFolder.length() == 0) {
+            return null;
+        }
+        return new File(tFolder);
+    }
+
     public String getCaptureJobLogText() {
         String captureJobLog = getCaptureJobLog();
         return captureJobLogItems.get(captureJobLog);
@@ -583,6 +611,14 @@ public final class Preferences {
         saveFormatJobLog(formatted);
     }
 
+    public void setSaveUserSpaces(boolean aSave) {
+        preferenceStore.setValue(DEBUG_SAVE_USER_SPACES, aSave);
+    }
+
+    public void setSaveUserSpacesFolder(String aFolder) {
+        preferenceStore.setValue(DEBUG_SAVE_USER_SPACES_FOLDER, aFolder.trim());
+    }
+
     /**
      * Is called by
      * {@link PreferencesInitializer#initializeDefaultPreferences()} in order to
@@ -620,8 +656,10 @@ public final class Preferences {
         preferenceStore.setDefault(DEBUG_POSITION_TO_LINE, getDefaultPositionToLineState());
         preferenceStore.setDefault(DEBUG_CAPTURE_JOBLOG, getDefaultCaptureJobLog());
         preferenceStore.setDefault(DEBUG_FORMATTED_JOBLOG, getDefaultFormatJobLog());
+        preferenceStore.setDefault(DEBUG_SAVE_USER_SPACES, getDefaultSaveUserSpaces());
+        preferenceStore.setDefault(DEBUG_SAVE_USER_SPACES_FOLDER, getDefaultSaveUserSpacesFolder());
 
-        // Appearance
+        // Result view
         preferenceStore.setDefault(SHOW_VIEW, getDefaultIsShowResultView());
 
         // Warning messages
@@ -760,6 +798,14 @@ public final class Preferences {
 
     public boolean getDefaultFormatJobLog() {
         return true;
+    }
+
+    public boolean getDefaultSaveUserSpaces() {
+        return false;
+    }
+
+    public String getDefaultSaveUserSpacesFolder() {
+        return ""; //$NON-NLS-1$
     }
 
     public String getDefaultCaptureJobLogText() {

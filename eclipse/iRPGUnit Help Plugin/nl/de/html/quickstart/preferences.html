@@ -12,7 +12,7 @@
 Die Voreinstellungen von RPGUnit sind, wie üblich, über den Menüpfad "Window" -> 
 "Benutzervorgaben" zu erreichen.
 <p class="indent">
-<img src="assets/RPGUnitPreferences.png" width="674" height="626" alt="RPGUnit Preferences">
+<img src="assets/RPGUnitPreferences.png" alt="RPGUnit Preferences">
 </p>
 
 <h3>Ausführungsfolge</h3>
@@ -151,7 +151,7 @@ Die möglichen Werte sind:<p>
 </table>
 <p>
 
-<h3>XML stream file</h3>
+<h3>XML Datenstromdatei</h3>
 Gibt den Namen der XML Datenstromdatei an, welche das Ergebnis des Testlaufs enthält. Die Datei wird
 in einem Format erstellt, welches von einem Jenkins Build Server gelesen werden kann. Eine existierende
 Datei wird ohne Rückfrage überschieben.
@@ -264,13 +264,6 @@ dann erforderlich, wenn für die Fehlersuche Service Entry Points verwendet werd
 Anwendung beim Erreichen des Service Entry Points ein.<p>
 <p>
 
-<h3>Editor auf fehlerhafte Zeile positionieren</h3>
-Gibt an, ob der LPEX Editor beim Laden einer Quellenteidatei auf die fehlerhafte Zeile positioniert wird. Damit 
-diese Einstellung korrekt funktioniert, müssen sie die Option <code>*SRCSTMT</code> in der RPG Quellenteildatei 
-gesetzt haben. Auch eine Quellen-Datenstromdatei wird auf die Zeile positioniert. ILE-COBOL-Quellen und
-SQL-Quellen-Datenstromdateien öffnen auf der ersten Zeile, weil ihre Anweisungsnummern keine Zeilen der Quelle sind.
-<p>
-
 <h3>Aufzeichnen Jobprotokoll</h3>
 Gibt an, welche Nachrichten des Jobprotokolls aufgezeichnet und in der <i>Befehlsprotokoll</i> Ansicht angezeigt werden.
 <p>
@@ -283,8 +276,33 @@ Gibt an, welche Nachrichten des Jobprotokolls aufgezeichnet und in der <i>Befehl
 </table>
 <p>
 
+<h3>Speichern Ergebnisse in</h3>
+Speichert das Ergebnis jedes Testlaufs in einem Ordner, z. B. für einen Fehlerbericht. Das Plug-in
+erhält das Ergebnis eines Testlaufs von der Bibliothek in einem User Space. Ist diese Einstellung
+eingeschaltet, speichert das Plug-in den User Space als <code>&lt;Serviceprogramm&gt;.bin</code>, bevor
+es ihn liest, zusammen mit <code>&lt;Serviceprogramm&gt;.properties</code> mit der CCSID, der Bibliothek
+der Testsuite, dem gleichwertigen Befehl <code>RUCALLTST</code> und der Zeit des Testlaufs (Schlüssel
+<code>time</code>). So bleibt das Ergebnis auch dann erhalten, wenn das Plug-in es nicht anzeigen kann.<p>
+Jeder Testlauf, der ein Ergebnis liefert, ersetzt die Dateien seiner Testsuite, auch ein erneuter Lauf
+ausgewählter Testfälle. Testsuiten gleichen Namens aus verschiedenen Bibliotheken ersetzen gegenseitig
+ihre Dateien. Ein fehlender Ordner wird angelegt. Können die Dateien nicht geschrieben werden, steht
+der Fehler in der Ansicht <i>Fehlerprotokoll</i>, und der Testlauf geht weiter.<p>
+<table class="notice">
+<tr><td><b>Hinweis</b>: Die Dateien enthalten Namen, Nachrichten und Quellenpfade Ihres Systems, z. B.
+die Namen von System, Benutzer, Job, Bibliotheken und Quellenteildateien und die Texte der Nachrichten.
+Prüfen Sie sie, bevor Sie sie weitergeben.</td></tr>
+</table>
+<p>
+
 <h3>Anzeigen Ergebnissicht</h3>
 Gibt an, ob die Ansicht der Ergebnisse eines Unit Tests am Ende des Testlaufs automatisch angezeigt wird.
+<p>
+
+<h3>Editor auf fehlerhafte Zeile positionieren</h3>
+Gibt an, ob der LPEX Editor beim Laden einer Quellenteildatei auf die fehlerhafte Zeile positioniert wird. Damit 
+diese Einstellung korrekt funktioniert, müssen Sie die Option <code>*SRCSTMT</code> in der RPG Quellenteildatei 
+gesetzt haben. Auch eine Quellen-Datenstromdatei wird auf die Zeile positioniert. ILE-COBOL-Quellen und
+SQL-Quellen-Datenstromdateien öffnen auf der ersten Zeile, weil ihre Anweisungsnummern keine Zeilen der Quelle sind.
 <p>
 
 <h3>Alle Warnungen zurücksetzen</h3>
