@@ -124,7 +124,8 @@ STRREXPRC SRCMBR(A_SELFTEST) SRCFILE(MYRPGUNIT/QBUILD) PARM('MYRPGUNIT')
   not speak German, use the English text and say so in the pull request.
 * Run the launch configurations `AllModelTests (iRPGUnit)`, `AllUserSpaceTests (iRPGUnit)` and
   `CheckNLSMessages (iRPGUnit)` of the project `iRPGUnit JUnit`. Tests that need dumps of the
-  library are skipped.
+  library are skipped. How to make the dumps is described in
+  [dump-tools/README.md](eclipse/iRPGUnit%20JUnit/dump-tools/README.md).
 * Try out your change in a test instance of RDi: `iRPGUnit (en)` or `iRPGUnit (de)`.
 
 ## AI agents

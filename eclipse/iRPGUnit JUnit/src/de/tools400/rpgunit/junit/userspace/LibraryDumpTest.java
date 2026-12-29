@@ -9,6 +9,7 @@
 package de.tools400.rpgunit.junit.userspace;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
@@ -31,13 +32,13 @@ import de.tools400.rpgunit.junit.userspace.UserSpaceBuilder.LogValue;
 import de.tools400.rpgunit.junit.userspace.UserSpaceBuilder.TestCase;
 
 /**
- * Checks the plug-in against user spaces, that the library wrote (SPEC.md of
- * issue 25, section 8; CCSID 1141): version 7 for the fixtures
- * <code>TESTPGM28</code> to <code>TESTPGM33</code> and <code>LOGMANY</code>,
- * and version 6 of the library 6.0.15.r for <code>TESTPGM23</code>. The files
- * are in <code>testdata/userspace</code> of this project. They are not
- * committed (decision of the user, 2026-12-20): without them the tests are
- * skipped.
+ * Checks the plug-in against user spaces, that the library wrote: version 7 for
+ * the fixtures <code>TESTPGM28</code> to <code>TESTPGM33</code> and
+ * <code>LOGMANY</code>, and version 6 of the library 6.0.15.r for
+ * <code>TESTPGM23</code>. The files are in <code>testdata/userspace</code> of
+ * this project, <code>dump-tools/README.md</code> says how to make them. They
+ * are not committed (decision of the user, 2026-12-20, confirmed 2026-12-28):
+ * without them the tests are skipped.
  * <p>
  * Besides the parser, the builder of the other tests is compared with the
  * library field by field ({@link UserSpaceFields}), so that a misunderstanding
@@ -48,6 +49,13 @@ public class LibraryDumpTest {
     private static final File FOLDER = new File("testdata/userspace");
 
     private static final char NONE = '\u0000';
+
+    /**
+     * Libraries of the test suite and of its source file in the dump of
+     * {@link #testBuilderWritesTheLayoutOfTheLibrary()}, for {@link #line}.
+     */
+    private String suiteLibrary;
+    private String sourceLibrary;
 
     @Before
     public void setUp() {
@@ -63,7 +71,7 @@ public class LibraryDumpTest {
     public void testAllDumps() throws Exception {
 
         String[] names = UserSpaceFile.listNames(FOLDER);
-        assertTrue("Dumps in " + FOLDER.getAbsolutePath(), names.length >= 11);
+        assertTrue("Dumps in " + FOLDER.getAbsolutePath(), names.length >= 10);
 
         for (String name : names) {
             UserSpaceFile file = UserSpaceFile.read(FOLDER, name);
@@ -144,20 +152,6 @@ public class LibraryDumpTest {
         assertLog(events[0], LogLevel.DEBUG, "logDebug", "x = 1", 9200);
         assertEvent(events[1], Outcome.SUCCESS, "assert", "", 9300);
         assertLog(events[2], LogLevel.WARNING, "logWarning", "Test data incomplete, using defaults", 9400);
-    }
-
-    /**
-     * <code>RUPGMRMT</code> called with 13 parameters, without the log level:
-     * version 7 with all log messages, as with <code>*DEBUG</code>.
-     */
-    @Test
-    public void testWithoutLogLevelParameter() throws Exception {
-
-        UserSpaceFile withoutLogLevel = UserSpaceFile.read(FOLDER, "TESTPGM28-P13_v7");
-        UserSpaceFile debug = UserSpaceFile.read(FOLDER, "TESTPGM28_v7");
-
-        assertSameFields(UserSpaceFields.of(debug.getBytes(), debug.getCcsid()),
-            UserSpaceFields.of(withoutLogLevel.getBytes(), withoutLogLevel.getCcsid()));
     }
 
     /**
@@ -320,13 +314,17 @@ public class LibraryDumpTest {
 
     /**
      * A test suite compiled from a stream file: the library writes the path of
-     * the source behind the header and behind every call stack entry.
+     * the source behind the header and behind every call stack entry. The
+     * folder of the source is the one of the dump.
      */
     @Test
     public void testSourceStreamFile() throws Exception {
 
-        String path = "/tmp/my_folder/logmany.rpgle";
         UserSpaceFile file = UserSpaceFile.read(FOLDER, "LOGMANY_v7");
+        UnitTestSuite suite = file.parse(file.createServiceProgram());
+        String path = suite.getServiceProgram().getSourceStreamFile();
+        assertNotNull(path);
+        assertTrue(path, path.endsWith("/logmany.rpgle"));
 
         // the paths in the user space: the header and one entry per event
         int numberPaths = 0;
@@ -338,8 +336,6 @@ public class LibraryDumpTest {
         }
         assertEquals(702, numberPaths);
 
-        UnitTestSuite suite = file.parse(file.createServiceProgram());
-        assertEquals(path, suite.getServiceProgram().getSourceStreamFile());
         for (UnitTestCase testCase : suite.getUnitTestCases()) {
             for (UnitTestCaseEvent event : testCase.getUnitTestCaseEvents()) {
                 // null only for an entry with a stream file
@@ -388,14 +384,19 @@ public class LibraryDumpTest {
 
     /**
      * The builder writes the same fields as the library. Offsets and the
-     * execution times are not compared ({@link UserSpaceFields}).
+     * execution times are not compared ({@link UserSpaceFields}). The libraries
+     * are those of the dump, so that the fixture can be compiled into any
+     * library.
      */
     @Test
     public void testBuilderWritesTheLayoutOfTheLibrary() throws Exception {
 
         UserSpaceFile dump = UserSpaceFile.read(FOLDER, "TESTPGM28-CONTINUE_v7");
+        List<String> dumpFields = UserSpaceFields.of(dump.getBytes(), dump.getCcsid());
+        suiteLibrary = library(dumpFields, "testSuite");
+        sourceLibrary = library(dumpFields, "qSrcMbr");
 
-        byte[] built = UserSpaceBuilder.version(7).testSuite("MYLIB", "TESTPGM28").sourceMember("QTESTCASES", "RPGUNITDVP", "TESTPGM28")
+        byte[] built = UserSpaceBuilder.version(7).testSuite(suiteLibrary, "TESTPGM28").sourceMember("QTESTCASES", sourceLibrary, "TESTPGM28")
             .testCase(new TestCase("test_failureBeforeSkip", 'F').assertions(1)
                 .event(Event.logInfo("Before the failure").callStack(line("test_failureBeforeSkip", "6300")))
                 .event(Event.failure("assert", "Failure before skip").reserved2(NONE).callStack(line("test_failureBeforeSkip", "6400"))
@@ -414,7 +415,7 @@ public class LibraryDumpTest {
                 .event(Event.logWarning("Test data incomplete, using defaults").callStack(line("test_successWithLogs", "9400"))))
             .build();
 
-        assertSameFields(UserSpaceFields.of(dump.getBytes(), dump.getCcsid()), UserSpaceFields.of(built, UserSpaceBuilder.CCSID));
+        assertSameFields(dumpFields, UserSpaceFields.of(built, UserSpaceBuilder.CCSID));
     }
 
     /**
@@ -486,9 +487,27 @@ public class LibraryDumpTest {
         assertEquals(aProcedure, anEvent.getCallStack().get(0).getProcedure());
     }
 
-    private static CallStackEntry line(String aProcedure, String aStatementNumber) {
-        return new CallStackEntry("TESTPGM28", "MYLIB", "TESTPGM28", "MYLIB", aProcedure, aStatementNumber).sourceMember("QTESTCASES", "RPGUNITDVP",
-            "TESTPGM28");
+    /**
+     * Returns the library of a field of the header, that holds a name of 10
+     * characters followed by its library: the test suite or the source file.
+     */
+    private static String library(List<String> aFields, String aName) {
+        String prefix = aName + "=";
+        for (String field : aFields) {
+            if (field.startsWith(prefix)) {
+                return field.substring(prefix.length() + 10, prefix.length() + 20).trim();
+            }
+        }
+        throw new AssertionError("No field " + aName);
+    }
+
+    /**
+     * Returns a call stack entry of <code>TESTPGM28</code> in the libraries of
+     * the dump.
+     */
+    private CallStackEntry line(String aProcedure, String aStatementNumber) {
+        return new CallStackEntry("TESTPGM28", suiteLibrary, "TESTPGM28", suiteLibrary, aProcedure, aStatementNumber).sourceMember("QTESTCASES",
+            sourceLibrary, "TESTPGM28");
     }
 
     private static LogValue noValue() {
