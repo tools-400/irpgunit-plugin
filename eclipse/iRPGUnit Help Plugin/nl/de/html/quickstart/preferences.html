@@ -276,13 +276,16 @@ Gibt an, welche Nachrichten des Jobprotokolls aufgezeichnet und in der <i>Befehl
 </table>
 <p>
 
+<a name="saveResults"></a>
 <h3>Speichern Ergebnisse in</h3>
 Speichert das Ergebnis jedes Testlaufs in einem Ordner, z. B. für einen Fehlerbericht. Das Plug-in
 erhält das Ergebnis eines Testlaufs von der Bibliothek in einem User Space. Ist diese Einstellung
 eingeschaltet, speichert das Plug-in den User Space als <code>&lt;Serviceprogramm&gt;.bin</code>, bevor
 es ihn liest, zusammen mit <code>&lt;Serviceprogramm&gt;.properties</code> mit der CCSID, der Bibliothek
 der Testsuite, dem gleichwertigen Befehl <code>RUCALLTST</code> und der Zeit des Testlaufs (Schlüssel
-<code>time</code>). So bleibt das Ergebnis auch dann erhalten, wenn das Plug-in es nicht anzeigen kann.<p>
+<code>time</code>). So bleibt das Ergebnis auch dann erhalten, wenn das Plug-in es nicht anzeigen kann.
+Wie Sie die Dateien mit einem Fehlerbericht senden, beschreibt die Seite
+<a href="../troubleshooting/send_test_result.html">Testergebnis mit einem Fehlerbericht senden</a>.<p>
 Jeder Testlauf, der ein Ergebnis liefert, ersetzt die Dateien seiner Testsuite, auch ein erneuter Lauf
 ausgewählter Testfälle. Testsuiten gleichen Namens aus verschiedenen Bibliotheken ersetzen gegenseitig
 ihre Dateien. Ein fehlender Ordner wird angelegt. Können die Dateien nicht geschrieben werden, steht

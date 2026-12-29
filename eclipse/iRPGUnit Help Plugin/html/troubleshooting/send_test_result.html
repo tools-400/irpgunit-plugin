@@ -1,0 +1,57 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<link rel="stylesheet" type="text/css" href="../stylesheet.css">
+	<title>Sending a test result with a bug report</title>
+</head>
+
+<body>
+<h1>Sending a test result with a bug report</h1>
+<p>
+When the result view shows the result of a test run wrongly or not at all, the result itself helps
+most to find the cause. The plug-in can save it in two files, which you attach to a bug report.
+<p>
+<table class="notice">
+<tr><td><b>Note</b>: The files contain data of your system:
+<ul>
+<li>the names of the test suite, its library, its procedures, programs and modules and of the source
+    files, or the paths of the sources in the IFS, which may contain user names,</li>
+<li>the texts of the assertions and of the log messages with the expected and actual values, that is
+    your test data,</li>
+<li>the texts of system messages,</li>
+<li>with a report of the test run, i.e. when <i>Disable report</i> is not checked, also the names of
+    the system, the job and the user,</li>
+<li>in <code>.properties</code> the <code>RUCALLTST</code> command, the product library, the
+    procedures and the time of the test run.</li>
+</ul>
+They contain no passwords. An issue on GitHub is public: do not attach files with confidential
+content. Say in the issue instead, that you have the files, and we will agree on another way.</td></tr>
+</table>
+<p>
+<h2>Saving the test result</h2>
+<p>
+<ol>
+<li>Open the iRPGUnit preferences with "Window" -> "Preferences".</li>
+<li>In the group <i>Debug</i>, check <a href="../quickstart/preferences.html#saveResults">Save results in folder</a>
+    and choose a folder.</li>
+<li>Run the test suite again.</li>
+<li>Copy the files <code>&lt;service program&gt;.bin</code> and
+    <code>&lt;service program&gt;.properties</code> from the folder right after the test run. Every
+    test run replaces the files of its test suite, also a test run of a test suite of the same name
+    in another library. The plug-in does not delete the files.</li>
+<li>Uncheck <i>Save results in folder</i> again, if you do not need it any more.</li>
+</ol>
+<p>
+The system messages in the files come in the language of your RDi.
+<p>
+<h2>Reporting the bug</h2>
+<p>
+Open an <a href="https://github.com/tools-400/irpgunit-plugin/issues" target="_blank">issue</a> on
+GitHub. Pack both files into a ZIP file and attach it. Name the versions of iRPGUnit (plug-in and
+library), RDi and IBM i, what you expected and what happened instead.
+<p>
+<iframe src="../copyright.html" width="100%" frameborder="0" marginheight="0" marginwidth="0"></iframe>
+</body>
+</html>

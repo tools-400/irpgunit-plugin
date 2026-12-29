@@ -4,4 +4,5 @@
 <toc label="Troubleshooting" link_to="./toc/toc.xml#troubleshooting">
     <topic href="html/troubleshooting/duplicate_irpgunit_objects.html"  label="Error: Duplicate iRPGUnit objects" />
     <topic href="html/troubleshooting/updlib_error.html"  label="Error: Could not update library" />
+    <topic href="html/troubleshooting/send_test_result.html"  label="Sending a test result with a bug report" />
 </toc>

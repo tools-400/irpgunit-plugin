@@ -289,13 +289,15 @@ Specifies what messages of the job log are captured and shown in the <i>Command 
 Specifies whether or not the job log entries are formatted when appended to the <i>Command Log</i> view.<p>
 <p>
 
+<a name="saveResults"></a>
 <h3>Save results in folder</h3>
 Saves the result of every test run in a folder, e.g. for a bug report. The plug-in receives the
 result of a test run from the library in a user space. When this option is checked, the plug-in saves
 the user space as <code>&lt;service program&gt;.bin</code>, before it reads it, together with
 <code>&lt;service program&gt;.properties</code>, which holds the CCSID, the library of the test suite,
 the equivalent <code>RUCALLTST</code> command and the time of the test run (key <code>time</code>). So
-the result is kept, also when the plug-in cannot show it.<p>
+the result is kept, also when the plug-in cannot show it. How to send the files with a bug report
+is described on page <a href="../troubleshooting/send_test_result.html">Sending a test result with a bug report</a>.<p>
 Every test run that returns a result replaces the files of its test suite, also a rerun of selected
 test cases. Test suites of the same name in different libraries replace each other's files. A missing
 folder is created. When the files cannot be written, the error is shown in the <i>Error Log</i> view

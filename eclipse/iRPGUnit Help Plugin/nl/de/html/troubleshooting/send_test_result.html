@@ -1,0 +1,61 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<link rel="stylesheet" type="text/css" href="../stylesheet.css">
+	<title>Testergebnis mit einem Fehlerbericht senden</title>
+</head>
+
+<body>
+<h1>Testergebnis mit einem Fehlerbericht senden</h1>
+<p>
+Zeigt die Ergebnissicht das Ergebnis eines Testlaufs falsch oder gar nicht an, hilft das Ergebnis
+selbst am meisten, die Ursache zu finden. Das Plug-in kann es in zwei Dateien speichern, die Sie
+einem Fehlerbericht beifügen.
+<p>
+<table class="notice">
+<tr><td><b>Hinweis</b>: Die Dateien enthalten Daten Ihres Systems:
+<ul>
+<li>die Namen der Testsuite, ihrer Bibliothek, ihrer Prozeduren, Programme und Module und der
+    Quellendateien oder die Pfade der Quellen im IFS, die Benutzernamen enthalten können,</li>
+<li>die Texte der Assertions und der Log-Meldungen mit den erwarteten und tatsächlichen Werten, also
+    Ihre Testdaten,</li>
+<li>die Texte von Systemnachrichten,</li>
+<li>mit einem Protokoll des Testlaufs, d. h. wenn <i>Ausschalten Protokoll</i> nicht angehakt ist,
+    außerdem die Namen von System, Job und Benutzer,</li>
+<li>in <code>.properties</code> den Befehl <code>RUCALLTST</code>, die Produktbibliothek, die
+    Prozeduren und die Zeit des Testlaufs.</li>
+</ul>
+Kennwörter enthalten sie nicht. Ein Issue auf GitHub ist öffentlich: Hängen Sie keine Dateien mit
+vertraulichem Inhalt an. Schreiben Sie stattdessen in das Issue, dass Sie die Dateien haben; dann
+vereinbaren wir einen anderen Weg.</td></tr>
+</table>
+<p>
+<h2>Testergebnis speichern</h2>
+<p>
+<ol>
+<li>Öffnen Sie die Einstellungen von iRPGUnit mit "Fenster" -> "Benutzervorgaben".</li>
+<li>Haken Sie in der Gruppe <i>Debug</i> <a href="../quickstart/preferences.html#saveResults">Speichern Ergebnisse in</a>
+    an und wählen Sie einen Ordner.</li>
+<li>Lassen Sie die Testsuite noch einmal laufen.</li>
+<li>Kopieren Sie die Dateien <code>&lt;Serviceprogramm&gt;.bin</code> und
+    <code>&lt;Serviceprogramm&gt;.properties</code> gleich nach dem Testlauf aus dem Ordner. Jeder
+    Testlauf ersetzt die Dateien seiner Testsuite, auch ein Testlauf einer gleichnamigen Testsuite
+    aus einer anderen Bibliothek. Das Plug-in löscht die Dateien nicht.</li>
+<li>Entfernen Sie den Haken bei <i>Speichern Ergebnisse in</i> wieder, wenn Sie die Einstellung nicht
+    mehr brauchen.</li>
+</ol>
+<p>
+Die Systemnachrichten in den Dateien kommen in der Sprache Ihres RDi.
+<p>
+<h2>Fehler melden</h2>
+<p>
+Legen Sie auf GitHub ein <a href="https://github.com/tools-400/irpgunit-plugin/issues" target="_blank">Issue</a>
+an. Packen Sie beide Dateien in eine ZIP-Datei und hängen Sie sie an. Nennen Sie die Versionen von
+iRPGUnit (Plug-in und Bibliothek), RDi und IBM i, was Sie erwartet haben und was stattdessen
+geschah.
+<p>
+<iframe src="../copyright.html" width="100%" frameborder="0" marginheight="0" marginwidth="0"></iframe>
+</body>
+</html>
